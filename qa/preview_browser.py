@@ -483,4 +483,7 @@ class PreviewBrowser(StaticLiveServerTestCase):
         self.assertTrue(admin.locator("#sectionMenu").is_visible())
         admin.keyboard.press("Escape")
         admin.set_viewport_size({"width": 1366, "height": 900})
-        self.assertTrue(admin.locator(".admin-link").is_visible())
+        # matchMedia dispatches the change after resize. Wait for the actual
+        # navigation link to move out of the closed dialog and become usable.
+        admin.locator(".roundbar [data-section-links] .admin-link").wait_for(state="visible")
+        self.assertTrue(admin.locator("#mobileMenuButton").is_hidden())
