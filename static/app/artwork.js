@@ -44,17 +44,17 @@ function recolor(a,sty,src,colors,dark,source){
  return remember(tintCache,cacheKey,task,80)
 }
 function art(c,small=false){
- const a=apps[c.appId-1],k=c.style,s=engine(k),palette=c.colors,key=[a.id,designId(c),k,...palette].join('.');
+ const night=prefs.dark,a=apps[c.appId-1],k=c.style,s=engine(k),palette=c.colors,key=[a.id,designId(c),k,...palette].join('.');
  if(c.ref){
     const group=sourceKey(a,k),full=a.images[group];
     const src=small&&/^\/static\/art\/(naht|raff)\//.test(full)?'/static/thumb/'+s+'/'+a.slug+'.webp':full;
     if(c.palette==='default'&&!a.repaint?.[group])return [src];
-    return [src,()=>recolor(a,k,src,palette,prefs.dark)];
+    return [src,()=>recolor(a,k,src,palette,night)];
  }
  const token=a.ideas[c.idea-1][2+c.variant][1],shape=token.replace('!',''),extra=extraFor(a.id,c.idea,c.variant,k);
  if(extra){
    const src=(prefs.dark&&extra.dark)||extra.url;
-   return [src,c.palette==='default'?null:()=>recolor(a,'extra',src,palette,prefs.dark,extra.colors)]
+   return [src,c.palette==='default'?null:()=>recolor(a,'extra',src,palette,night,extra.colors)]
  }
  if(finishCache.has(key))return [finishCache.get(key)];
  const idx=a.id===14?Number(shape.replace('pos','')):designId(c);
@@ -78,7 +78,9 @@ function paint(root=document){
   const key=+im.dataset.render;
   if(!jobs.has(key))continue;
   const job=jobs.get(key);jobs.delete(key);
-  const p=job().then(u=>{if(im.isConnected)im.src=u}).catch(()=>notify('تعذّر تحديث لون الصورة. أعد اختيار اللوحة.')).finally(()=>{im.removeAttribute('data-render');waiting.delete(p)});
+  const p=job().then(u=>{if(im.isConnected){im.src=u;return im.decode()}}).catch(()=>{
+   if(im.isConnected){if(im.closest('#launchGrid'))im.src='/static/app/neutral.svg';notify('تعذّر تحديث لون الصورة. أعد اختيار اللوحة.')}
+  }).finally(()=>{im.removeAttribute('data-render');waiting.delete(p)});
   waiting.add(p)
  }
 }

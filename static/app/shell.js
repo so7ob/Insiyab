@@ -10,25 +10,31 @@ const scheme=()=>{
 Object.assign(paths,{find:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',cube:'M2.5 6.5L12 1.5L21.5 6.5V17.5L12 22.5L2.5 17.5ZM2.5 6.5L12 11.8L21.5 6.5M12 11.8V22',minus:'M5 12H19',next:'M14 5L7 12L14 19',flip:'M17 4L21 8L17 12M21 8H7A4 4 0 0 0 7 16H18M7 12L3 16L7 20'});
 const normalizeQuery=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0640\s\-\u200c]/g,'').replace(/ة/g,'ه').replace(/ى/g,'ي');
 const alias={8:'CRM',14:'POS الكاشير نقاط البيع',15:'KDS مطبخ',19:'ESG',38:'Barcode باركود',57:'واتس اب',59:'IoT',13:'AI',4:'حجز',65:'FSM',74:'مطعم'};
-function controls(){
+function controls(available){
+ if(runoff&&!available)return '';
  return `<div class="controlsStick"><div class="familyTools wrap">
- <div class="familyList" role="group" aria-label="نمط رموز التطبيقات">
- ${visibleStyles.map(style=>`<button class="familyBtn" data-do="theme" data-val="${style}" aria-pressed="${prefs.theme===style}" aria-label="${styleNames[style]}" title="${styleNames[style]} · ${styles[style][1]}">${mark(original(14,style),'data-thumb')}<span>${styleNames[style]}</span></button>`).join('')}
- </div></div></div>`
+ ${runoff?'':`<div class="familyList" role="group" aria-label="نمط رموز التطبيقات">
+ ${visibleStyles.map(style=>`<button class="familyBtn" data-do="theme" data-val="${style}" aria-pressed="${!personalPreviewActive&&prefs.theme===style}" aria-label="${styleNames[style]}" title="${styleNames[style]} · ${styles[style][1]}">${mark(original(14,style),'data-thumb')}<span>${styleNames[style]}</span></button>`).join('')}
+ </div>`}${available?personalTab():''}</div></div>`
 }
 function home(reveal=false,keep=false){
  const y=window.scrollY,classic=engine(prefs.theme)==='classic',n=mine().length;
+ const available=eligibleApps.some(a=>personalChoice(a.id));
+ if(!available&&personalPreviewActive){personalPreviewActive=false;rememberPreview()}
+ const familyScroll=main.querySelector('.familyList')?.scrollLeft;
  header('home');scheme();draft=selection=null;
- main.innerHTML=(runoff?'':controls())+`<div class="launch ${classic?'classicLaunch':''}">
+ main.innerHTML=controls(available)+`<div class="launch ${classic?'classicLaunch':''}">
  <div class="topNote">
  <div class="progressBox"><div><b>${num(n)}</b> من ${num(totalApps)}<span> محفوظ</span></div><progress max="${totalApps}" value="${n}" aria-label="تقدّم التصويت"></progress></div>
  <div class="searchBar">${ui('find')}<input id="search" type="search" value="${E(term)}" placeholder="ابحث عن تطبيق" aria-label="ابحث عن تطبيق" autocomplete="off"></div>
  <select id="status" aria-label="حالة التصويت"><option value="all">كل التطبيقات</option><option value="pending">المتبقي (${num(totalApps-n)})</option><option value="draft">مسودات (${num(eligibleApps.filter(a=>unfinished(a.id)).length)})</option><option value="saved">المحفوظ (${num(n)})</option></select>
- <div class="launchActions">${n?`<div class="switch" role="group" aria-label="عرض الرموز المحفوظة"><button data-do="mine" aria-pressed="${!prefs.original}">اختياري</button><button data-do="original" aria-pressed="${prefs.original}" title="رموز النمط المعروض">الأصلي</button></div>`:''}${comparisonButton()}</div>
+ <div class="launchActions">${n&&!personalPreviewActive?`<div class="switch" role="group" aria-label="عرض الرموز المحفوظة"><button data-do="mine" aria-pressed="${!prefs.original}">اختياري</button><button data-do="original" aria-pressed="${prefs.original}" title="رموز النمط المعروض">الأصلي</button></div>`:''}${comparisonButton()}</div>
  </div>
  ${classic?`<div class="legacyLine"><span>تتضمّن رموز أودو القديم خلفياتها الخاصة.</span><button class="text" data-do="oldOrder">${ui('grid')}${prefs.legacyOrder?'الترتيب الموحّد':'الترتيب القديم'}</button></div>`:''}
  <div class="apps ${!classic&&prefs.tiles?'boxed':'bare'}" data-family="${prefs.theme}" id="launchGrid"></div>
- <div class="foot"><button class="text" data-do="help">طريقة التصويت</button><button class="text" data-do="credits">مصادر الرموز</button><span>انسياب &nbsp; · &nbsp; ٤٫١</span></div></div>`;
+ <div class="foot"><button class="text" data-do="help">طريقة التصويت</button><button class="text" data-do="credits">مصادر الرموز</button><span>انسياب &nbsp; · &nbsp; ٤٫٢</span></div></div>`;
+ const familiesBar=main.querySelector('.familyList');
+ if(familiesBar&&familyScroll!=null)familiesBar.scrollLeft=familyScroll;
  $('status').value=filter;grid();resumeButton();
  if(keep||reveal)window.scrollTo(0,keep?y:homeY);
  if(reveal){
@@ -44,12 +50,17 @@ function grid(){
    return !q||[a.ar,a.full,a.en,a.slug,a.group,alias[n]||''].some(x=>normalizeQuery(x).includes(q))
  });
  $('launchGrid').innerHTML=ix.length?ix.map(n=>{
- const a=appData(n),v=rec.get(n),override=v&&!prefs.original,c=override?v.choice:runoff?boot.shortlist[n][0]:original(n,prefs.theme),s=c.style,old=engine(s)==='classic';
- const ratio=c.ref?a.size[sourceKey(a,s)]||1.15:1.15;
+ const a=appData(n),v=rec.get(n);
+ const c=personalPreviewActive?personalChoice(n):
+   v&&!prefs.original?v.choice:runoff?boot.shortlist[n][0]:original(n,prefs.theme);
+ const s=c?.style,old=c&&engine(s)==='classic';
+ const ratio=c?.ref?a.size[sourceKey(a,s)]||1.15:1.15;
  const ratioWidth=Math.min(1,ratio*(s==='odoo'?.71:.729));
- const tile=mark(c,'class="familyIcon family-'+s+'" style="--fit:'+(old?'100%':(ratioWidth*100).toFixed(2)+'%')+'"');
- const note=a.ar+' · '+styleNames[s]+' · '+(v?'تعديل التصويت':'افتح التصويت')+(c.ref?' · '+sourceHint(n,s):'');
- return `<button data-do="app" data-index="${n}" aria-keyshortcuts="Control+Enter Meta+Enter" class="app ${v?'recorded':''}" title="${note} · Ctrl + نقرة للمقارنة" aria-label="${note}"><span class="tile${old?' intrinsic':''}">${tile}${unfinished(n)?'<span class="draftDot" title="مسودة"></span>':''}${v?`<span class="recordBadge">${ui('check')}</span>`:''}</span><span class="appLabel">${a.ar}</span></button>`
+ const tile=c?mark(c,'class="familyIcon family-'+s+'" style="--fit:'+(old?'100%':(ratioWidth*100).toFixed(2)+'%')+'"'):neutralMark(n);
+ const showDraft=unfinished(n)&&!(locked&&personalPreviewActive);
+ const label=c?styleNames[s]+(personalPreviewActive&&explicitDrafts.has(n)?' · مسودة':''):'لم تختر رمزًا';
+ const note=a.ar+' · '+label+' · '+(v?'تعديل التصويت':'افتح التصويت')+(c?.ref?' · '+sourceHint(n,s):'');
+ return `<button data-do="app" data-index="${n}" aria-keyshortcuts="Control+Enter Meta+Enter" class="app ${v?'recorded':''}" title="${note} · Ctrl + نقرة للمقارنة" aria-label="${note}"><span class="tile${old?' intrinsic':''}">${tile}${showDraft?'<span class="draftDot" title="مسودة"></span>':''}${v?`<span class="recordBadge">${ui('check')}</span>`:''}</span><span class="appLabel">${a.ar}</span></button>`
  }).join(''):`<div class="none"><b>${filter==='pending'&&!term?'أكملت التصويت لكل التطبيقات':'لا توجد تطبيقات مطابقة'}</b><button class="text" data-do="resetFilters">كل التطبيقات</button></div>`;
  paint(main)
 }
@@ -59,6 +70,7 @@ function help(){
  <li><b>اختر الفكرة والرسم</b><p>تحت كل فكرة تظهر الرسوم المتاحة. ${hasOfficial?'في تطبيقات أودو يفتح الرمز الأول أصل أودو الجديد. ':''}في التطبيقات المضافة يعرض الرمز الأول أصل النمط الذي اخترته.</p></li>
  <li><b>اضبط المظهر</b><p>اضغط على عنوان شريط النمط أو الألوان لعرض الخيارات بحجم أكبر. عند تبديل النمط من رمزه الأصلي ينتقل التحديد إلى أصل النمط الجديد. يمكنك تغيير الألوان أو كتابة قيمها يدويًا.</p></li>
  <li><b>قيّم واحفظ</b><p>قيّم كل بند بنجمة إلى خمس. اضغط على النجمة نفسها لإلغاء الدرجة. تُحفظ تقييمات البدائل أيضًا، وتبقى البنود المتروكة دون درجة. سيظهر اختيارك بعد الحفظ في الشاشة الرئيسية.</p></li>
+ <li><b>معاينة رموزك فقط</b><p>بعد اختيار رمز، اضغط تبويب «اختياري» بجوار الأنماط. تبقى التطبيقات الأخرى ظاهرة بالرمادي. اضغط التبويب مجددًا للعودة. تظل المقارنة مرتبطة بآخر تصويت محفوظ.</p></li>
  <li><b>قارن الرمزين</b><p>اضغط <bdi>Ctrl</bdi> أثناء النقر على رمز التطبيق، أو <bdi>⌘</bdi> على ماك. يمكنك أيضًا الضغط على «مقارنة» ثم اختيار التطبيق. تعرض النافذة أصل النمط المعروض واختيارك المحفوظ في هذه الجولة. بدّل الحجم لمراجعة التفاصيل. اضغط <bdi>Esc</bdi> أو زر الإغلاق للعودة.</p></li>
  <li><b>شارك النتائج</b><p>اختر «إرسال النتائج» لإرسال بطاقة مفردة أو ملف يجمع تصويتاتك. تظهر اختياراتك المحفوظة في حسابك على أي جهاز. يستورد المدير ملفات النسخ السابقة من شاشة النتائج.</p></li>
  </ol><p class="small">يُحفظ تعديلك تلقائيًا كمسودة خاصة. اضغط «حفظ» لإدخاله في النتائج. لا تغيّر المسودة تصويتك السابق.</p><p class="small">للعمل دون اتصال، يمكنك استخدام النموذج السابق بالأنماط الثمانية الأصلية. تُرفع بطاقاته من شاشة النتائج بواسطة المدير، ولا يتضمن تغييرات الجولة أو بيانات حسابك.</p><div class="dialogActions"><a class="offlineLink" href="/offline/" download>نسخة V3 فارغة للمشاركة</a><button class="primary" data-do="close">تم</button></div>`)

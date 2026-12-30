@@ -100,3 +100,23 @@ html:has(.section-menu[open]){overflow:hidden}
 }
 .section-menu .menu-profile{border-top:1px solid var(--line);margin-top:18px;border-radius:0;color:var(--accent)}
 .section-menu [data-section-links]>:is(a,button):is(:hover,[aria-current=page]){color:var(--accent);background:var(--tint,var(--soft))}
+
+/* Keep the personal tab reachable outside the horizontally scrolling families. */
+.personalSlot{display:flex;align-items:center;flex:none}
+.familyList+.personalSlot{border-inline-start:1px solid #9189ad66;margin-inline-start:6px;padding-inline-start:6px}
+.personalSlot .personalTab{padding-inline:clamp(8px,1vw,18px);gap:6px;min-height:44px}
+.personalTab svg{color:var(--accent)}
+[data-mode=dark] .personalTab svg{color:#c8b7ff}
+.apps .tile .neutralIcon{filter:grayscale(1);opacity:.28;object-fit:contain}
+[data-mode=dark] .apps .tile .neutralIcon{opacity:.36}
+img[data-render]{visibility:hidden}
+@media(max-width:1050px){
+  .personalSlot .personalTab{flex-direction:column;gap:2px;font-size:.75rem}
+  .familyTools:has(.personalSlot) .familyBtn{flex-direction:column;gap:2px}
+}
+@media(max-width:700px){
+  .personalSlot .personalTab{padding-inline:4px;font-size:.7rem;min-height:64px}
+  .familyTools:has(.personalSlot) .familyList{overflow-x:auto;scrollbar-width:thin}
+  .familyTools:has(.personalSlot) .familyList:not(:has(.familyBtn:nth-child(9))){grid-template-columns:repeat(auto-fit,minmax(max(52px,22%),1fr))}
+  .familyTools:has(.personalSlot) .familyList .familyBtn{gap:0}
+}

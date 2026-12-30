@@ -1,8 +1,8 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}انسياب{% endblock %} · انسياب V4.1</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}انسياب{% endblock %} · انسياب V4.2</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/static/styles/site.css">
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('insiyab-mode')==='dark'?'dark':'light'}catch(e){}</script>
-{% block extra_head %}{% endblock %}<link rel="stylesheet" href="/static/styles/headers.css?v=41"><script defer src="/static/app/headers.js?v=41"></script></head><body>
+{% block extra_head %}{% endblock %}<link rel="stylesheet" href="/static/styles/headers.css?v=42"><script defer src="/static/app/headers.js?v=42"></script></head><body>
 {% if user.is_authenticated %}
 <header class="site-header"><div class="site-inner">{% include "adaptive_menu.html" with menu_title="القائمة" %}<a class="site-brand" href="/">{% include "logo.html" %} انسياب</a>
 <nav data-section-links aria-label="التنقل"><a href="/">التطبيقات</a><a href="/?page=mine">تقييماتي</a>{% if user.is_staff %}<a href="/?page=results">النتائج</a>{% endif %}{% if user.is_superuser %}<a href="/manage/"{% if request.path == "/manage/" or "/studio/" in request.path %} aria-current="page"{% endif %}>الجولات والتصميم</a><a href="/accounts/users/"{% if "/accounts/users/" in request.path %} aria-current="page"{% endif %}>المستخدمون</a><a href="/accounts/invitations/"{% if "/accounts/invitations/" in request.path %} aria-current="page"{% endif %}>الدعوات</a>{% endif %}</nav>

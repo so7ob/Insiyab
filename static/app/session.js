@@ -122,7 +122,9 @@ function begin(id){
  if(!appData(id)||(runoff&&!boot.shortlist[id]))return;
  if(route==='home')homeY=scrollY;
  activeId=id;
- draft=copy(unfinished(id)?card(id,unfinished(id),store.get(id).modified):saved(id)||newVote(id));
+ explicitPick=explicitDrafts.has(id);
+ const resume=unfinished(id)&&!(locked&&personalPreviewActive);
+ draft=copy(resume?card(id,unfinished(id),store.get(id).modified):saved(id)||newVote(id));
  selection=draft.choice;draft.samples??={};
  dirty=false;sz=120;reading=false;keepCustom=selection.palette==='custom';
  sessionColor=[...selection.colors,...['#F34C26','#FFB435','#FF8152','#712258','#F5BCE3','#135547'].slice(selection.colors.length)];
@@ -136,12 +138,12 @@ function changed(){
 }
 function writeCard(op){
  clearTimeout(timeout);
- const id=activeId,seq=change;
+ const id=activeId,seq=change,explicit=explicitPick;
  const vote=copy({choice:selection,ratings:draft.ratings,note:draft.note,samples:draft.samples});
  const save=async()=>{
   try{
    const row=await api('vote/'+id+'/',{vote,operation:op,revision:store.get(id)?.revision||0});
-   store.set(id,row);
+   store.set(id,row);trackChoice(row,explicit);
    if(seq===change&&activeId===id){dirty=false;statusNote('حُفظت المسودة في حسابك')}
    resumeButton();return true
   }catch(e){statusNote('تعذّر الحفظ. '+e.message);notify(e.message);return false}
@@ -155,8 +157,9 @@ async function submitCard(op,next){
  const ok=await writeCard(op);
  main.inert=modal.inert=false;submitting=false;
  if(!ok)return;
- dirty=false;hide();prefs.original=false;persist();
- if(op==='submit'){filter='all';home(true);notify('حُفظ اختيارك في شاشة التطبيقات.')}
+ dirty=false;hide();
+ if(!personalPreviewActive){prefs.original=false;persist()}
+ if(op==='submit'){if(!personalPreviewActive)filter='all';home(true);notify('حُفظ اختيارك في شاشة التطبيقات.')}
  else if(op==='discard'){home(true);notify('حُذفت المسودة. لم يتغيّر تصويتك المحفوظ.')}
  else next()
 }
