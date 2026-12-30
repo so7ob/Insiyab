@@ -114,7 +114,7 @@ class PreviewBrowser(StaticLiveServerTestCase):
 
     def stable(self):
         self.page.evaluate("document.fonts.ready")
-        self.page.wait_for_function("!document.querySelector('#launchGrid img[data-render]')")
+        self.page.locator("#launchGrid img[data-render]").first.wait_for(state="detached")
         self.page.evaluate("Promise.all([...document.querySelectorAll('#launchGrid img')].map(i=>i.decode()))")
 
     def positions(self):
