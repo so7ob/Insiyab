@@ -7,3 +7,6 @@ python manage.py collectstatic --noinput --verbosity 0
 while IFS= read -r -d "" file; do node --check "$file"; done < <(find static -type f -name "*.js" -print0)
 for file in ./*.sh scripts/*.sh; do bash -n "$file"; done
 python manage.py test --noinput
+if [[ ${INS_BROWSER_TESTS:-0} == 1 ]]; then
+    python manage.py test qa.preview_browser --noinput
+fi
