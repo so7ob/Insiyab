@@ -1,0 +1,41 @@
+# Managed by Insiyab 4
+[Unit]
+Description=Insiyab 4 voting application
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=insiyab
+Group=www-data
+EnvironmentFile=/etc/insiyab/insiyab.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=/opt/insiyab/current
+RuntimeDirectory=insiyab
+RuntimeDirectoryMode=0750
+ExecStart=/opt/insiyab/current/venv/bin/gunicorn --bind unix:/run/insiyab/app.sock --umask 7 --no-control-socket --workers 2 --threads 3 --timeout 120 --graceful-timeout 35 --max-requests 2000 --max-requests-jitter 250 --error-logfile - config.wsgi:application
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=4
+TimeoutStopSec=50
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/insiyab/media
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

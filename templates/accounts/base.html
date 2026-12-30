@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">{% endblock %}
+{% block content %}<div class="ac-root ac-room">{% block panel %}{% endblock %}</div>{% endblock %}
+{% block scripts %}{{ block.super }}<script defer src="{% static 'accounts/accounts.js' %}"></script>{% endblock %}

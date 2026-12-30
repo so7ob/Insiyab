@@ -1,0 +1,14 @@
+from django.urls import path
+from . import views, offline
+
+urlpatterns = [
+    path("offline/", offline.offline, name="offline"),
+    path("", views.launcher, name="home"),
+    path("design/<int:rid>/", views.design_from, name="design_from"),
+    path("manage/", views.manage, name="manage"),
+    path("rounds/<int:rid>/vote/<int:app>/", views.save, name="vote"),
+    path("rounds/<int:rid>/results/", views.results, name="results"),
+    path("rounds/<int:rid>/export/<str:scope>/<str:fmt>/", views.export, name="export"),
+    path("rounds/<int:rid>/approve/<int:app>/", views.approve, name="approve"),
+    path("rounds/<int:rid>/import/", views.load_files, name="import"),
+]

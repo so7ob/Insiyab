@@ -1,0 +1,27 @@
+<div class="st-upload">
+  <div class="st-row">
+    <h3>ملف الرمز</h3>
+    <small class="st-end">PNG · JPG · WebP · SVG</small>
+  </div>
+  <p>حتى ٥ ميغابايت للصورة الثابتة من ١٦ إلى ٤٠٩٦ بكسل. يدعم SVG حتى ١ ميغابايت للأشكال والمسارات والتدرّجات البسيطة دون روابط أو أنماط CSS.</p>
+  <div class="st-files">
+    <div>
+      <div class="st-file-art" data-mode="light">
+        <img id="st-light-img" {% if base.url %}src="{{ base.url }}"{% else %}hidden{% endif %} alt="الفاتح">
+        <small {% if base.url %}hidden{% endif %}>معاينة الفاتح</small>
+      </div>
+      {% include 'studio/field.html' with f=form.image optional=light_optional %}
+    </div>
+    <div>
+      <div class="st-file-art" data-mode="dark">
+        <img id="st-dark-img" {% if base.url %}src="{{ base.dark|default:base.url }}"{% else %}hidden{% endif %} alt="الداكن">
+        <small {% if base.url %}hidden{% endif %}>معاينة الداكن</small>
+      </div>
+      {% include 'studio/field.html' with f=form.dark optional=True %}
+    </div>
+  </div>
+  {% if base.dark %}<label class="st-check">{{ form.clear_dark }} {{ form.clear_dark.label }}</label>{% endif %}
+  <small>عند رفع صورة رئيسية جديدة، تُستخدم في الوضعين ما لم ترفع معها نسخة داكنة.</small>
+</div>
+{% include 'studio/colors.html' with color_label="ألوان الرمز" %}
+<small>سجّل ألوان الملف بالترتيب ليتمكّن المصوّتون من تخصيصه بدقة.</small>

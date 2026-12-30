@@ -1,0 +1,14 @@
+<fieldset class="participation" data-participation>
+  <legend>الأنماط المشاركة</legend>
+  <input type="hidden" name="choose_styles" value="1">
+  <div class="participation-tools">
+    <small aria-live="polite" data-style-count>اختر نمطًا واحدًا على الأقل</small>
+    <button type="button" data-all="yes">تحديد الكل</button>
+    <button type="button" data-all="no">إلغاء التحديد</button>
+  </div>
+  <div class="participating">
+    {% for code,st in entries %}
+      <label><input type="checkbox" name="styles" value="{{ code }}"{% if st.enabled %} checked{% endif %}>{{ st.name }}</label>
+    {% endfor %}
+  </div>
+</fieldset>

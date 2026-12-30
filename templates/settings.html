@@ -1,0 +1,11 @@
+{% csrf_token %}{% if rr %}<input type="hidden" name="rid" value="{{rr.pk}}">{% endif %}
+<label>اسم الجولة<input maxlength="120" name="title" value="{% if edit %}{{rr.title}}{% elif rr %}{{rr.title}} · {{label}}{% endif %}" required placeholder="مثال · اختيار الهوية"></label>
+<label>إظهار النتائج للمشاركين<select name="visibility">{% for key,name in visibilities %}<option value="{{key}}" {% if key == rr.visibility or not rr and key == 'after' %}selected{% endif %}>{{name}}</option>{% endfor %}</select></label>
+<label>الحد الأدنى لترتيب النجوم<input name="minimum" type="number" min="1" max="100000" required value="{{rr.minimum|default:3}}"></label>
+<label>عرض الجولة بعد إغلاقها<select name="show_when_closed"><option value="1"{% if not rr or rr.show_when_closed %} selected{% endif %}>تظهر للمصوّتين</option><option value="0"{% if rr and not rr.show_when_closed %} selected{% endif %}>المشرفون فقط</option></select></label>
+{% if rr %}<input type="hidden" name="revision" value="{{ rr.updated_at.isoformat }}">{% endif %}
+{% if not runoff %}
+{% if not rr %}{% include "participation.html" with entries=default_styles %}
+{% elif not edit %}{% include "participation.html" with entries=rr.entries %}
+{% elif rr.status == 'draft' and not rr.shortlist %}{% include "participation.html" with entries=rr.entries %}{% endif %}
+{% endif %}

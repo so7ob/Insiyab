@@ -1,0 +1,60 @@
+.launchActions{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.compareButton{background:var(--wash);color:var(--ink);border:1px solid #9296aa47;border-radius:10px;min-height:38px;padding:5px 12px;font-size:.83rem;white-space:nowrap}
+.compareButton kbd{font:600 11px/1.6 Arial,sans-serif;padding:0 5px;border-radius:4px;border:1px solid var(--line);color:var(--soft);background:var(--surface)}
+.compareButton:hover{border-color:var(--accent)}
+.compareButton[aria-pressed=true],.compareButton[aria-pressed=true]:hover{background:#6244b9;color:white}
+.launch:has(.compareButton[aria-pressed=true]) .app{cursor:zoom-in}
+#modal.cmpDialog{width:min(94vw,740px);overflow-wrap:anywhere}
+#modal.cmpDialog .dialogHead{gap:10px}
+.iconComparison{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,22px);text-align:center}
+.iconComparison>section{min-width:0;display:flex;flex-direction:column}
+.iconComparison h3{font-size:.96rem;margin-bottom:11px}
+.cmpSelected h3{color:var(--accent)}
+.cmpStage{display:grid;place-items:center;min-width:0;height:clamp(112px,min(34vw,36dvh),278px);border:1px solid var(--line);background:var(--surface);border-radius:16px;overflow:hidden;grid-template:100% / 100%}
+.cmpSelected .cmpStage:not(.cmpEmpty){border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.cmpStage img{width:82%;height:82%;object-fit:contain}
+.iconComparison[data-size="72"] img{width:72px;height:72px}
+.iconComparison[data-size="32"] img{width:32px;height:32px}
+.cmpCaption{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;font-size:.84rem;color:var(--soft);margin-top:13px;line-height:1.55}
+.cmpCaption b{font-size:1rem;color:var(--ink)}
+.cmpPalette{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;padding-top:9px;flex-wrap:wrap;font-size:.78rem}
+.cmpEmpty{border-style:dashed;background:var(--tint);font-size:.91rem;color:var(--soft);padding:10px}
+.cmpFooter{display:flex;gap:7px 18px;justify-content:center;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.cmpFooter p{font-size:.83rem}
+@media(max-width:1080px){
+  .compareButton kbd{display:none}
+  .launchActions{gap:6px}
+  .compareButton{padding-inline:8px;gap:5px}
+  .launchActions .switch button{padding-inline:8px}
+}
+@media(min-width:641px) and (max-width:830px){
+  .launch>.topNote{display:flex;gap:7px}
+  .topNote .searchBar{flex:1;min-width:0;max-width:none}
+  .topNote .progressBox{min-width:80px}
+  .compareButton{font-size:.74rem}
+}
+@media(max-width:640px){
+  .launch>.topNote{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .topNote .launchActions{grid-column:2;grid-row:2}
+  .topNote .launchActions .switch{margin:0}
+  .topNote .launchActions .switch button{font-size:.72rem}
+  .compareButton{min-height:34px;font-size:.75rem}
+  .topNote .progressBox{min-width:0}
+  .topNote .progressBox progress{min-width:0;flex:1}
+  .cmpDialog .dialogBody{padding-inline:12px}
+  .cmpStage{border-radius:12px}
+  .cmpCaption,.cmpPalette,.cmpEmpty{font-size:.73rem}
+  .cmpPalette{flex-direction:column;gap:6px}
+  .cmpCaption b,.iconComparison h3{font-size:.86rem}
+  .cmpFooter .sizes button{font-size:.72rem;padding:6px 10px}
+}
+@media(max-width:480px){
+  .topNote:has(.switch) .compareButton svg{display:none}
+  .topNote:has(.switch) .compareButton{font-size:.72rem;padding-inline:7px}
+  .launchActions .switch button{padding-inline:6px}
+  .topNote .progressBox{gap:4px}
+}
+@media(max-width:350px){
+  .launchActions{gap:3px}
+  .topNote .launchActions .switch button{padding-inline:4px}
+}

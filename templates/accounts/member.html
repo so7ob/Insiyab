@@ -1,0 +1,26 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block panel %}
+<div class="ac-card ac-medium">
+  <div class="ac-heading">
+    <div><h1>{{ heading }}</h1>{% if member %}<bdi class="ac-muted">{{ member.username }}</bdi>{% endif %}</div>
+    {% if member and not password_mode %}
+      <a class="ac-action ac-secondary" href="{% url 'user_password' member.pk %}">تغيير كلمة المرور</a>
+    {% endif %}
+  </div>
+  {% if own %}
+    <p class="ac-note">صلاحية حسابك وحالته محميتان. يستطيع مدير آخر تعديلهما.</p>
+  {% elif password_mode %}
+    <p class="ac-note">سيحتاج المستخدم إلى تسجيل الدخول مجددًا بكلمة المرور الجديدة.</p>
+  {% else %}
+    <p class="ac-note">يصوّت المستخدم على الرموز، ويطّلع المشرف أيضًا على نتائج الجميع. يستطيع المدير إدارة المستخدمين والمحتوى.</p>
+  {% endif %}
+  <form method="post">{% csrf_token %}
+    {% include "accounts/fields.html" %}
+    <div class="ac-row">
+      <button type="submit" class="ac-action">{% if password_mode %}حفظ كلمة المرور{% elif member %}حفظ التعديلات{% else %}إنشاء الحساب{% endif %}</button>
+      <a class="ac-action ac-secondary" href="{% if password_mode %}{% url 'user_edit' member.pk %}{% else %}{% url 'users' %}{% endif %}">إلغاء</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

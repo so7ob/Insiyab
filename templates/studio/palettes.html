@@ -1,0 +1,34 @@
+{% extends 'studio/base.html' %}
+{% block studio_body %}
+<header class="st-head">
+  <div><h1>لوحات الألوان</h1><p>يجد المصوّتون هذه اللوحات في شريط الألوان لكل تطبيق.</p></div>
+  <a class="btn" href="{% url 'studio' rr.pk %}">العودة للاستوديو</a>
+</header>
+<div class="st-two">
+  <section class="card st-panel">
+    <div class="st-head"><h2>لوحات الجولة</h2><span class="st-tag">{{ palette_list|length }}</span></div>
+    <div class="st-palettes">
+    {% for k,p in palette_list %}
+      <a href="{% url 'studio_palette' rr.pk k %}#edit" {% if palette_key == k %}aria-current="page"{% endif %}>
+        <div class="st-strip" dir="ltr"><i data-ink="{{ p.1 }}"></i><i data-ink="{{ p.2 }}"></i><i data-ink="{{ p.3 }}"></i></div>
+        <strong>{{ p.0 }}</strong>
+      </a>
+    {% endfor %}
+    </div>
+  </section>
+  {% if draft or palette_key %}
+  <form method="post" id="edit" class="card st-panel">
+    {% include 'studio/hidden.html' %}
+    <fieldset class="st-fields" {% if not draft %}disabled{% endif %}>
+      <div class="st-head">
+        <h2>{% if palette_key %}تفاصيل اللوحة{% else %}لوحة جديدة{% endif %}</h2>
+        {% if draft and palette_key %}<a class="btn" href="{% url 'studio_palettes' rr.pk %}#edit">＋ لوحة جديدة</a>{% endif %}
+      </div>
+      {% include 'studio/field.html' with f=form.name %}
+      {% include 'studio/colors.html' with palette=True %}
+      {% if draft %}<div class="st-row st-actions"><button class="btn primary">حفظ اللوحة</button>{% if can_delete_palette %}<a class="btn st-remove st-end" href="{% url 'studio_palette_delete' rr.pk palette_key %}">{% include 'studio/trash.html' %}حذف اللوحة</a>{% endif %}</div>{% endif %}
+    </fieldset>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

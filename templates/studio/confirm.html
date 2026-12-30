@@ -1,0 +1,25 @@
+{% extends 'studio/base.html' %}
+{% block title %}{{ title }} · {{ target }}{% endblock %}
+{% block studio_body %}
+<form class="st-confirm card st-panel st-fields" method="post">
+  {% include 'studio/hidden.html' %}
+  <div class="st-row"><span class="st-trash" aria-hidden="true">{% include 'studio/trash.html' %}</span><h1>{{ title }}</h1></div>
+  <div class="st-confirm-body">
+    {% if preview %}
+      <div class="st-compare">
+        <div>{% include 'studio/art.html' with art=preview %}{% if restored %}<small>الحالي</small>{% endif %}</div>
+        {% if restored %}<span aria-hidden="true">←</span><div>{% include 'studio/art.html' with art=restored %}<small>بعد الاستعادة</small></div>{% endif %}
+      </div>
+    {% endif %}
+    <h2>{{ target }}</h2>
+    {% if swatches %}<div class="st-strip" dir="ltr">{% for color in swatches %}<i data-ink="{{ color }}" title="{{ color }}"></i>{% endfor %}</div>{% endif %}
+  </div>
+  <div><strong>{{ detail }}</strong>
+    {% if linked %}<p>ستعود الرموز الأساسية للأنماط التالية إلى مواضعها الأصلية مع الحفاظ على صورها. {{ linked|join:"، " }}</p>{% endif %}
+    <p>يخصّ التغيير مسودة «{{ rr.title }}» وحدها. تبقى الجولات الأخرى وأصواتها محفوظة.</p>
+  </div>
+  {% if last_idea %}<label class="st-check st-last"><input type="checkbox" name="remove_idea" value="1" required>أوافق على حذف فكرة «{{ last_idea }}» أيضًا لأنها ستصبح بلا رموز.</label>{% endif %}
+  {% if missing %}<strong class="error" role="alert">لم يكتمل التأكيد. ما زالت المسودة كما هي.</strong>{% endif %}
+  <div class="st-row st-actions"><button class="btn st-danger" type="submit" name="confirm" value="1">{{ action }}</button><a class="btn" href="{{ cancel }}">إلغاء</a></div>
+</form>
+{% endblock %}

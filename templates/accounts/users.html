@@ -1,0 +1,47 @@
+{% extends "accounts/base.html" %}
+{% block title %}المستخدمون{% endblock %}
+{% block panel %}
+<div class="ac-card">
+  <div class="ac-heading">
+    <div><h1>المستخدمون</h1>
+      <span class="ac-muted">{% if open_enrollment %}التسجيل العام مفتوح للمصوّتين{% else %}التسجيل متاح بدعوة أو من خلال المدير{% endif %}</span>
+    </div>
+    <div class="ac-row">
+      <a class="ac-action" href="{% url 'user_create' %}">إضافة مستخدم</a>
+      <a class="ac-action ac-secondary" href="{% url 'invitations' %}">إدارة الدعوات</a>
+    </div>
+  </div>
+  <form method="get" class="ac-row ac-filter">
+    <input type="search" aria-label="البحث بالاسم أو البريد" name="q" placeholder="البحث بالاسم أو البريد" value="{{ q }}" maxlength="150">
+    <select name="role" aria-label="الصلاحية أو الحالة">
+      <option value="">كل المستخدمين</option>
+      {% for key, label in roles %}<option value="{{ key }}"{% if key == role %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      <option value="disabled"{% if role == 'disabled' %} selected{% endif %}>الحسابات الموقوفة</option>
+    </select>
+    <button class="ac-action" type="submit">بحث</button>
+    {% if q or role %}<a class="ac-action ac-secondary" href="{% url 'users' %}">إظهار الكل</a>{% endif %}
+  </form>
+  <div class="ac-count">عدد الحسابات المعروضة في النتائج <strong>{{ page.paginator.count }}</strong></div>
+  <div class="ac-table">
+    <table aria-label="قائمة المستخدمين">
+      <thead><tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>الصلاحية</th><th>الحالة</th><th>آخر دخول</th><th>الإدارة</th></tr></thead>
+      <tbody>
+      {% for account in page %}
+        <tr>
+          <td data-label="المستخدم">
+            <div><strong><bdi>{{ account.get_full_name|default:account.username }}</bdi></strong>{% if account.pk == user.pk %} (أنت){% endif %}
+            {% if account.get_full_name %}<small><bdi>{{ account.username }}</bdi></small>{% endif %}</div>
+          </td>
+          <td data-label="البريد الإلكتروني"><bdi>{{ account.email|default:"—" }}</bdi></td>
+          <td data-label="الصلاحية">{% if account.is_superuser %}مدير{% elif account.is_staff %}مشرف{% else %}مصوّت{% endif %}</td>
+          <td data-label="الحالة">{% if account.is_active %}<span class="ac-badge ac-good">نشط</span>{% else %}<span class="ac-badge ac-stop">موقوف</span>{% endif %}</td>
+          <td data-label="آخر دخول">{% if account.last_login %}<bdi dir="ltr">{{ account.last_login|date:"Y/m/d H:i" }}</bdi>{% else %}لم يسجّل بعد{% endif %}</td>
+          <td data-label="الإدارة"><a href="{% url 'user_edit' account.pk %}" class="ac-action ac-secondary ac-small" aria-label="تعديل {{ account.username }}">تعديل</a></td>
+        </tr>
+      {% empty %}<tr><td class="ac-empty" colspan="6">لا توجد حسابات مطابقة.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "accounts/pager.html" %}
+</div>
+{% endblock %}

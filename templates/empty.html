@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<div class="card"><h1>لا توجد جولات متاحة حاليًا</h1><p>ستظهر التطبيقات هنا عند فتح جولة.</p>{% if user.is_superuser %}<a href="/manage/">إدارة الجولات</a>{% endif %}</div>{% endblock %}

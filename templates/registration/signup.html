@@ -1,0 +1,12 @@
+{% extends "registration/gate.html" %}
+{% block title %}إنشاء حساب{% endblock %}
+{% block body %}
+<h1>{% if invitation %}تفعيل الدعوة{% else %}إنشاء حساب{% endif %}</h1>
+<p class="ac-sub">{% if invitation %}ستمنحك هذه الدعوة صلاحية {% if invitation.supervisor %}الإشراف على النتائج{% else %}التصويت{% endif %}. اختر اسمًا وكلمة مرور لحسابك.{% else %}أكمل بياناتك لبدء التصويت.{% endif %}</p>
+<form method="post">{% csrf_token %}
+  {% include "accounts/fields.html" %}
+  <button class="ac-action ac-wide" type="submit">{% if invitation %}تفعيل الحساب{% else %}إنشاء حساب{% endif %}</button>
+</form>
+<div class="ac-links"><a href="{% url 'login' %}">لديّ حساب</a></div>
+{% endblock %}
+

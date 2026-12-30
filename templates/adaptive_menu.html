@@ -1,0 +1,11 @@
+<button id="mobileMenuButton" class="menu-opener" type="button" aria-haspopup="dialog" aria-controls="sectionMenu" aria-expanded="false" aria-label="{{ menu_title }}" hidden>
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M6 12h15M10 18h11"/></svg>
+  <span>{{ menu_title }}</span>
+</button>
+<dialog id="sectionMenu" class="section-menu" aria-labelledby="sectionMenuLabel">
+  <div class="menu-title"><strong id="sectionMenuLabel">{{ menu_title }}</strong>
+    <button type="button" aria-label="إغلاق القائمة" data-close-menu autofocus><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div data-menu-panel></div>
+  <a class="menu-profile" href="/accounts/profile/">حسابي · {{ user.get_short_name|default:user.username }}</a>
+</dialog>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>انسياب V4.1 · الدليل المصوّر</title>
+<style>
+@font-face{font-family:ins;src:url("static/app/Regular.woff")}@font-face{font-family:ins;src:url("static/app/Bold.woff");font-weight:bold}
+*{box-sizing:border-box}body{margin:0;background:#f6f6fb;color:#20203b;font:16px/1.75 ins,Tahoma,sans-serif}header{background:#fff;border-bottom:1px solid #dedee9}.line,main{margin:auto;width:calc(100% - 2 * clamp(12px,2.45vw,56px))}main{max-width:1610px}.line,.row,nav,.ctrl{display:flex;align-items:center;gap:12px}header .line{padding:15px 0}.line b{font-size:21px}.line small{color:#6b6791}.line a{margin-inline-start:auto}a{color:#5842ae;text-decoration:none;font-weight:bold}main{display:grid;grid-template-columns:minmax(232px,21%) minmax(0,1fr);align-items:start;gap:20px;padding-block:26px}aside,article,.install{background:white;border:1px solid #e3e3ef;border-radius:20px;padding:20px;min-width:0}h1,h2,p{margin:0 0 9px}h1{font-size:24px}h2{font-size:19px}p{font-size:15px;color:#62617a}.install{grid-column:1/-1}.ctrl button,nav button{font:inherit;font-size:15px;background:transparent;border:0;border-radius:10px;cursor:pointer;padding:8px 12px;color:inherit;line-height:1.6}.ctrl button:disabled{opacity:.4}nav{align-items:stretch;flex-direction:column;gap:4px}nav button{display:flex;align-items:center;gap:10px;text-align:right}nav i{font:normal bold 14px Arial;opacity:.6}button:hover,button[aria-current=true]{background:#f1eeff;color:#5933c2}button[aria-current=true]{font-weight:bold}.ctrl{justify-content:space-between;margin-top:12px}.ctrl b{font-size:14px;color:#6253a6}.ctrl button{border:1px solid #e1dfeb}.screen{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:14px;background:#f7f7fb;cursor:zoom-in}pre{padding:18px;direction:ltr;text-align:left;background:#232436;color:#f9f9ff;border-radius:12px;overflow:auto;line-height:1.8;font-size:15px}nav{max-height:64vh;overflow:auto;scrollbar-width:thin}nav button{flex-shrink:0}aside p{font-size:13px;margin:12px 5px}aside a{font-size:14px}hr{border:none;border-top:1px solid #eee}.help{color:#6e6892;font-size:13px}.screenlink{display:block;border:1px solid #e5e3ef;border-radius:14px}
+@media(max-width:760px){main{grid-template-columns:100%;padding-block:12px;gap:12px}aside,article,.install{padding:12px}nav{flex-direction:row;overflow:auto;white-space:nowrap}aside p,aside hr,.line small{display:none}h1{font-size:20px}.line b{font-size:17px}.line a{font-size:13px}.screen{max-height:58vh}pre{font-size:13px}nav button{font-size:13px}}
+</style></head>
+<body><header><div class="line"><svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><path fill="#5739c3" d="M4 13Q4 4 13 4H27Q36 4 36 13V16H16V30H13Q4 30 4 21Z"/><path fill="#9687ef" d="M8 28H26V13H31Q40 13 40 22V30Q40 39 31 39H17Q8 39 8 30Z"/><path fill="#3f2d92" d="M26 13H31Q34 13 36 14V16H26Z"/><circle cx="14" cy="16" r="7.3" fill="#ffae5a"/></svg><b>انسياب <bdi>V4.1</bdi></b><small>دليل الاستخدام المصوّر</small><a href="#install">التحديث والتثبيت ↓</a></div></header>
+<main><aside><nav id="menu"></nav><hr><p>هذه لقطات من النظام أثناء الاختبار ببيانات تجريبية. اضغط على الصورة لفتحها بالحجم الكامل. تظهر في آخر الدليل أمثلة من الإصدار السابق لوظائفه المستمرة. يبدأ التصويت الفعلي بعد التثبيت وتسجيل الدخول.</p></aside>
+<article><h1 id="title"></h1><p id="caption"></p><a class="screenlink" id="full" href="#" target="_blank" rel="noopener"><img id="screen" class="screen" alt=""></a>
+<div class="ctrl"><button id="prev">→ السابقة</button><b id="position"></b><button id="next">التالية ←</button></div></article>
+<section class="install" id="install"><h2>تحديث انسياب من V4.0</h2><p>من مجلد الإصدار الجديد على Debian 12، نفّذ الأمر التالي إذا كان تثبيتك الحالي يعمل عبر HTTPS. يأخذ السكربت نسخة احتياطية ويوقف التطبيق مؤقتًا ويحتفظ بإعدادات Nginx.</p><pre>sudo bash update.sh --check &amp;&amp; sudo bash update.sh</pre><h2>التثبيت الأول فقط</h2><p>من داخل مجلد الحزمة على الخادم، استبدل عنوان المثال بعنوان الخادم الداخلي. سيطلب منك المثبّت إنشاء حساب المدير. إذا كانت قاعدة PostgreSQL التي تريد استخدامها تعمل على المنفذ 5433، أضف <bdi dir="ltr">--pg-port 5433</bdi> في نهاية أمر التثبيت.</p>
+<pre>sudo bash install.sh --host 192.168.1.20</pre>
+<p>ابدأ من الرابط الذي يطبعه المثبّت وتحقق من بصمة الشهادة الداخلية قبل تسجيل الدخول. تحتاج الحزمة إلى اتصال بمستودعات الحزم أثناء التثبيت.</p>
+<div class="row"><a href="docs/DEPLOY-AR.md">دليل الخادم</a> · <a href="docs/USER-AR.md">دليل التصويت</a> · <a href="docs/TESTS-AR.md">الاختبارات</a></div></section>
+</main><script>
+const slides=[
+["v41-homewide", "شاشة التطبيقات", "تمتد الترويسات وشريط الأنماط والبحث بعرض الشاشة. بقيت شبكة التطبيقات الـ٧٤ في الوسط بمقاساتها وترتيبها."],
+["v41-posdiff", "مقارنة الرموز", "اضغط Ctrl وانقر على أي تطبيق. في المثال يظهر أصل «أودو الجديد» لنقطة البيع على اليمين واختيار المصوّت المحفوظ من «نَحْت V2.0» على اليسار. جرّب العرض المكبّر أو ٧٢ أو ٣٢ بكسل في النظام."],
+["v41-homephone", "الشاشة على الهاتف", "يظهر الرمز المحفوظ مع علامة خضراء. للمقارنة باللمس، اضغط «مقارنة» ثم اختر التطبيق."],
+["v41-posphone", "المقارنة في الوضع الداكن", "اضغط زر الإغلاق للعودة إلى موضعك في قائمة التطبيقات. يحافظ النظام على بحثك ومرشّحاتك وتصويتك."],
+["v41-adminmenu", "القائمة الجانبية", "للوصول إلى إدارة الجولات والمستخدمين والدعوات على الشاشات الضيقة، افتح «الإدارة». تظهر الروابط المتاحة بحسب صلاحيات الحساب وحالة الجولة."],
+["v41-round", "اختيار الأنماط", "عند إنشاء جولة يمكنك تحديد الأنماط المشاركة وظهور الجولة بعد إغلاقها. يوضّح المثال اختيار نمطي نقطة ونحت."],
+["v41-newapp", "تطبيق جديد", "أضف تطبيقًا بالاسم والصورة والفكرة. تُستخدم الصورة الأولى أساسًا لجميع الأنماط ويمكنك تعديل كل نمط لاحقًا."],
+["v41-batch", "رفع مجموعة رموز", "سمِّ الخيارات وحدّد الفكرة المشتركة. افتح «تخصيص النسخ» لتعيين رسم مستقل لكل نمط أو إضافة نسخة داكنة."],
+["v41-app", "الرموز المشتركة", "يشير وسم «نسخة خاصة» إلى رسم يختلف عن النسخة المشتركة. يمكنك تحريره أو العودة إلى الرسم المشترك."],
+["v41-confirm", "تأكيد الحذف", "تحقّق من الرمز واسم التطبيق ونطاق الحذف قبل التأكيد. لا تتغيّر جولات التصويت السابقة."],
+["v41-restore", "استعادة الأصل", "تتيح صفحة الاستعادة مراجعة النسخة الحالية والرسم الذي سيحل محلها في النمط المحدّد."],
+["v41-participate", "مراجعة المشاركة", "يمكنك تعديل الاختيار حتى فتح التصويت. في هذا المثال تشارك «نقطة» وحدها من بين ثمانية أنماط."],
+["v41-vote", "التصويت على التطبيق المضاف", "يعرض النظام الخيارات المضافة إلى التطبيق رقم ٧٥ والأنماط المشاركة فقط. يظهر اختيار المصوّت في نتائج الجولة."],
+["v41-closed", "إدارة الجولات المغلقة", "يمكنك إظهار الجولة للمصوّتين أو إخفاؤها عنهم بعد الإغلاق، مع بقاء الأصوات والنتائج محفوظة."],
+['signin','تسجيل الدخول','ينشئ المثبّت حساب المدير. يضيف المدير المصوّتين والمشرفين أو يصدر روابط دعوة.'],
+['vote','التصويت بالنجوم','مثال نقطة البيع. اختر الفكرة والرسم والنمط والألوان، ثم قيّمها كلًا على حدة. يحفظ زر الحفظ اختيارك ويعيدك إلى التطبيقات.'],
+['design','إنشاء نمط جديد','من شريط الإدارة اضغط «إنشاء نمط». ابدأ بمسودة مستقلة واختر أساس الرسم والألوان وراجعها على مجموعة من التطبيقات.'],
+['studio','استوديو الرموز','عند حفظ النمط تراه في الشريط. اختر تطبيقًا لتخصيصه، أو أضف لوحة ألوان جديدة.'],
+['customize','تخصيص رمز التطبيق','اختر صورة للرمز وصورة اختيارية للوضع الداكن. يمكنك أيضًا إضافة رسم بديل أو فكرة جديدة.'],
+['derived','معاينة النمط المضاف','نمط «نسيم» هنا مثال تجريبي مشتق من نحت. يمكنك مراجعة الانسجام في الشبكة قبل فتح الجولة.'],
+['results','تجميع النتائج','يعرض المدير الاختيارات أو متوسط النجوم مع عدد المشاركين. تتيح التصفية حسب التطبيق معاينة كل تركيبة واعتمادها بعد الإغلاق.'],
+['kitchen','استكشاف المجسّم','يمكنك تدوير مجسّم نحت وتكبيره. في تطبيق المطبخ تستطيع ضبط ميل الغطاء.']
+];
+const get=id=>document.getElementById(id);let index=0;
+function render(i){
+ index=Math.min(slides.length-1,Math.max(0,i));const [src,title,caption]=slides[index];
+ get('title').textContent=title;get('caption').textContent=caption;get('screen').src=get('full').href='docs/preview/'+src+'.png';get('screen').alt=title;
+ get('position').textContent=(index+1)+' من '+slides.length;get('prev').disabled=index===0;get('next').disabled=index===slides.length-1;
+ [...get('menu').children].forEach((b,n)=>b.setAttribute('aria-current',n===index));
+ const nav=get('menu'), el=nav.children[index], item=el.getBoundingClientRect(), frame=nav.getBoundingClientRect();
+ if(item.bottom>frame.bottom)nav.scrollTop+=item.bottom-frame.bottom;
+ else if(item.top<frame.top)nav.scrollTop-=frame.top-item.top;
+ if(item.left<frame.left)nav.scrollLeft-=frame.left-item.left;
+ else if(item.right>frame.right)nav.scrollLeft+=item.right-frame.right;
+}
+slides.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i>'+s[1];b.onclick=()=>render(i);get('menu').append(b)});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='ArrowLeft')render(index+1);if(e.key==='ArrowRight')render(index-1)});
+get('prev').onclick=()=>render(index-1);get('next').onclick=()=>render(index+1);render(0)
+</script></body></html>

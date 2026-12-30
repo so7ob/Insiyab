@@ -1,0 +1,90 @@
+{% extends 'studio/base.html' %}
+{% load static %}
+{% block title %}إضافة رموز · {{ app.ar }}{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'studio/batch.css' %}">{% endblock %}
+{% block scripts %}{{ block.super }}{% if draft %}<script src="{% static 'studio/batch.js' %}" defer></script>{% endif %}{% endblock %}
+{% block studio_body %}
+{% url 'studio_app' rr.pk key app.id as back %}
+<header class="st-head">
+  <div class="st-row">
+    <a class="st-overview" href="{{ back }}" aria-label="العودة إلى التطبيق">→</a>
+    <div><h1>إضافة رموز إلى {{ app.ar }}</h1><p>أضِف خيارًا واحدًا أو عدة خيارات للتصويت. تبقى الرموز الأساسية كما هي.</p></div>
+  </div>
+  <span class="st-tag st-active">كل الأنماط · {{ style_list|length }}</span>
+</header>
+{% if draft %}
+{{ app.ideas|json_script:"batch-existing" }}
+<form id="st-batch" method="post" enctype="multipart/form-data">
+  {% include 'studio/hidden.html' %}
+  {% if form.errors %}<p role="alert" class="batch-retry">راجع الحقول المبيّنة وأعد اختيار ملفاتك قبل الحفظ.</p>{% endif %}
+  <div class="batch-grid">
+    <div class="card st-panel st-fields batch-options">
+      <h2>إعدادات المجموعة</h2>
+      {% include 'studio/field.html' with f=form.idea %}
+      {% include 'studio/colors.html' with color_label="ألوان الرموز" %}
+      <p class="batch-tip">تظهر كل صورة كخيار في جميع الأنماط. يمكنك رفع رسم مختلف للخيار نفسه في أي نمط من «تخصيص النسخ» أسفل الصورة.</p>
+    </div>
+    <section class="card st-panel">
+      <div class="st-head">
+        <h2>ملفات الرموز</h2>
+        <span class="st-tag" id="batch-count" role="status">لم تُحدّد ملفات بعد</span>
+      </div>
+      <label class="batch-drop" for="{{ form.images.id_for_label }}">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3M12 16V3m-5 5 5-5 5 5"/>
+        </svg>
+        <strong>اسحب الصور هنا أو اختر الملفات</strong>
+        <small>حتى ٢٠ رمزًا في الدفعة</small>
+        {{ form.images }}
+      </label>
+      {{ form.images.errors }}
+      <small class="batch-limits" id="batch-limits">حتى ٥ ميغابايت لملف <bdi>PNG</bdi> أو <bdi>JPEG</bdi> أو <bdi>WebP</bdi>، وميغابايت واحد لملف <bdi>SVG</bdi>. الحد الإجمالي ٣٦ ميغابايت مع النسخ المخصّصة.</small>
+      <p class="batch-error" id="batch-error" role="alert" hidden></p>
+      <noscript>فعّل JavaScript لمعاينة الملفات وتسميتها وتخصيص النسخ لكل نمط.</noscript>
+      <ol id="batch-items" aria-label="الرموز المختارة"></ol>
+      <div class="st-row st-actions">
+        <button class="btn primary" type="submit">إضافة الرموز</button>
+        <a class="btn" href="{{ back }}">إلغاء</a>
+        <small id="batch-size" class="st-end"></small>
+      </div>
+    </section>
+  </div>
+  <template id="batch-card">
+    <li class="batch-card">
+      <div class="batch-top">
+        <img class="batch-thumb" alt="" width="72" height="72">
+        <label class="st-field">
+          <strong>اسم الرمز</strong>
+          <input data-label type="text" dir="auto" maxlength="70" required autocomplete="off">
+        </label>
+        <button type="button" class="batch-remove" data-remove>إزالة</button>
+      </div>
+      <details>
+        <summary>تخصيص النسخ <small data-custom></small></summary>
+        <p>يُستخدم الرسم المشترك لكل نمط ما لم ترفع له ملفًا خاصًا. يظهر الملف الخاص في الوضعين.</p>
+        <div class="batch-variants">
+          <div class="batch-variant batch-night">
+            <img alt="" width="44" height="44">
+            <label><strong>النسخة الداكنة المشتركة</strong>
+              <span>اختيار صورة</span>
+              <input data-night type="file" accept=".png,.jpg,.jpeg,.webp,.svg">
+            </label>
+            <button class="batch-revert" type="button" hidden>تراجع</button>
+          </div>
+          {% for code,title in style_list %}
+          <div class="batch-variant">
+            <img alt="" width="44" height="44">
+            <label><strong>{{ title }}</strong>
+              <span>اختيار صورة</span>
+              <input data-style-key="{{ code }}" type="file" accept=".png,.jpg,.jpeg,.webp,.svg">
+            </label>
+            <button class="batch-revert" type="button" hidden>تراجع</button>
+          </div>
+          {% endfor %}
+        </div>
+      </details>
+    </li>
+  </template>
+</form>
+{% endif %}
+{% endblock %}

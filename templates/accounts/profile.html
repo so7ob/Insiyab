@@ -1,0 +1,20 @@
+{% extends "accounts/base.html" %}
+{% block title %}حسابي{% endblock %}
+{% block panel %}
+<div class="ac-card ac-medium">
+  <div class="ac-heading">
+    <div class="ac-row">
+      <img class="ac-avatar" src="{% url 'avatar' %}" alt="" width="60" height="60">
+      <div><h1>حسابي</h1><span class="ac-muted"><bdi>{{ user.username }}</bdi> · {{ role_label }}</span></div>
+    </div>
+    <a class="ac-action ac-secondary" href="{% url 'password_change' %}">تغيير كلمة المرور</a>
+  </div>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% include "accounts/fields.html" %}
+    <div class="ac-row">
+      <button type="submit" class="ac-action">حفظ التعديلات</button>
+      <a class="ac-action ac-secondary" href="/">العودة إلى التطبيقات</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

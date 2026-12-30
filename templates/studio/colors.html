@@ -1,0 +1,18 @@
+<div class="st-field" data-colors {% if palette %}data-count="3"{% endif %}>
+  <label for="{{ form.colors.id_for_label }}">{{ color_label|default:"الألوان" }}</label>
+  <div class="st-row st-swatches" dir="ltr"></div>
+  {{ form.colors }}{{ form.colors.errors }}
+  {% if not palette and draft %}
+  <div class="st-row">
+    <select data-presets aria-label="تطبيق لوحة جاهزة">
+      <option value="">اختر لوحة جاهزة</option>
+      {% for k,p in rr.catalog.palettes.items %}
+      <option value="{{ p.1 }} {{ p.2 }} {{ p.3 }}">{{ p.0 }}</option>
+      {% endfor %}
+    </select>
+    {% if form.image %}<button type="button" data-suggest class="btn" disabled>اقتراح ألوان الملف</button>{% endif %}
+  </div>
+  {% if form.image %}<small data-suggest-note role="status"></small>{% endif %}
+  {% endif %}
+  <small>{% if palette %}رتّب الألوان من الأساسي إلى الثانوي ثم المكمّل.{% else %}من لون إلى ستة. اختر من العينات أو اكتب القيم مفصولة بمسافة.{% endif %}</small>
+</div>

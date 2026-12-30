@@ -1,0 +1,49 @@
+{% extends 'studio/base.html' %}
+{% block studio_body %}
+<header class="st-head">
+  <div><h1>استوديو الرموز</h1><p>التطبيقات {{ tiles|length }} · الأنماط المشاركة {{ available }} من {{ style_list|length }}</p></div>
+  <div class="st-row">
+    {% if draft %}<a class="btn" href="{% url 'studio_participation' rr.pk %}">الأنماط المشاركة</a>
+    <a class="btn" href="{% url 'studio_application_new' rr.pk %}">＋ إضافة تطبيق</a>{% endif %}
+    <a class="btn" href="{% url 'studio_palettes' rr.pk %}"><span class="st-dots" aria-hidden="true"></span>لوحات الألوان</a>
+    {% if draft %}<a class="btn primary" href="{% url 'studio_style_new' rr.pk %}?source={{ style.engine }}">＋ إنشاء نمط</a>{% endif %}
+  </div>
+</header>
+<nav class="st-style-list" aria-label="اختيار النمط">
+  {% for k,s,preview in style_list %}
+    <a {% if k == key %}aria-current="page"{% endif %} href="{% url 'studio_style' rr.pk k %}">
+      {% include 'studio/art.html' with art=preview engine=s.engine %}
+      <span>{{ s.name }}</span>{% if not s.enabled %}<small>مخفي</small>{% endif %}
+    </a>
+  {% endfor %}
+</nav>
+<div class="card st-panel">
+  <div class="st-head st-current">
+    <div>
+      <div class="st-row">
+        <h2>{{ style.name }}</h2>
+        {% if not style.enabled %}<span class="st-tag">مخفي</span>{% endif %}
+        {% if not builtin %}<span class="st-tag">مبني على {{ baseline }}</span>{% endif %}
+        {% if edited %}<span class="st-tag st-active">{{ edited }} مخصّص</span>{% endif %}
+      </div>
+      <p>{{ style.description }}</p>
+    </div>
+    {% if draft and can_delete_style %}<a class="btn st-remove" href="{% url 'studio_style_delete' rr.pk key %}">{% include 'studio/trash.html' %}حذف النمط</a>{% endif %}
+    <a class="btn" href="{% url 'studio_style_edit' rr.pk key %}">{% if draft %}تحرير النمط{% else %}تفاصيل النمط{% endif %}</a>
+  </div>
+  <div class="st-row st-search">
+    <input type="search" aria-label="بحث عن تطبيق" placeholder="ابحث بالعربية أو الإنجليزية" id="st-search" autocomplete="off">
+    <span class="st-sub">اختر تطبيقًا لمراجعة رمزه وأفكاره.</span>
+    <small dir="ltr" id="st-count" class="st-end" aria-live="polite"></small>
+  </div>
+  <div class="st-apps">
+    {% for a,preview,nideas,nicons in tiles %}
+    <a class="st-tile" data-search="{{ a.ar }} {{ a.en }} {{ a.full }} {{ a.slug }}" href="{% url 'studio_app' rr.pk key a.id %}">
+      {% include 'studio/art.html' with art=preview lazy=True %}
+      <strong>{{ a.ar }}</strong>{% if a.customApp %}<small class="st-tag st-active">تطبيق مخصّص</small>{% endif %}<small>الأفكار {{ nideas }} · الرموز {{ nicons }}</small>
+    </a>
+    {% endfor %}
+  </div>
+  <p hidden id="st-none">لا يوجد تطبيق بهذا الاسم. جرّب كتابة جزء من الاسم.</p>
+</div>
+{% endblock %}

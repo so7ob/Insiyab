@@ -1,0 +1,10 @@
+{% extends "registration/gate.html" %}
+{% block title %}دعوة جديدة{% endblock %}
+{% block body %}
+<h1>أنت مسجّل الدخول</h1>
+<p class="ac-sub">إذا كانت الدعوة لشخص آخر، أرسل إليه رابطها. لتفعيلها لنفسك بحساب جديد، سجّل خروجك ثم افتح رابط الدعوة الأصلي مجدّدًا.</p>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}
+<button class="ac-action ac-wide" type="submit">تسجيل الخروج</button></form>
+<div class="ac-links"><a href="/">العودة إلى التطبيقات</a></div>
+{% endblock %}
+

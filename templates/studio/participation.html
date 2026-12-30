@@ -1,0 +1,15 @@
+{% extends "studio/base.html" %}{% load static %}
+{% block title %}الأنماط المشاركة · {{ rr.title }}{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'studio/participation.css' %}">{% endblock %}
+{% block scripts %}{{ block.super }}<script defer src="{% static 'studio/participation.js' %}"></script>{% endblock %}
+{% block studio_body %}
+<form class="card st-panel st-fields" method="post">
+  {% include 'studio/hidden.html' %}
+  <div><h1>أنماط الجولة</h1><p>اختر الأنماط التي ستظهر للمصوّتين في «{{ rr.title }}». سيبقى كل نمط غير مشارك في الاستوديو لتتمكن من اختياره لاحقًا.</p></div>
+  {% if draft %}
+  {% if problem %}<strong role="alert" class="error">{{ problem }}</strong>{% endif %}
+  {% include 'participation.html' %}
+  {% else %}<p>{% for k,st in entries %}{% if st.enabled %}<span class="st-tag">{{ st.name }}</span> {% endif %}{% endfor %}</p>{% endif %}
+  <div class="st-row st-actions">{% if draft %}<button class="btn primary">حفظ الأنماط المشاركة</button>{% endif %}<a class="btn" href="{% url 'studio' rr.pk %}">العودة للاستوديو</a></div>
+</form>
+{% endblock %}

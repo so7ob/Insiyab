@@ -1,0 +1,39 @@
+{% extends 'studio/base.html' %}
+{% block studio_body %}
+<header class="st-head">
+  <div>
+    <h1>{% if creation %}إنشاء نمط جديد{% else %}إعدادات {{ style.name }}{% endif %}</h1>
+    <p>{% if creation %}اختر أساسًا من الأنماط الثمانية، ثم خصّص كل رمز من صفحة التطبيق.{% else %}تسري التغييرات على هذه الجولة فقط.{% endif %}</p>
+  </div>
+</header>
+<form method="post" class="st-two" id="st-style">
+  {% include 'studio/hidden.html' %}
+  <fieldset class="card st-panel st-fields" {% if not draft %}disabled{% endif %}>
+    {% include 'studio/field.html' with f=form.name %}
+    {% include 'studio/field.html' with f=form.description %}
+    {% include 'studio/field.html' with f=form.engine %}
+    {% if form.colors %}
+    {% include 'studio/colors.html' with color_label="ألوان النمط الافتراضية" %}
+    {% endif %}
+    <label class="st-check">{{ form.enabled }} {{ form.enabled.label }}</label>{{ form.enabled.errors }}
+    {% if not creation and key == 'odoo' %}<small>تُحدّد مشاركة أودو الجديد من <a href="{% url 'studio_participation' rr.pk %}">الأنماط المشاركة</a>.</small>{% endif %}
+    <div class="st-row st-actions">
+      {% if draft %}<button class="btn primary">{% if creation %}إنشاء وتطبيق النمط{% else %}حفظ النمط{% endif %}</button>{% endif %}
+      <a class="btn" href="{% url 'studio_style' rr.pk key %}">العودة للاستوديو</a>
+      {% if draft and not creation and can_delete_style %}<a class="btn st-remove st-end" href="{% url 'studio_style_delete' rr.pk key %}">{% include 'studio/trash.html' %}حذف النمط</a>{% endif %}
+    </div>
+  </fieldset>
+  <section class="card st-panel">
+    <h2>{% if form.colors %}معاينة الألوان{% else %}عينة من الرموز{% endif %}</h2>
+    {% for k,list in samples %}
+    <div class="st-sample" data-sample="{{ k }}" {% if k != form.engine.value %}hidden{% endif %}>
+    {% for title,preview,custom in list %}
+      <div{% if custom %} data-fixed{% endif %}>{% include 'studio/art.html' with art=preview engine=k %}<strong>{{ title }}</strong>{% if custom %}<small>رمز مخصّص</small>{% endif %}</div>
+    {% endfor %}
+    </div>
+    {% endfor %}
+    {% if form.colors %}<p>تحتفظ الرموز المخصّصة يدويًا بألوانها. يتغيّر لون بقية الرموز وفق اللوحة الجديدة.</p>
+    {% else %}<p>لتجربة ألوان مختلفة على جميع التطبيقات، أنشئ نمطًا مشتقًا مع الاحتفاظ بهذه النسخة.</p>{% endif %}
+  </section>
+</form>
+{% endblock %}

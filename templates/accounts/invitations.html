@@ -1,0 +1,59 @@
+{% extends "accounts/base.html" %}
+{% block title %}الدعوات{% endblock %}
+{% block panel %}
+<div class="ac-card">
+  <div class="ac-heading">
+    <div>
+      <h1>الدعوات</h1>
+      <span class="ac-muted">أنشئ رابط تفعيل لشخص واحد وشاركه معه مباشرة. ينتهي الرابط السابق للبريد نفسه فور إنشاء رابط جديد.</span>
+    </div>
+    <a class="ac-action ac-secondary" href="{% url 'users' %}">المستخدمون</a>
+  </div>
+  {% if invite_url %}
+    <div class="ac-note" role="status">
+      <strong>رابط الدعوة جاهز</strong>
+      <p>انسخه الآن وأرسله إلى صاحب البريد فقط. لن يظهر الرابط بعد مغادرة الصفحة.</p>
+      <div class="ac-row ac-copy">
+        <input type="text" dir="ltr" id="invite-url" readonly value="{{ invite_url }}" aria-label="رابط الدعوة">
+        <button type="button" class="ac-action" data-copy="invite-url">نسخ الرابط</button>
+      </div>
+    </div>
+  {% endif %}
+  <form class="ac-row ac-create" method="post" action="{% url 'invitations' %}">{% csrf_token %}
+    {% include "accounts/fields.html" %}
+    <button class="ac-action" type="submit">إنشاء رابط</button>
+  </form>
+  <h2>سجلّ الدعوات</h2>
+  <div class="ac-table">
+    <table aria-label="قائمة الدعوات">
+      <thead><tr><th>بريد المدعو</th><th>الصلاحية</th><th>تاريخ الإنشاء</th><th>انتهاء الصلاحية</th><th>الحالة</th><th>الإدارة</th></tr></thead>
+      <tbody>
+      {% for invite in page %}
+        {% with state=invite.status %}
+        <tr>
+          <td data-label="بريد المدعو"><bdi>{{ invite.email }}</bdi></td>
+          <td data-label="الصلاحية">{% if invite.supervisor %}مشرف{% else %}مصوّت{% endif %}</td>
+          <td data-label="تاريخ الإنشاء"><bdi dir="ltr">{{ invite.created_at|date:"Y/m/d H:i" }}</bdi></td>
+          <td data-label="انتهاء الصلاحية"><bdi dir="ltr">{{ invite.expires_at|date:"Y/m/d H:i" }}</bdi></td>
+          <td data-label="الحالة">
+            {% if state == 'pending' %}<span class="ac-badge">بانتظار التفعيل</span>
+            {% elif state == 'used' %}<span class="ac-badge ac-good">مقبولة</span>
+            {% elif state == 'revoked' %}<span class="ac-badge ac-stop">ملغاة</span>
+            {% else %}<span class="ac-badge ac-stop">منتهية</span>{% endif %}
+          </td>
+          <td data-label="الإدارة">
+            {% if state == 'pending' %}
+            <form method="post" action="{% url 'invite_revoke' invite.pk %}">{% csrf_token %}
+              <button class="ac-action ac-secondary ac-small" type="submit" aria-label="إلغاء دعوة {{ invite.email }}">إلغاء الدعوة</button>
+            </form>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endwith %}
+      {% empty %}<tr><td class="ac-empty" colspan="6">لم تُنشأ دعوات بعد.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "accounts/pager.html" %}
+</div>
+{% endblock %}

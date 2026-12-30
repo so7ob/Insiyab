@@ -1,0 +1,111 @@
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+from django.core.validators import MinValueValidator
+
+
+class Round(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "draft", "مسودة"
+        OPEN = "open", "مفتوحة"
+        CLOSED = "closed", "مغلقة"
+
+    class Visibility(models.TextChoices):
+        LIVE = "live", "أثناء التصويت"
+        AFTER = "after", "بعد الإغلاق"
+        STAFF = "staff", "المشرفون فقط"
+
+    title = models.CharField(max_length=120)
+    status = models.CharField(max_length=12, choices=Status.choices, default="draft")
+    visibility = models.CharField(max_length=12, choices=Visibility.choices, default="after")
+    show_when_closed = models.BooleanField(default=True, db_default=True)
+    minimum = models.PositiveIntegerField(default=3, validators=[MinValueValidator(1)])
+    catalog = models.JSONField(default=dict)
+    shortlist = models.JSONField(default=dict, blank=True)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    opened_at = models.DateTimeField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["status"], condition=Q(status="open"), name="one_open_round"
+            ),
+            models.CheckConstraint(condition=Q(minimum__gte=1), name="positive_threshold"),
+        ]
+
+    def __str__(self):
+        return self.title
+
+    def can_see(self, user):
+        return (
+            user.is_staff
+            or self.visibility == "live"
+            or self.visibility == "after"
+            and self.status == "closed"
+        )
+
+
+class Ballot(models.Model):
+    election = models.ForeignKey(Round, on_delete=models.PROTECT, related_name="votes")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="ballots"
+    )
+    app = models.PositiveIntegerField()
+    draft = models.JSONField(null=True)
+    submitted = models.JSONField(null=True)
+    revision = models.PositiveBigIntegerField(default=0)
+    modified = models.DateTimeField(auto_now=True)
+    submitted_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["election", "user", "app"], name="one_vote_per_account"
+            ),
+            models.CheckConstraint(condition=Q(app__gte=1), name="positive_app"),
+        ]
+        indexes = [models.Index(fields=["election", "app"])]
+
+
+class ImportedVote(models.Model):
+    election = models.ForeignKey(Round, on_delete=models.PROTECT, related_name="imports")
+    external_id = models.CharField(max_length=90)
+    app = models.PositiveIntegerField()
+    name = models.CharField(max_length=120)
+    submitted = models.JSONField()
+    submitted_at = models.DateTimeField()
+    imported_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["election", "external_id", "app"], name="one_import_per_identity"
+            )
+        ]
+
+
+class Approval(models.Model):
+    election = models.ForeignKey(Round, on_delete=models.PROTECT, related_name="approvals")
+    app = models.PositiveIntegerField()
+    choice = models.JSONField()
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["election", "app"], name="one_approved_per_app")
+        ]
+
+
+class Event(models.Model):
+    election = models.ForeignKey(Round, on_delete=models.PROTECT, related_name="events")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=240)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]

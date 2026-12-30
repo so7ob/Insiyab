@@ -1,0 +1,95 @@
+{% extends 'studio/base.html' %}
+{% load static %}
+{% block scripts %}
+<script defer src="{% static 'app/resources.js' %}"></script>
+{% if app.id == 14 %}
+<script defer src="{% static 'app/geometry.js' %}"></script>
+<script defer src="{% static 'app/alternative.js' %}"></script>
+<script defer src="{% static 'app/forms.js' %}"></script>
+<script defer src="{% static 'app/fresh.js' %}"></script>
+<script defer src="{% static 'app/render.js' %}"></script>
+<script defer src="{% static 'app/modelpaint.js' %}"></script>
+<script defer src="{% static 'app/naht-paint.js' %}"></script>
+{% else %}
+<script defer src="{% static 'app/ink.js' %}"></script>
+<script defer src="{% static 'app/relief.js' %}"></script>
+{% endif %}
+{{ block.super }}
+{% endblock %}
+{% block studio_body %}
+<header class="st-head">
+  <div class="st-row">
+    <a class="st-overview" href="{% url 'studio_style' rr.pk key %}" aria-label="العودة للنمط">→</a>
+    <div><h1>{{ app.ar }}</h1><p>{% if app.en %}<bdi>{{ app.en }}</bdi> · {% endif %}الأفكار {{ rows|length }}{% if uploads %} · رموز مرفوعة ({{ uploads }}){% endif %}</p></div>
+  </div>
+  <nav class="st-row" aria-label="التنقل بين التطبيقات">
+    {% if prev %}<a class="btn" href="{% url 'studio_app' rr.pk key prev.id %}">→ {{ prev.ar }}</a>{% endif %}
+    {% if next %}<a class="btn" href="{% url 'studio_app' rr.pk key next.id %}">{{ next.ar }} ←</a>{% endif %}
+  </nav>
+</header>
+<nav class="st-tabs" aria-label="اختيار النمط">
+  {% for s,title in style_list %}<a href="{% url 'studio_app' rr.pk s app.id %}" {% if s == key %}aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
+</nav>
+<div class="st-two st-app-workspace">
+  <section class="card st-panel">
+    <h2>الرمز الأساسي · {{ style.name }}</h2>
+    <div class="st-focus" data-native-preview>{% include 'studio/art.html' %}<strong>{{ art.label }}</strong></div>
+    {% if draft %}
+    {% if can_upload %}
+    <form method="post" enctype="multipart/form-data" class="st-fields">
+      {% include 'studio/hidden.html' %}
+      {% include 'studio/field.html' with f=form.name %}
+      {% if app.customApp %}{{ form.slot.as_hidden }}{{ form.slot.errors }}<small>تُحفظ هذه النسخة للنمط الحالي. يظهر رمز التطبيق الأساسي في أول موضع.</small>
+      {% else %}{% include 'studio/field.html' with f=form.slot %}
+      <small>يظهر الرمز الأساسي مكان الخيار المحدّد عند اختيار هذا النمط.</small>{% endif %}
+      {% include 'studio/upload.html' with base=art light_optional=True %}
+      <div class="st-row st-actions"><button class="btn primary">حفظ الرمز الأساسي</button>{% if can_reset %}<a class="btn st-remove" href="{% url 'studio_native_reset' rr.pk key app.id %}">إزالة التخصيص</a>{% endif %}</div>
+    </form>
+    {% else %}
+    <p>هذا الأصل محفوظ ضمن مكتبة {{ style.name }}. يمكنك رفع بديل خاص بك في نسخة مشتقّة من النمط، أو إضافة رمز جديد لإحدى الأفكار.</p>
+    <a class="btn primary" href="{% url 'studio_style_new' rr.pk %}?source={{ style.engine }}">إنشاء نمط مشتق</a>
+    {% endif %}
+    {% endif %}
+  </section>
+  <section class="st-ideas" data-app="{{ app.id }}" data-style="{{ key }}">
+    <div class="st-head">
+      <div><h2>أفكار التصويت ورموزها</h2><p>تُشارك الأفكار والخيارات بين الأنماط في هذه الجولة.</p></div>
+      {% if draft %}<div class="st-row"><a class="btn primary" href="{% url 'studio_batch' rr.pk key app.id %}">＋ إضافة رموز لكل الأنماط</a><a class="btn" href="{% url 'studio_idea_new' rr.pk key app.id %}">＋ فكرة جديدة</a></div>{% endif %}
+    </div>
+    {% for row in rows %}
+    <article class="card st-panel">
+      <div class="st-row">
+        <span class="st-num">{{ row.number }}</span>
+        <h3>{{ row.heading }}</h3>
+        {% if draft %}<a class="st-end" href="{% url 'studio_idea_edit' rr.pk key app.id row.number %}">تحرير الفكرة</a>{% endif %}
+      </div>
+      <p>{{ row.desc }}</p>
+      <ul class="st-proposals">
+      {% for v in row.variants %}
+        <li class="st-row">
+          {% if v.is_native %}{% include 'studio/art.html' %}
+          {% elif v.fixed %}<img src="{{ app.images.odoo }}" alt="">
+          {% elif v.src %}<img data-art data-url="{{ v.src }}" data-dark="{{ v.night }}" src="{{ v.src }}" alt="">
+          {% else %}<span data-shape="{{ v.token }}" class="st-number"><small>{{ forloop.counter }}</small></span>{% endif %}
+          <span>{{ v.label }}{% if v.is_native and v.native_label %}<small class="st-label">يُعرض باسم {{ art.label }}</small>{% endif %}</span>
+          {% if v.fixed and not app.customApp %}<small class="st-tag">أودو</small>{% endif %}
+          {% if v.version %}<small class="st-tag">نسخة خاصة</small>{% endif %}
+          {% if v.is_native %}<small class="st-tag st-active">الأساسي</small>{% endif %}
+          {% if draft and not v.fixed %}
+          <div class="st-row st-end st-option-actions">
+            <a href="{% url 'studio_icon_edit' rr.pk key app.id row.number v.index %}">{% if v.src %}تحرير المشترك{% else %}تسمية{% endif %}</a>
+            {% if v.deletable %}
+              <a href="{% url 'studio_icon_version' rr.pk key app.id row.number v.index %}">{% if v.version %}تحرير نسخة النمط{% else %}تخصيص للنمط{% endif %}</a>
+              <a class="st-remove" href="{% url 'studio_icon_delete' rr.pk key app.id v.token %}" aria-label="حذف الرمز {{ v.label }}">{% include 'studio/trash.html' %}حذف</a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+      {% if draft %}<a class="st-add" href="{% url 'studio_icon_new' rr.pk key app.id row.number %}">＋ إضافة رمز لهذه الفكرة</a> · <a class="st-add" href="{% url 'studio_batch' rr.pk key app.id %}?idea={{ row.number }}">رفع مجموعة</a>{% endif %}
+    </article>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

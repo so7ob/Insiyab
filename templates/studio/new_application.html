@@ -1,0 +1,43 @@
+{% extends 'studio/base.html' %}
+{% block studio_body %}
+<header class="st-head">
+  <div>
+    <h1>إضافة تطبيق</h1>
+    <p>يظهر التطبيق في نهاية شاشة هذه الجولة. يمكنك تخصيص رمزه لكل نمط بعد الحفظ.</p>
+  </div>
+  <a class="btn" href="{% url 'studio' rr.pk %}">العودة للاستوديو</a>
+</header>
+{% if draft %}
+<form method="post" enctype="multipart/form-data" class="st-two">
+  {% include 'studio/hidden.html' %}
+  <section class="st-ideas" aria-label="تفاصيل التطبيق">
+    <fieldset class="card st-panel st-fields">
+      <div class="st-row"><span class="st-num">١</span><h2>بيانات التطبيق</h2></div>
+      {% include 'studio/field.html' with f=form.ar %}
+      {% include 'studio/field.html' with f=form.en optional=True %}
+      {% include 'studio/field.html' with f=form.group optional=True %}
+      <datalist id="st-app-groups">
+        {% for group in groups %}<option value="{{ group }}"></option>{% endfor %}
+      </datalist>
+    </fieldset>
+    <fieldset class="card st-panel st-fields">
+      <div class="st-row"><span class="st-num">٢</span><h2>فكرة الرمز</h2></div>
+      <p>يمكنك البدء بفكرة «هوية التطبيق» أو كتابة فكرتك الأولى هنا.</p>
+      {% include 'studio/field.html' with f=form.heading optional=True %}
+      {% include 'studio/field.html' with f=form.description optional=True %}
+    </fieldset>
+  </section>
+  <fieldset class="card st-panel st-fields">
+    <div class="st-row"><span class="st-num">٣</span><h2>الرمز الأول</h2></div>
+    <p>تستخدم الأنماط الأساسية الصورة التي ترفعها، وتُطبّق الأنماط المشتقة ألوانها الخاصة عليها.</p>
+    {% include 'studio/field.html' with f=form.name optional=True %}
+    {% include 'studio/upload.html' %}
+    {% if form.errors %}<small role="alert">راجِع الحقول المحددة ثم اختر ملفات الصور مجددًا.</small>{% endif %}
+    <div class="st-row st-actions">
+      <button class="btn primary" type="submit">حفظ التطبيق وتخصيص رموزه</button>
+      <a class="btn" href="{% url 'studio' rr.pk %}">إلغاء</a>
+    </div>
+  </fieldset>
+</form>
+{% endif %}
+{% endblock %}

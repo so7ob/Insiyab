@@ -1,0 +1,13 @@
+{% extends "registration/gate.html" %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block body %}
+<h1>تسجيل الدخول</h1>
+<p class="ac-sub">ادخل إلى حسابك لتقييم الرموز ومتابعة اختياراتك.</p>
+<form method="post">{% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% include "accounts/fields.html" %}
+  <button class="ac-action ac-wide" type="submit">دخول <span aria-hidden="true">←</span></button>
+</form>
+<div class="ac-links"><a href="{% url 'password_reset' %}">نسيت كلمة المرور؟</a>{% if open_enrollment %}<a href="{% url 'register' %}">إنشاء حساب</a>{% endif %}</div>
+{% endblock %}
+
