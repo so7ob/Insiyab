@@ -8,6 +8,8 @@ from .studio import ordered_styles, select_styles
 from django.http import Http404, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
+from .preview import preview_sources
 from django.views.decorators.http import require_POST, require_GET
 from .models import Round, Ballot, Event, Approval
 from .domain import initial, clean_vote, clean_choice
@@ -77,6 +79,7 @@ def launcher(request):
     if not rr:
         return render(request, "empty.html")
     mine = [record(row) for row in rr.votes.filter(user=user).order_by("-modified")]
+    neutral = preview_sources(rr)
     for key, meta in list(rr.catalog["styles"].items()):
         if meta["enabled"]:
             continue
@@ -102,6 +105,10 @@ def launcher(request):
         staff=user.is_staff,
         admin=user.is_superuser,
         userId=user.pk,
+        previewSources=neutral,
+        previewScope=salted_hmac(
+            "insiyab.preview", request.session.session_key, algorithm="sha256"
+        ).hexdigest()[:24],
         name=user.get_full_name() or user.username,
         catalog=rr.catalog,
         shortlist=rr.shortlist,
