@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 : "${INS_DB_NAME:?Set up an isolated test database first}"
+sha256sum --check --strict --quiet SHA256SUMS
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py collectstatic --noinput --verbosity 0
