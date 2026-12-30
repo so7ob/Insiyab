@@ -15,4 +15,4 @@ class Command(BaseCommand):
             self.stdout.write("Catalog verified. Existing rounds unchanged.")
             return
         Round.objects.create(title="الجولة الأولى", status="open", catalog=catalog, opened_at=now())
-        self.stdout.write(self.style.SUCCESS("Insiyab V4.1 initialized. 74 apps, 8 styles."))
+        self.stdout.write(self.style.SUCCESS("Insiyab V4.2 initialized. 74 apps, 8 styles."))

@@ -32,18 +32,23 @@ document.addEventListener('click',e=>{
   case 'home':if(dialog==='archived')hide();canLeave(()=>home(route==='vote'));break;
   case 'results':canLeave(results);break;
 
+  case 'personalPreview':
+   if(route!=='home')break;
+   personalPreviewActive=!personalPreviewActive;rememberPreview();home(false,true);
+   main.querySelector('.personalTab')?.focus({preventScroll:true});break;
   case 'theme':case 'tiles':case 'oldOrder':
    if(task==='tiles'){if(route==='winners'){prefs.tiles=!prefs.tiles;persist();renderWinners();break}if(engine(prefs.theme)==='classic'||route!=='home')break;prefs.tiles=!prefs.tiles}
    else if(task==='oldOrder')prefs.legacyOrder=!prefs.legacyOrder;
    else{
     if(!visibleStyles.includes(v))break;
-    prefs.theme=v;
+    personalPreviewActive=false;rememberPreview();prefs.theme=v;
     if(dialog==='editions')hide()
    }
    persist();home(false,true);break;
   case 'mine':case 'original':
    prefs.original=task==='original';persist();home(false,true);break;
-  case 'icon':pick(+v,+b.dataset.v);break;
+  case 'icon':
+   pick(+v,+b.dataset.v,true);break;
   case 'idea':pick(+v,selection.idea===+v?selection.variant:firstVariant(currentApp(),selection.style,+v));break;
   case 'analysis':reading=!reading;$('analysis').hidden=!reading;b.setAttribute('aria-expanded',reading);break;
   case 'star':rate(b.dataset.key,+v,b);break;
@@ -63,7 +68,7 @@ document.addEventListener('click',e=>{
   case 'winners':canLeave(winners);break;
   case 'profile':canLeave(profile);break;
   case 'newStyle':canLeave(()=>show('newStyle','إنشاء نمط جديد',$('style-form').innerHTML));break;
-  case 'finalist':choose(copy(boot.shortlist[activeId][+v]));break;
+  case 'finalist':explicitPick=isOpen;choose(copy(boot.shortlist[activeId][+v]));break;
   case 'discard':
     if(!dirty&&!unfinished(activeId)){home(true);break}
     if(confirm('تجاهل التغييرات غير المقدمة والعودة إلى التطبيقات؟'))submitCard('discard');
