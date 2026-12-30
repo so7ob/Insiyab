@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${INS_DB_NAME:?Set up an isolated test database first}"
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py collectstatic --noinput --verbosity 0
+while IFS= read -r -d "" file; do node --check "$file"; done < <(find static -type f -name "*.js" -print0)
+for file in ./*.sh scripts/*.sh; do bash -n "$file"; done
+python manage.py test --noinput
