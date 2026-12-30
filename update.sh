@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# In-place application upgrade for an existing managed Insiyab V4.0 installation.
-# Applies the additive ballots.0002 migration after the backup. Never runs install.sh,
+# In-place application upgrade for an existing managed Insiyab V4.0 or V4.1 installation.
+# If needed applies the additive ballots.0002 migration after the backup. Never runs install.sh,
 # package managers, seeders or proxy configuration. Rollback only switches the app.
 set -Eeuo pipefail
 umask 022
@@ -42,7 +42,8 @@ for line in manifest.decode('utf-8').splitlines():
             f.write(data)
         target.chmod(0o755 if name.endswith('.sh') or name == 'manage.py' else 0o644)
 required = {'update.sh', 'manage.py', 'ops.sh', 'scripts/common.sh', 'requirements.txt',
-            'config/wsgi.py', 'catalog/initial.json', 'ballots/studio.py'}
+            'config/wsgi.py', 'catalog/initial.json', 'ballots/studio.py', 'ballots/preview.py',
+            'static/app/personal.js', 'static/app/neutral.svg', 'templates/launcher.html'}
 if not required <= names or not any(n.startswith('ballots/migrations/0002_') and
                                     n.endswith('.py') for n in names):
     sys.exit('الحزمة غير مكتملة.')
@@ -78,7 +79,7 @@ if cmp -s "$OLD/SHA256SUMS" "$BASE/SHA256SUMS" &&
     exit 0
 fi
 
-APP_RELEASE=$(mktemp -d "$ROOT/releases/4.1-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
+APP_RELEASE=$(mktemp -d "$ROOT/releases/4.2-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
 chmod 0755 "$APP_RELEASE"
 NEXT="$ROOT/.next-${APP_RELEASE##*/}"
 switch_to() {
@@ -143,11 +144,11 @@ systemctl stop insiyab
 make_backup
 # show_when_closed uses db_default=True. Both the new and previous app can
 # create rounds after migration, so no destructive reverse migration is needed.
-msg 'تحديث إعداد ظهور الجولة بعد إغلاقها'
+msg 'تطبيق الترحيلات المعتمدة إن وجدت'
 run_manage migrate --noinput
 switch_to "$APP_RELEASE"
 systemctl start insiyab
 check_site
 systemctl is-active --quiet insiyab
 trap - EXIT INT TERM HUP
-msg "اكتمل تحديث انسياب إلى V4.1. الإصدار السابق محفوظ في $OLD"
+msg "اكتمل تحديث انسياب إلى V4.2. الإصدار السابق محفوظ في $OLD"

@@ -109,10 +109,12 @@ function paintVote(reset=false){
 }
 function updateLook(c){choose(c)}
 function choose(c,reset=true){
+ if(isOpen&&saved(activeId))explicitPick=true;
  selection=draft.choice=c;changed();paintVote(reset);
 }
 function changeColor(i,h){
  if(!/^#[\da-f]{6}$/i.test(h))return;
+ if(isOpen&&saved(activeId))explicitPick=true;
  h=h.toUpperCase();keepCustom=true;sessionColor[i]=look().colors[i]=h;changed();autoPalette=false;
  for(const el of query(`[data-pick="${i}"],[data-hex="${i}"]`))if(el!==document.activeElement)el.value=h;
  cancelAnimationFrame(colorFrame);
@@ -163,15 +165,21 @@ function takePalette(k){
 }
 function useRef(k){
  if(!visibleStyles.includes(k))return;
- hide();autoPalette=true;choose(original(activeId,k));locate()
+ explicitPick=isOpen;hide();autoPalette=true;choose(original(activeId,k));locate()
 }
 function locate(){
  if(dialog)hide();
  const b=main.querySelector('.graphic[aria-pressed=true]');if(!b)return;
  b.scrollIntoView({block:'center'});b.focus({preventScroll:true})
 }
-function pick(i,v){
- if(selection.idea===i&&selection.variant===v)return;
+function pick(i,v,explicit=false){
+ const same=selection.idea===i&&selection.variant===v;
+ if(isOpen&&explicit&&!explicitPick){
+  explicitPick=true;
+  // Even the initial highlighted graphic can be a deliberate first choice.
+  if(same&&(!saved(activeId)||unfinished(activeId)||dirty))changed()
+ }
+ if(same)return;
  const c=selection,n=option(activeId,c.style,i,v,c.palette,c.colors);
  if(n.style!==c.style||c.colors.join()!=n.colors.join()){autoPalette=n.palette==='default';choose(n);return}
  selection=draft.choice=n;

@@ -11,12 +11,12 @@ LINK=/etc/nginx/sites-enabled/insiyab.conf
 
 usage() {
     cat <<'USAGE'
-Insiyab V4.1 / Debian 12
+Insiyab V4.2 / Debian 12
   sudo bash install.sh --host 192.168.1.20
   sudo bash install.sh --host vote.example.org --letsencrypt admin@example.org
   sudo bash install.sh --host 192.168.1.20 --pg-port 5433
   sudo bash install.sh --host vote.so7ob.local --ipv4-only
-  sudo bash update.sh                        # existing Insiyab V4.0
+  sudo bash update.sh                        # existing Insiyab V4.0 or V4.1
   --skip-admin    create the first administrator later
 USAGE
 }
@@ -144,10 +144,10 @@ SQL
 msg 'تثبيت حزم Python في بيئة معزولة'
 PY=/usr/bin/python3
 if command -v python3.12 >/dev/null && python3.12 -m ensurepip --version >/dev/null 2>&1; then PY=$(command -v python3.12); fi
-APP_RELEASE=$(mktemp -d "$ROOT/releases/4.1-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
+APP_RELEASE=$(mktemp -d "$ROOT/releases/4.2-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
 chmod 0755 "$APP_RELEASE"
 rsync -r --chmod=D755,F644 --exclude='__pycache__' --exclude='*.pyc' --exclude='.git' --exclude='.env' --exclude='.verify' --exclude='/venv' --exclude='/.venv' --exclude='/collected' --exclude='/public' --exclude='/media' --exclude='wheelhouse' "$BASE/" "$APP_RELEASE/"
-chmod 0755 "$APP_RELEASE/"{install,start,ops}.sh
+chmod 0755 "$APP_RELEASE/"{install,start,ops,update}.sh "$APP_RELEASE"/manage.py "$APP_RELEASE"/scripts/*.sh
 install -d -m 0755 -o insiyab "$APP_RELEASE/public" "$APP_RELEASE/venv"
 runuser -u insiyab -- "$PY" -m venv "$APP_RELEASE/venv"
 runuser -u insiyab -- "$APP_RELEASE/venv/bin/python" -m pip --disable-pip-version-check install --no-cache-dir -r "$APP_RELEASE/requirements.txt"

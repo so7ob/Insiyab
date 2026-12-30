@@ -27,3 +27,12 @@
   narrow.addEventListener('change', layout);
   layout();
 })();
+
+document.addEventListener('submit',event=>{
+  if(!event.target.matches('form[action^="/accounts/logout/"]'))return;
+  try{
+    for(const key of Object.keys(sessionStorage)){
+      if(key.startsWith('insiyab-preview:'))sessionStorage.removeItem(key)
+    }
+  }catch{}
+});
