@@ -11,12 +11,12 @@ LINK=/etc/nginx/sites-enabled/insiyab.conf
 
 usage() {
     cat <<'USAGE'
-Insiyab V4.4.0 / Debian 12
+Insiyab V4.5.0 / Debian 12
   sudo bash install.sh --host 192.168.1.20
   sudo bash install.sh --host vote.example.org --letsencrypt admin@example.org
   sudo bash install.sh --host 192.168.1.20 --pg-port 5433
   sudo bash install.sh --host vote.so7ob.local --ipv4-only
-  sudo bash update.sh                        # existing Insiyab V4.0 through V4.3
+  sudo bash update.sh                        # existing Insiyab V4.0 through V4.4
   --skip-admin    create the first administrator later
 USAGE
 }
@@ -72,7 +72,7 @@ fi
 
 msg 'تجهيز متطلبات Debian'
 export DEBIAN_FRONTEND=noninteractive
-packages=(nodejs ca-certificates python3 python3-venv libpq5 nginx openssl curl rsync)
+packages=(nodejs util-linux ca-certificates python3 python3-venv libpq5 nginx openssl curl rsync)
 if ! command -v pg_lsclusters >/dev/null || ! compgen -G '/usr/lib/postgresql/*/bin/postgres' >/dev/null; then packages+=(postgresql); fi
 if [[ -n $EMAIL ]]; then packages+=(certbot); fi
 apt-get update
@@ -119,6 +119,9 @@ INS_DB_PORT=$PORT
 INS_STATIC_ROOT=$CURRENT/public
 INS_MEDIA_ROOT=$STATE/media
 INS_REGISTRATION=0
+INS_ICON_EDITOR=0
+INS_SAVED_VIEWS=0
+INS_ANGLE_VOTING=0
 INS_EMAIL_HOST=
 INS_EMAIL_PORT=587
 INS_EMAIL_USER=
@@ -144,7 +147,7 @@ SQL
 msg 'تثبيت حزم Python في بيئة معزولة'
 PY=/usr/bin/python3
 if command -v python3.12 >/dev/null && python3.12 -m ensurepip --version >/dev/null 2>&1; then PY=$(command -v python3.12); fi
-APP_RELEASE=$(mktemp -d "$ROOT/releases/4.4.0-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
+APP_RELEASE=$(mktemp -d "$ROOT/releases/4.5.0-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
 chmod 0755 "$APP_RELEASE"
 rsync -r --chmod=D755,F644 --exclude='__pycache__' --exclude='*.pyc' --exclude='.git' --exclude='.env' --exclude='.verify' --exclude='/venv' --exclude='/.venv' --exclude='/collected' --exclude='/public' --exclude='/media' --exclude='wheelhouse' "$BASE/" "$APP_RELEASE/"
 chmod 0755 "$APP_RELEASE/"{install,start,ops,update}.sh "$APP_RELEASE"/manage.py "$APP_RELEASE"/scripts/*.sh
