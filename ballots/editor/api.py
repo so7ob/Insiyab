@@ -14,6 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 from ..models import EditorReceipt, IconProject, IconRevision
 from ..naht import fingerprint
 from .sources import authorize, catalog, data_url, open_source, options, resolve
+from . import scenes
 from .svg import check, sanitize
 
 
@@ -58,6 +59,10 @@ def document(source, value):
     check(type(value) is dict and value["schema"] == "insiyab.icon/1")
     selected = value.get("selected","")
     check(type(selected) is str and len(selected)<=80)
+    if source["format"]=="glb":
+        model = scenes.clean(source,value["model"])
+        check(selected.isdecimal() and int(selected)<len(model["parts"]))
+        return dict(schema=value["schema"], model=model, selected=selected)
     check(source["format"] in ("svg","raster"), "نوع الملف غير مدعوم")
     raster = "urn:insiyab:raster" if source["format"]=="raster" else None
     return dict(schema=value["schema"], svg=sanitize(value["svg"], raster=raster), selected=selected)
@@ -77,9 +82,14 @@ def media(request, rid, role):
                                 pk=positive(rid), project__owner=request.user)
     source = version.project.source
     authorize(request, source)
-    if role != "preview":
+    if source["format"]=="glb" and role=="model":
+        response = HttpResponse(scenes.exported(version), content_type="model/gltf-binary")
+    elif source["format"]=="glb" and role=="preview":
+        response = HttpResponse(bytes(version.preview), content_type="image/png")
+    elif role=="preview":
+        response = picture(source, document(source, version.document))
+    else:
         raise Http404
-    response = picture(source, document(source, version.document))
     response["Content-Security-Policy"] = "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'"
     response["X-Content-Type-Options"] = "nosniff"
     return response
@@ -93,6 +103,8 @@ def summary(project, version=None):
     if version is None:
         version = project.versions.only("number").order_by("-number").first()
     if version:
+        if src["format"]=="glb":
+            result["model"]=reverse("editor_media",args=(version.pk,"model"))
         result.update(saved=version.number, version=version.pk,
                       preview=reverse("editor_media",args=(version.pk,"preview")))
     return result
@@ -141,6 +153,7 @@ def persist(request, data, rows):
     if writing:
         name, note = label(data), data.get("note","")
         check(type(note) is str and len(note)<=600)
+    files = scenes.artifacts(source,doc["model"]) if writing and source["format"]=="glb" else {}
     with transaction.atomic():
         request.user.__class__.objects.select_for_update().get(pk=request.user.pk)
         hit = replay()
@@ -170,7 +183,7 @@ def persist(request, data, rows):
         version = None
         if writing:
             version = IconRevision.objects.create(project=item, document=doc, digest=fingerprint(doc),
-                                                  number=item.versions.count()+1, note=note)
+                                                  number=item.versions.count()+1, note=note, **files)
         result = summary(item,version)
         receipts.create(owner=request.user, token=token, fingerprint=key, response=result)
         return result
@@ -206,6 +219,8 @@ def api(request):
         data = json.loads(request.body)
         check(type(data) is dict)
         return JsonResponse(dispatch(request,data))
+    except RuntimeError:
+        return JsonResponse(dict(error="تعذّر التصيير. حاول ثانية."),status=503)
     except RequestDataTooBig:
         return JsonResponse(dict(error="تجاوز المستند حد الحجم"),status=413)
     except (Conflict, IntegrityError) as exc:

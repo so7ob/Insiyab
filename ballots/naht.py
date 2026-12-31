@@ -75,6 +75,22 @@ def resolve(request, source):
     from .design import published
     from .views import get_round
     require(type(source) is dict)
+    if "editor" in source and settings.INS_ICON_EDITOR:
+        from .editor import sources
+        from .models import IconProject
+        if "project" in source:
+            pid = source["project"]
+            require(type(pid) is int and 0<pid<2**63)
+            src = get_object_or_404(IconProject,owner=request.user, pk=pid).source
+            sources.authorize(request,src)
+        else:
+            src = sources.resolve(request,source["editor"])
+        require(src["format"]=="glb")
+        raw = sources.material(src)
+        ref = dict(artworkId=src["artworkId"] if src.get("pack") else src["app"]+"/native/naht/legacy",
+                   kind=src["kind"],slot=src.get("recordSlot","native"),edition=src["edition"],
+                   pack=src.get("pack"),modelSha=digest(raw),revision=src.get("revision","legacy"))
+        return {"palette":"default"}, (ref,src["origin"],raw)
     if "group" in source:
         require(type(source["group"]) is int and 0 < source["group"] < 2**63)
         item = get_object_or_404(CollectionIcon, group_id=source["group"], group__user=request.user,

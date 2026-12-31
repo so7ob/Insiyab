@@ -11,8 +11,8 @@ button:focus-visible{outline:3px solid #7553de;outline-offset:1px}
  #account{width:30px}
 }
 @media(max-width:355px){
- header .mode button span{display:none}
- header .mode button svg{display:block}
- header .mode button{width:34px}
+ header .mode button span{display:inline!important;font-size:11px;white-space:nowrap}
+ header .mode button svg{display:none!important}
+ header .mode button{padding-inline:2px}
 }
 .dark [data-go="mode:add"],.dark #contextbar button.on{color:#d1bdff}

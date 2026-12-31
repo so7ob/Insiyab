@@ -186,6 +186,7 @@ function accountAction(k,x){
  const it=personal.get(+x);
  switch(k){
  case 'brush':case 'erase':case 'mask':case 'cleanMask':rasterAction(k);break;
+ case 'accountViews':myViews();break;
  case 'account':pop('انسياب',`<div class="actions">${B('return','عودة')+B('home','التطبيقات')+B('profile','حسابي')+B('collections','مجموعاتي')+B('mine','رموزي')+B('help','الدليل')}${current.name?B('version','حفظ مراجعة','Save','prime'):''}</div>`,'small');break;
  case 'home':leave('/');break;
  case 'profile':leave(boot.profile);break;
@@ -205,4 +206,29 @@ window.addEventListener('beforeunload',e=>{if(dirty||writing){e.preventDefault()
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)persist()});
 function rasterSource(){
  return `<svg xmlns="${ns}" viewBox="0 0 448 448"><image data-raster="1" width="448" height="448" href="${raster}"/></svg>`
+}
+async function myViews(op='list',params={}){
+ const src=current.source;
+ if(!mode3||!boot.views)return;
+ const locator=current.id?{editor:true,project:current.id}:{editor:src};
+ try{
+  const result=await Naht.request(locator,op,params);
+  if(current.source!==src)return;
+  const rows=result.views;
+  const card=(v,i)=>`<article class="project"><div><strong>${v.favorite?'★ ':''}${esc(v.name)}</strong>
+   <bdi>${v.view.azimuthDeg}° · ${v.view.elevationDeg}° · ×${v.view.zoom}</bdi>
+   <div class="actions">${[['restore','استدعاء'],['update','تحديث'],['name','تسمية'],['fav','المفضّل'],['delete','حذف']].map(([k,t])=>`<button data-view-action="${k}" data-i="${i}">${t}</button>`).join('')}</div></div></article>`;
+  pop('ضبط الزاوية · زواياي',`<div class="saveHead"><div class="frame"><img src="${engine.snapshot()}" alt=""></div>
+   <bdi>${fmt(model.camera.az)}° · ${fmt(model.camera.el)}° · ×${fmt(model.camera.zoom)}</bdi></div>
+   <div class="actions"><button data-view-action="new" class="prime">حفظ في زواياي</button>${B('close','مواصلة الضبط')}</div>${rows.map(card).join('')}`);
+  for(const b of A('[data-view-action]',$('content')))b.onclick=()=>{
+   const k=b.dataset.viewAction,v=rows[+b.dataset.i],id=v?.id;
+   if(k==='restore'){model.camera=Naht.camera(v.view);modal.close();renderModel();refresh();changed();return}
+   if(k==='delete'){if(confirm('حذف هذا المنظر؟'))myViews('delete',{id});return}
+   if(k==='fav')return myViews('save',{id,favorite:!v.favorite});
+   if(k==='update')return myViews('save',{id,view:Naht.from(model.camera)});
+   const name=prompt('اسم المنظر',v?.name||'');
+   if(name)myViews('save',{id,name,view:v?.view||Naht.from(model.camera)})
+  }
+ }catch(e){pop('زواياي',esc(e.message))}
 }

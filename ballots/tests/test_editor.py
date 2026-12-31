@@ -72,3 +72,52 @@ class EditorTests(TestCase):
         self.assertIn("008888",self.post("open",project=saved["id"]).json()["document"]["svg"])
         data["token"]="f"*32
         self.assertEqual(self.post("fork",name="آخر",**data).status_code,200)
+
+    def test_model_validation_derivation_and_access(self):
+        from ballots.editor.scenes import initial, exported
+        from ballots.editor.sources import resolve, material
+        from ballots.artwork.archive import glb
+        from django.test import RequestFactory
+        from unittest.mock import patch
+        request = RequestFactory().post("/editor/api/")
+        request.user = self.user
+        source = resolve(request,dict(self.source,app="pos",style="naht"))
+        raw = material(source)
+        doc = dict(schema="insiyab.icon/1",model=initial(source),selected="0")
+        self.assertGreater(len(doc["model"]["parts"]),1)
+        doc["model"]["camera"].update(az=-32,el=37,zoom=1.15)
+        data = dict(source=source, document=doc, revision=0, token="a"*32)
+        result = self.post("save",name="منظر",**data).json()
+        first = IconRevision.objects.get()
+        self.assertFalse(first.model)
+        self.assertEqual(first.document["model"]["camera"]["az"],328)
+        self.assertEqual(exported(first),raw)
+        self.assertTrue(bytes(first.preview).startswith(b"\x89PNG"))
+        data.update(token="b"*32,project=result["id"],revision=1)
+        part = doc["model"]["parts"][0]
+        part.update(x=20,rz=60,color="#563322",rough=.2,metallic=.7)
+        with patch("ballots.editor.scenes.render",side_effect=RuntimeError):
+            self.assertEqual(self.post("save",name="منظر",**data).status_code,503)
+        self.assertEqual(IconRevision.objects.count(),1)
+        edited = self.post("save",name="منظر",**data).json()
+        second = IconRevision.objects.get(pk=edited["version"])
+        glb(bytes(second.model))
+        self.assertNotEqual(bytes(first.preview),bytes(second.preview))
+        self.assertNotEqual(raw,exported(second))
+        self.assertEqual(self.client.get(edited["model"]).status_code,200)
+        data.update(revision=2,token="c"*32)
+        part.update(id="foreign")
+        self.assertEqual(self.post("draft",**data).status_code,400)
+        self.client.force_login(User.objects.create(username="guest"))
+        self.assertEqual(self.client.get(edited["model"]).status_code,404)
+
+    @override_settings(INS_SAVED_VIEWS=True)
+    def test_editor_view_is_pinned(self):
+        source = self.post("load",source=dict(self.source,app="pos",style="naht")).json()["source"]
+        direction=dict(schema="insiyab.view/1",azimuthDeg=-32,elevationDeg=37,zoom=1.15)
+        payload=dict(op="save",source=dict(editor=source),view=direction,name="المفضلة",favorite=True)
+        result=self.client.post("/views/",payload,content_type="application/json").json()
+        self.assertEqual(result["views"][0]["view"],dict(direction,azimuthDeg=328))
+        self.assertEqual(result["source"]["modelSha"],source["hashes"]["model"])
+        self.client.force_login(User.objects.create(username="second"))
+        self.assertEqual(self.client.post("/views/",dict(payload,op="list"),content_type="application/json").json()["views"],[])
