@@ -23,6 +23,7 @@ class Round(models.Model):
     catalog = models.JSONField(default=dict)
     design_source = models.CharField(max_length=100, null=True, blank=True)
     style_versions = models.JSONField(null=True, blank=True)
+    angle_policy = models.JSONField(null=True, blank=True)
     shortlist = models.JSONField(default=dict, blank=True)
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -243,3 +244,15 @@ class SavedView(models.Model):
             models.UniqueConstraint(fields=["owner", "fingerprint"], condition=Q(favorite=True),
                                     name="one_favorite_scene_view"),
         ]
+
+
+class DirectionDecision(models.Model):
+    election = models.ForeignKey(Round, related_name="decisions", on_delete=models.PROTECT)
+    app = models.PositiveIntegerField()
+    source = models.JSONField()
+    view = models.JSONField(null=True)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["election", "app", "-id"])]

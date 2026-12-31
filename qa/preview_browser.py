@@ -725,3 +725,37 @@ class PreviewBrowser(StaticLiveServerTestCase):
         p.locator('#sectionLinks [data-view="home"]').click()
         p.locator(GRID).first.wait_for()
         self.assertEqual(p.evaluate("boot.mine[0].draft.note"), "اختبار المسودة")
+
+    @override_settings(INS_SAVED_VIEWS=True, INS_ANGLE_VOTING=True)
+    def test_direction_is_not_design_score(self):
+        from ballots.angles import policy
+        from ballots.artwork.importer import process, scan
+        from ballots.design import workspace
+        from ballots.tests.test_artwork_archive import delivery
+
+        workspace()
+        process(*scan([delivery()]), apply=True)
+        self.rr.catalog = workspace().catalog
+        self.rr.catalog["apps"] = self.rr.catalog["apps"][:1]
+        self.rr.catalog["oldOrder"] = [1]
+        self.rr.angle_policy = policy()
+        self.rr.save()
+        p = self.page
+        p.reload()
+        self.tile(1).click()
+        self.assertEqual(p.locator("#stars .rate").count(), 4)
+        self.act("view")
+        p.locator(".vthumb img").first.wait_for()
+        for axis, value in [("azimuthDeg", "-32"), ("elevationDeg", "37"), ("zoom", "1.15")]:
+            field = p.locator(f'[type=number][data-axis="{axis}"]')
+            field.fill(value)
+            field.press("Tab")
+        p.locator("[data-angle=apply]").click()
+        p.locator("#preview img[data-view][src]").evaluate("im=>im.decode()")
+        self.assertIsNone(p.evaluate("saved(1)"))
+        p.locator('[data-key="angle"][data-val="5"]').click()
+        self.save()
+        self.assertEqual(p.evaluate("saved(1).viewVote.stars"), 5)
+        self.assertEqual(p.evaluate("saved(1).viewVote.view.azimuthDeg"), 328)
+        self.tile(1).click(modifiers=["Control"])
+        p.locator(".cmpSelected img[data-view][src]").evaluate("im=>im.decode()")

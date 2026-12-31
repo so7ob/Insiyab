@@ -36,7 +36,7 @@ const lastEdited=()=>[...store.values()].filter(r=>r.draft||r.submitted).sort((a
 // Hide the reserved Odoo slot without renumbering options or rating keys.
 const hasOfficial=visibleStyles.includes('odoo');
 const hideOfficial=a=>!hasOfficial&&!a.customApp&&!a.artwork?.[selection?.style||prefs.theme];
-const applicable=c=>c.kind==='native'?fields.filter(k=>k!=='idea'):fields;
+const applicable=c=>c.kind==='native'?fields.filter(k=>k!=='idea'):[...fields];
 const ideaName=c=>c.kind==='native'?'أيقونة النمط':appData(c.appId).ideas[c.idea-1][0];
 const totalIcons=a=>a.ideas.reduce((n,i)=>n+i.length-2,0)-Number(hideOfficial(a));
 const displayNumber=c=>designId(c)-Number(hideOfficial(appData(c.appId)));
@@ -141,7 +141,7 @@ function begin(id){
  explicitPick=explicitDrafts.has(id);
  const resume=unfinished(id)&&!(locked&&personalPreviewActive);
  draft=copy(resume?card(id,unfinished(id),store.get(id).modified):saved(id)||newVote(id));
- selection=draft.choice;draft.samples??={};
+ startAngles();selection=draft.choice;draft.samples??={};
  dirty=false;sz=120;reading=false;keepCustom=selection.palette==='custom';
  sessionColor=[...selection.colors,...['#F34C26','#FFB435','#FF8152','#712258','#F5BCE3','#135547'].slice(selection.colors.length)];
  votePage()
@@ -156,9 +156,10 @@ function writeCard(op){
  clearTimeout(timeout);
  const id=activeId,seq=change,explicit=explicitPick;
  const vote=copy({choice:selection,ratings:draft.ratings,note:draft.note,samples:draft.samples});
+ if(draft.viewVote&&angleEligible(selection))vote.viewVote=copy(draft.viewVote);
  const save=async()=>{
   try{
-   const row=await api('vote/'+id+'/',{vote,operation:op,revision:store.get(id)?.revision||0});
+   const row=await api('vote/'+id+'/',{vote,viewProtocol:1,operation:op,revision:store.get(id)?.revision||0});
    store.set(id,row);trackChoice(row,explicit);
    if(seq===change&&activeId===id){dirty=false;statusNote('حُفظت المسودة في حسابك')}
    resumeButton();return true

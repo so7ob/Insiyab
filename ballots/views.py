@@ -13,6 +13,7 @@ from django.utils.crypto import salted_hmac
 from .preview import preview_sources
 from django.views.decorators.http import require_POST, require_GET
 from .models import Round, Ballot, Event, Approval
+from .angles import policy
 from .design import source_info, voting_copy
 from .artwork.library import expand, retire_raff, verify_catalog
 from .domain import application, clean_vote, clean_choice
@@ -116,6 +117,7 @@ def launcher(request):
     visible_catalog(rr.catalog)
     boot = dict(
         id=rr.pk, savedViews=settings.INS_SAVED_VIEWS,
+        angleVoting=bool(rr.angle_policy and settings.INS_ANGLE_VOTING),
         title=rr.title,
         status=rr.status,
         visibility=rr.visibility,
@@ -158,6 +160,11 @@ def save(request, rid, app):
         return error(
             "تغيّرت البطاقة في نافذة أخرى. أعد تحميل الصفحة لمراجعة آخر نسخة قبل التعديل.", 409
         )
+    if (row and data is not None and "viewVote" not in data and
+            any("viewVote" in (v or {}) for v in (row.draft, row.submitted)) and
+            (type(d.get("viewProtocol")) is not int or d["viewProtocol"] != 1 or
+             not settings.INS_ANGLE_VOTING)):
+        return error("توجد زاوية محفوظة. حدّث الصفحة قبل استبدال البطاقة.", 409)
     if not row:
         if op == "discard":
             return error("لا توجد مسودة.")
@@ -214,6 +221,15 @@ def approve(request, rid, app):
         or rr.imports.filter(app=app, submitted__choice=c).exists()
     ):
         return error("هذا التصميم لم يختره أي مشارك.")
+    decision = rr.decisions.filter(app=app).last()
+    if decision and decision.view:
+        from .naht import scene
+        try:
+            compatible = scene(c, election=rr, read=False)[0] == decision.source
+        except (ValueError, KeyError):
+            compatible = False
+        if not compatible:
+            rr.decisions.create(actor=request.user, app=app, source=decision.source)
     Approval.objects.update_or_create(
         election=rr, app=app, defaults={"choice": c, "approved_by": request.user}
     )
@@ -278,7 +294,7 @@ def manage(request):
         request,
         "manage.html",
         dict(
-            rounds=items,
+            angle_feature=settings.INS_ANGLE_VOTING, rounds=items,
             events=Event.objects.select_related("actor", "election").defer("election__catalog")[
                 :40
             ],
@@ -356,6 +372,12 @@ def change_round(request):
             if parent
             else True
         )
+        if settings.INS_ANGLE_VOTING and rr.status == "draft" and (op != "settings" or "angles" in d):
+            require_angles = d.get("angles", "1")
+            if require_angles not in ("0", "1"):
+                raise ValueError
+            allowed = rr.catalog["styles"].get("naht", {}).get("enabled")
+            rr.angle_policy = policy() if allowed and require_angles == "1" else None
         rr.title, rr.minimum, rr.visibility = title, minimum, visibility
         rr.save()
     elif (
@@ -368,6 +390,8 @@ def change_round(request):
         if not any(st["enabled"] for st in rr.catalog["styles"].values()):
             return "اختر نمطًا واحدًا على الأقل قبل فتح التصويت."
         verify_catalog(rr.catalog, {k for k, s in rr.catalog["styles"].items() if s["enabled"]})
+        if not rr.catalog["styles"].get("naht", {}).get("enabled"):
+            rr.angle_policy = None
         rr.status = "open"
         rr.opened_at = timezone.now()
         rr.save()
@@ -417,3 +441,29 @@ def design_from(request, rid):
     Event.objects.create(election=draft, actor=request.user, action="نسخ التصاميم لإنشاء نمط جديد")
     messages.success(request, "تم نسخ التصاميم. عدّل النمط هنا وعاين المسودة قبل فتح الجولة.")
     return redirect("studio_style_new", rid=draft.pk)
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def approve_direction(request, rid, app):
+    from .angles import validate
+    from .naht import normalize, scene
+    require_admin(request)
+    rr = get_round(request, rid, True)
+    if rr.status != "closed" or not settings.INS_ANGLE_VOTING or not rr.angle_policy:
+        return error("اعتماد المنظر متاح بعد إغلاق جولة الزوايا.", 409)
+    try:
+        chosen = rr.approvals.get(app=app).choice
+        source = scene(chosen, election=rr)[0]
+        view = normalize(body(request)["view"])
+        for rows in (rr.votes, rr.imports):
+            for vote in rows.filter(app=app, submitted__viewVote__view=view).values_list("submitted", flat=True):
+                direction = validate(rr, vote["choice"], vote["viewVote"], stored=True)
+                if direction["source"] == source:
+                    rr.decisions.create(app=app, source=source, view=view, actor=request.user)
+                    rr.events.create(actor=request.user, action=f"اعتماد زاوية التطبيق {app}")
+                    return JsonResponse({"approvedView": view})
+    except (ValueError, KeyError, TypeError, OSError, Approval.DoesNotExist):
+        pass
+    return error("اختر اتجاهًا مقدّمًا للرسم المعتمد نفسه.")

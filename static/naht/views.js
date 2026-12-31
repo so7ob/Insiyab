@@ -64,7 +64,9 @@ const Naht = (()=>{
      });
      await Promise.all(thumbs.map(i=>i.decode()));if(signal.aborted||!box.open)return;
      find('.vthumb').replaceChildren(...thumbs);disable(false);status('المصغّرات بتأطير آمن. يُحفظ التكبير للعارض.')
-    }catch(e){if(!signal.aborted)status(e.message)}
+    }catch(e){if(!signal.aborted){
+      status(e.message);find('.vthumb').innerHTML=button('retry','إعادة المحاولة')
+     }}
    },320)
   }
   function set(v){engine?.setViewState(v);if(engine)sync(v)}
@@ -89,6 +91,7 @@ const Naht = (()=>{
    if(!engine)return;
    const preset={front:[0,0],side:[90,0],above:[0,89],diagonal:[35,35],base:origin}[k];
    if(preset)return set(view(...preset));
+   if(k==='retry')return sync(currentView);
    if(k==='hold'){held=currentView;status('ثُبّتت الزاوية مؤقتًا');return}
    if(k==='recall')return held?set(held):status('ثبّت زاوية أولًا');
    if(k==='last')return rows.length?set(rows[0].view):status('لا توجد زوايا محفوظة');

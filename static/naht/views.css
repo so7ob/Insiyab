@@ -14,3 +14,7 @@
 .view-controls fieldset{border:1px solid #9389b944;min-width:0;border-radius:12px}
 .view-controls p{font-size:13px;text-align:center}
 .view-controls button[data-angle=apply]{width:100%;padding:10px}
+.angle-result{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-block:14px}
+.angle-result strong{color:var(--accent);margin-inline-start:10px}
+.angle-result>div{flex:1 1 180px}
+.angle-result select{max-width:100%;color:inherit;background:var(--tint)}
