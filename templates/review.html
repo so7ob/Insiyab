@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}مراجعات الرموز{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/styles/collections.css?v=45">{% endblock %}
+{% block content %}
+<section class="sets">
+<a href="{% url 'editor' %}">→ محرّر الرموز</a>
+<h1>مراجعات الرموز</h1>
+<p>يُضاف التصميم المقبول إلى مسودة نمط واحد. بعد اعتماد الإصدار ونشره تتاح النسخة في الجولات الجديدة.</p>
+{% for row in items %}
+<article class="card">
+ <img loading="lazy" src="{% url 'review_media' row.pk 'preview' %}" width="96" height="96" alt="{{ row.title }}">
+ <h2>{{ row.title }} · {{ row.get_status_display }}</h2>
+ <p>{{ row.app }} / {{ row.style }} · الفكرة {{ row.idea }} · مراجعة {{ row.version.number }} · {{ row.created_at }}</p>
+ <p>{{ row.version.note }}</p>
+ {% if row.reviewer %}<p>{{ row.reason }} · {{ row.reviewer }} · {{ row.decided_at }}{% if row.edition %} · إصدار {{ row.edition.number }} · {{ row.edition.get_state_display }}{% endif %}</p>{% endif %}
+ {% if user.is_superuser %}
+ <a href="{% url 'edition_history' row.style %}">إصدارات النمط</a>
+ {% if row.status == "pending" %}
+ <form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="revision" value="{{ revision }}">
+  <input type="hidden" name="submission" value="{{ row.pk }}">
+  <label>سبب القرار <input type="text" name="reason" maxlength="600" required></label>
+  <button name="action" value="accept" formnovalidate class="btn primary">قبول في المسودة</button>
+  <button name="action" value="change" class="btn">طلب تعديل</button>
+  <button name="action" value="reject" class="btn">رفض</button>
+ </form>
+ {% endif %}{% endif %}
+</article>
+{% empty %}<p>لا توجد مراجعات.</p>{% endfor %}
+</section>
+{% endblock %}

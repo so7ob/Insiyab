@@ -5,6 +5,8 @@ from . import views, offline, collections
 
 urlpatterns = [
     path("editor/", editor.page, name="editor"),
+    path("editor/review/", editor.review.review, name="editor_review"),
+    path("editor/review/<int:rid>/<str:role>/", editor.review_media, name="review_media"),
     path("editor/api/", editor.api, name="editor_api"),
     path("editor/media/<int:rid>/<str:role>/", editor.media, name="editor_media"),
     path("views/", views_api, name="saved_views"),

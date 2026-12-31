@@ -303,3 +303,24 @@ class EditorReceipt(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["owner", "token"], name="editor_retry"),
         ]
+
+
+class DesignSubmission(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "بانتظار المراجعة"
+        ACCEPT = "accept", "قُبلت في مسودة النمط"
+        CHANGE = "change", "مطلوب تعديل"
+        REJECT = "reject", "مرفوضة"
+
+    version = models.OneToOneField(IconRevision, on_delete=models.PROTECT)
+    title = models.CharField(max_length=70)
+    app = models.SlugField(max_length=120)
+    style = models.SlugField(max_length=64)
+    idea = models.PositiveIntegerField()
+    anchor = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT)
+    reason = models.CharField(max_length=600,blank=True)
+    decided_at = models.DateTimeField(null=True)
+    edition = models.ForeignKey(StyleEdition, null=True, on_delete=models.PROTECT)

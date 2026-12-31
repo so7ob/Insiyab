@@ -7,6 +7,9 @@ function initVector(){
  art.replaceChildren();const s=new DOMParser().parseFromString(source,'image/svg+xml').documentElement;
  const [x,y,w,h]=(s.getAttribute('viewBox')||'0 0 100 100').split(/[\s,]+/).map(Number),k=448/Math.max(w,h),m=mat().translate(256,256).scale(k).translate(-x-w/2,-y-h/2);
  if(customSVG)return initImportLayers(s,m);
+ if(current.source.revisionSource&&!raster&&Q('[data-l]',s)){
+  art.replaceChildren(...Array.from(s.children));selected=vLayers().at(-1)?.dataset.l||'';return
+ }
  const parts=[...s.children].filter(n=>!['title','defs','desc','metadata'].includes(n.localName));
  for(let d of A('defs',s))if(d.parentElement===s)art.append(d);
  if(!Q('defs',art))svgEl('defs',{},art);

@@ -81,9 +81,14 @@ function art(c,small=false,frozen=null){
 }
 let paintSeq=0;
 const jobs=new Map();
+function revisionArt(c,frozen){
+ if(!c?.appId||c.ref||c.artworkId)return null;
+ const entry=frozen?frozen.extra:extraFor(c.appId,c.idea,c.variant,c.style);
+ return entry?.model?entry:null
+}
 function hasScene(c,frozen){
  const a=frozen?.app||appData(c.appId);
- return c.style==='naht'&&(!!c.artworkId||c.ref==='naht'&&a?.orbit&&!a.customImages?.includes('naht'))
+ return c.style==='naht'&&(!!revisionArt(c,frozen)||!!c.artworkId||c.ref==='naht'&&a?.orbit&&!a.customImages?.includes('naht'))
 }
 function sceneSource(c,frozen){
  if(frozen)return {group:boot.group.id,slug:frozen.app.slug};
@@ -92,9 +97,10 @@ function sceneSource(c,frozen){
 function openScene(c,frozen,apply,start){
  const a=frozen?.app||appData(c.appId);
  const slot=c.kind==='native'?'native':c.idea+'-'+c.variant;
- const origin=c.artworkId?(frozen?.record||a.sheets.naht[slot]).view:a.view;
- return Naht.open({source:sceneSource(c,frozen),url:c.artworkId?packURL(c,'model',frozen):a.orbit,
-   compressed:!c.artworkId,origin,start:start||frozen?.view,dark:prefs.dark,save:boot.savedViews,apply,
+ const edited=revisionArt(c,frozen);
+ const origin=edited?edited.view:c.artworkId?(frozen?.record||a.sheets.naht[slot]).view:a.view;
+ return Naht.open({source:sceneSource(c,frozen),url:edited?edited.model:c.artworkId?packURL(c,'model',frozen):a.orbit,
+   compressed:!edited&&!c.artworkId,origin,start:start||frozen?.view,dark:prefs.dark,save:boot.savedViews,apply,
    current:boot.group?72:sz,label:boot.group?'تطبيق على العنصر':'تطبيق على البطاقة'})
 }
 // Share in-flight requests in this account's page. Never cache a rejected render.

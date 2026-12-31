@@ -1,7 +1,7 @@
 // One ephemeral map per editing session. A confirmed snapshot alone enters the draft.
 const anglesByArt=new Map(),angleGrades=new Map();
 function angleId(c){
- if(hasScene(c))return c.artworkId||appData(c.appId).slug+'/native/naht/legacy'
+ if(hasScene(c))return c.artworkId||revisionArt(c)?.identity||appData(c.appId).slug+'/native/naht/legacy'
 }
 const angleEligible=c=>boot.angleVoting&&!!angleId(c);
 const angleKey=(id,v)=>JSON.stringify([id,v.azimuthDeg,v.elevationDeg]);

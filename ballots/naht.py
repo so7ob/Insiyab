@@ -47,6 +47,20 @@ def scene(choice, *, election=None, frozen=None, read=True):
     else:
         app = application(election.catalog, choice["appId"])
         edition = (election.style_versions or {}).get("naht")
+    if not choice.get("ref") and "artworkId" not in choice:
+        from .editor.scenes import exported
+        from .models import IconRevision
+        if frozen:
+            extra = frozen.get("extra") or {}
+        else:
+            token = app["ideas"][choice["idea"]-1][choice["variant"]+2][1]
+            extra = app.get("extras",{}).get(token,{})
+        require(extra.get("model") and extra["onlyStyle"]=="naht")
+        version = get_object_or_404(IconRevision,pk=extra["iconRevision"])
+        raw = exported(version)
+        ref = dict(artworkId=extra["identity"],kind="design",edition=edition,pack=None,
+                   slot=extra["identity"],modelSha=digest(raw),revision=str(version.pk))
+        return ref,extra["view"],raw
     if "artworkId" in choice:
         slot = "native" if choice["kind"] == "native" else f'{choice["idea"]}-{choice["variant"]}'
         if frozen:
@@ -90,6 +104,8 @@ def resolve(request, source):
         ref = dict(artworkId=src["artworkId"] if src.get("pack") else src["app"]+"/native/naht/legacy",
                    kind=src["kind"],slot=src.get("recordSlot","native"),edition=src["edition"],
                    pack=src.get("pack"),modelSha=digest(raw),revision=src.get("revision","legacy"))
+        if src.get("revisionSource"):
+            ref.update(artworkId=src["artworkId"],slot=src["artworkId"],revision=str(src["revisionSource"]))
         return {"palette":"default"}, (ref,src["origin"],raw)
     if "group" in source:
         require(type(source["group"]) is int and 0 < source["group"] < 2**63)
@@ -102,6 +118,8 @@ def resolve(request, source):
         scope = get_round(request, source["round"])
     else:
         scope = published()
+        from .editor.review import expand
+        expand(scope.catalog)
         require(source["version"] == scope.pk)
     c = clean_choice(scope, source["choice"]["appId"], source["choice"])
     return c, scene(c, election=scope)

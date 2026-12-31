@@ -16,7 +16,7 @@ from .domain import initial
 from .models import CollectionIcon, Round, DesignWorkspace, DesignVersion, StyleEdition
 from .studio import ENGINES, PROTECTED, _app, _art, _commit, _context, _manager, _style
 
-ART_MAPS = ("artwork", "images", "size", "tones", "repaint")
+ART_MAPS = ("approvedArt", "artwork", "images", "size", "tones", "repaint")
 UPLOAD = re.compile(r"studio/[1-9][0-9]*/[0-9a-f]{32}\.(?:png|svg)")
 
 
