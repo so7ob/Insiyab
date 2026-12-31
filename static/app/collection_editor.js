@@ -3,7 +3,7 @@
  const items=new Map(boot.items.map(row=>[row.app.slug,row]));
  const index=new Map(apps.map(a=>[a.slug,a]));
  const grid=$('setGrid'),editor=$('modal');
- let selected,editing,keep,working=false;
+ let selected,editing,keep,view,working=false;
  function render(){
   const q=$('setSearch').value.trim().toLowerCase();
   const slugs=[...new Set([...index.keys(),...items.keys()])];
@@ -20,7 +20,12 @@
   paint(grid);
  }
  function paintPreview(){
-  $('setPreview').innerHTML=keep?mark(editing,'',keep):mark(editing);
+  $('setPreview').innerHTML=mark(editing,'',keep,view||keep?.view);
+  if(boot.savedViews&&hasScene(editing,keep)){
+   const adjust=document.createElement('button');adjust.type='button';adjust.textContent='ضبط الزاوية';
+   adjust.onclick=()=>openScene(editing,keep,v=>{view=v;paintPreview()},view);
+   $('setPreview').append(adjust)
+  }
   paint($('setPreview'));
  }
  function colorsEditor(){
@@ -30,6 +35,7 @@
   paintPreview()
  }
  function renderForm(){
+  view=null;
   const a=index.get(selected),item=items.get(selected);
   $('modalTitle').textContent=a?.ar||item.app.ar;
   $('setCurrent').innerHTML=item?`<span>${mark(item.choice,'',item)} ${E(item.name)} · ${E(item.style)}${item.edition?' · إصدار '+num(item.edition):''}</span>`:'';
@@ -101,7 +107,7 @@
   try{
    const payload=remove?{op:'remove',slug:selected}:keep?{op:'recolor',slug:selected,colors:editing.colors}:
       {op:'library',choice:editing,version:boot.id};
-   const next=await collectionRequest({...payload,id:boot.group.id,revision:boot.group.revision});
+   const next=await collectionRequest({...payload,...(view&&!remove?{view}:{}),id:boot.group.id,revision:boot.group.revision});
    boot.group.revision=next.revision;
    if(remove)items.delete(selected);else items.set(selected,next.item);
    editor.close();render();notify(remove?'حُذف الرمز من المجموعة.':'حُفظ الرمز في المجموعة.')

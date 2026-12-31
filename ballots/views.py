@@ -1,4 +1,5 @@
 import json
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -114,7 +115,7 @@ def launcher(request):
     neutral = preview_sources(rr)
     visible_catalog(rr.catalog)
     boot = dict(
-        id=rr.pk,
+        id=rr.pk, savedViews=settings.INS_SAVED_VIEWS,
         title=rr.title,
         status=rr.status,
         visibility=rr.visibility,
