@@ -95,7 +95,12 @@ function packOption(id,s,i,v,p,vals){
  return {appId:id,style:s,idea:i,variant:v,palette:p,kind:native?'native':'design',
   artworkId:record.id,ref:native?s:'',colors:p==='custom'?base.map((h,j)=>custom[j]||h):base}
 }
+function styleAllows(a,s,i,v){
+ const key=a.ideas[i-1]?.[2+v]?.[1],only=a.extras?.[key]?.onlyStyle;
+ return !only||only===s
+}
 function option(id,s,i,v,p='default',vals=null){
+ if(i&&!styleAllows(appData(id),s,i,v))return original(id,s,p);
  if(appData(id).artwork?.[s]&&(i===null||i<=5&&v<4))return packOption(id,s,i,v,p,vals);
  if(v===0&&firstVariant(appData(id),s,i)===1){
   if(hasOfficial)return original(id,'odoo');

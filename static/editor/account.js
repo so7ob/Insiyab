@@ -62,7 +62,9 @@ async function saveVersion(name,revision=false){
  if(pending&&!await persist())return;
  clearTimeout(savetime);
  const fork=!revision&&(current.name||lastFailure?.status===409);
- const params={...payload(fork?'fork':'save'),name,note:$('note')?.value||''};
+ const group=groupData(current.source.app);
+ if(group===false)return;
+ const params={...group,...payload(fork?'fork':'save'),name,note:$('note')?.value||''};
  writing=transfer(params,committed);
  try{
   if(!await writing)return;
@@ -158,7 +160,7 @@ async function libraryMine(){
    const action=(key,title)=>B(key+':'+it.id,title,'','outlined');
    return `<article class="project">${it.preview?`<img src="${esc(it.preview)}" alt="" loading="lazy">`:''}<div>
     <h3>${esc(it.name||'مسودة · '+it.label)}</h3><small>${esc(it.label+' · '+(styles[it.style]||'SVG')+' · '+it.slot)} ${it.saved?' · مراجعة '+it.saved:''}</small>
-    <div class="actions">${it.archived?action('restore','إلغاء الأرشفة'):action('project','متابعة')+(it.saved?action('revert','استعادة المحفوظ')+action('renameProject','تسمية')+action('archive','أرشفة'):'')}</div></div></article>`
+    <div class="actions">${it.archived?action('restore','إلغاء الأرشفة'):action('project','متابعة')+(it.saved?action('revert','استعادة المحفوظ')+action('renameProject','تسمية')+(it.app?action('collect','إضافة إلى مجموعة'):'')+action('proposal','تقديم للمراجعة')+action('archive','أرشفة'):'')}</div></div></article>`
   }).join('');
   pop('رموزي',html||'ستجد هنا مسوداتك ونسخك الخاصة بعد أول تعديل.')
  }catch(e){toast(e.message)}
@@ -187,7 +189,12 @@ function accountAction(k,x){
  switch(k){
  case 'brush':case 'erase':case 'mask':case 'cleanMask':rasterAction(k);break;
  case 'accountViews':myViews();break;
- case 'account':pop('انسياب',`<div class="actions">${B('return','عودة')+B('home','التطبيقات')+B('profile','حسابي')+B('collections','مجموعاتي')+B('mine','رموزي')+B('help','الدليل')}${current.name?B('version','حفظ مراجعة','Save','prime'):''}</div>`,'small');break;
+ case 'proposal':propose(it);break;
+ case 'submitReview':sendReview(it);break;
+ case 'collect':groupPicker(it);break;
+ case 'toGroup':toGroup(it);break;
+ case 'review':leave('/editor/review/');break;
+ case 'account':pop('انسياب',`<div class="actions">${B('return','عودة')+B('home','التطبيقات')+B('profile','حسابي')+B('collections','مجموعاتي')+B('mine','رموزي')+B('review','مراجعات الرموز')+B('help','الدليل')}${current.name?B('version','حفظ مراجعة','Save','prime'):''}</div>`,'small');break;
  case 'home':leave('/');break;
  case 'profile':leave(boot.profile);break;
  case 'collections':leave('/collections/');break;
@@ -231,4 +238,55 @@ async function myViews(op='list',params={}){
    if(name)myViews('save',{id,name,view:v?.view||Naht.from(model.camera)})
   }
  }catch(e){pop('زواياي',esc(e.message))}
+}
+
+async function fillGroups(select){
+ try{
+  const response=await fetch('/collections/?format=json');
+  const {groups}=await response.json();
+  for(const item of groups){
+   const option=new Option(item.name,item.id);
+   option.group=item;select.add(option)
+  }
+  if(!groups.length)select.options[0].text='أنشئ مجموعة من صفحة مجموعاتي'
+ }catch{select.disabled=true;toast('تعذّر تحميل المجموعات')}
+}
+function groupData(slug){
+ const option=$('saveGroup')?.selectedOptions[0],g=option?.group;
+ if(!g)return {};
+ const replace=g.apps.includes(slug);
+ if(replace&&!confirm('استبدال رمز هذا التطبيق في مجموعة «'+g.name+'»؟'))return false;
+ return {group:g.id,groupRevision:g.revision,replace}
+}
+function groupPicker(it){
+ pop('إضافة مراجعة إلى مجموعة',`<label>${esc(it.name)} · ${it.saved}<select class="entry" id="saveGroup"><option value="">اختر مجموعة</option></select></label>
+ <p id="nameWarn"></p><div class="actions">${B('toGroup:'+it.id,'إضافة النسخة','Check','prime')+B('collections','مجموعاتي')}</div>`,'small');
+ fillGroups($('saveGroup'))
+}
+async function toGroup(it){
+ const data=groupData(it.app);if(!data?.group)return;
+ try{await post({op:'collect',version:it.version,...data});modal.close();toast('حُفظت لقطة مستقلة في المجموعة')}
+ catch(e){$('nameWarn').textContent=e.message}
+}
+function propose(it){
+ const choices=items=>Object.entries(items).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+ const key=it.style==='nuqtaDark'?'nuqta':it.style;
+ pop('تقديم مراجعة ثابتة',`<h3>${esc(it.name)} · مراجعة ${it.saved}</h3>
+ <label>التطبيق<select class="entry" id="targetApp">${choices(Object.fromEntries(keys.map(k=>[k,db[k].n])))}</select></label>
+ <label>النمط<select class="entry" id="targetStyle">${choices(Object.fromEntries(Object.entries(styles).filter(([k])=>!['nuqtaDark','raff'].includes(k))))}</select></label>
+ <label>الفكرة<select class="entry" id="targetIdea"></select></label>
+ <label><input type="checkbox" id="rights"> أملك حق مشاركة هذه المراجعة ونشر عنوانها ورسمها في المكتبة.</label>
+ <p class="tiny">يشاهد المراجع الرسم وملاحظة المراجعة. لا تُرسل التعديلات اللاحقة تلقائيًا.</p>
+ <p id="nameWarn" role="alert"></p><div class="actions">${B('submitReview:'+it.id,'تقديم المراجعة','Check','prime')+B('close','إلغاء')}</div>`,'small');
+ if(it.app){$('targetApp').value=it.app;$('targetApp').disabled=true;$('targetStyle').value=key;$('targetStyle').disabled=true}
+ const ideas=()=>{$('targetIdea').innerHTML=(db[$('targetApp').value]?.ideas||[]).map((r,i)=>`<option value="${i+1}">${esc(r.n)}</option>`).join('')};
+ $('targetApp').onchange=ideas;ideas();
+ if(it.slot.includes('-'))$('targetIdea').value=it.slot.split('-')[0]
+}
+async function sendReview(it){
+ if(!$('rights').checked){$('nameWarn').textContent='تحقق من حق النشر أولًا';return}
+ try{
+  await post({op:'submit',version:it.version,style:$('targetStyle').value,app:$('targetApp').value,idea:Number($('targetIdea').value),rights:true});
+  pop('قُدّمت المراجعة',B('review','متابعة القرار')+B('close','إغلاق'),'small')
+ }catch(e){$('nameWarn').textContent=e.message}
 }

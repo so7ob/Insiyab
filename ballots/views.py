@@ -79,7 +79,7 @@ def visible_catalog(catalog):
             continue
         del catalog["styles"][key]
         for app in catalog["apps"]:
-            for mapping in ("artwork", "images", "native", "tones", "repaint", "size"):
+            for mapping in ("approvedArt", "artwork", "images", "native", "tones", "repaint", "size"):
                 app.get(mapping, {}).pop(key, None)
                 app.get(mapping, {}).pop(key + "Dark", None)
             for meta_item in app.get("extras", {}).values():

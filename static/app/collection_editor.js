@@ -51,7 +51,7 @@
     $('setIdeas').innerHTML=(packed?'<option value="0">أيقونة النمط</option>':'')+a.ideas.map((r,i)=>`<option value="${i+1}" ${editing.idea===i+1?'selected':''}>${r[0]}</option>`).join('');
     const i=editing.idea;
     $('setIcons').innerHTML=i===null?`<span>${designName(editing)}</span>`:a.ideas[i-1].slice(2).map(([label],v)=>{
-     if(v<firstVariant(a,editing.style,i))return '';
+     if(!styleAllows(a,editing.style,i,v)||v<firstVariant(a,editing.style,i))return '';
      const c=option(a.id,editing.style,i,v);
      return `<button type="button" aria-pressed="${v===editing.variant}" data-variant="${v}">${mark(c)}<small>${label}</small></button>`
     }).join('');

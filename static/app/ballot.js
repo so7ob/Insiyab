@@ -70,6 +70,7 @@ function voteCards(){
   return `<article class="box concept ${i===c.idea?'current':''}" data-idea="${i}">
   <button data-do="idea" data-val="${i}" class="ideaHead" aria-pressed="${i===c.idea}"><span class="code">${num(String(i).padStart(2,'0'))}</span><strong>${title}</strong><span class="scoreHint" data-score="idea-${i}">${smallScore('idea','idea-'+i)}</span></button>
   <p>${desc}</p><div class="pair">${currentApp().ideas[j].slice(2).map((_,v)=>{
+   if(!styleAllows(currentApp(),c.style,i,v))return '';
    if(i===1&&v===0&&hideOfficial(currentApp()))return '';
    const choice=option(activeId,c.style,i,v,c.palette,c.colors),key=tags(choice).icon;
    const flag=currentApp().customApp&&choice.ref?'الرمز الأساسي':choice.ref==='odoo'?(odooExtra(activeId)?'بأسلوب أودو':'أودو الجديد'):choice.ref?'أصل النمط':'';

@@ -115,6 +115,7 @@ def clean_choice(election, app_id, raw):
         require("kind" not in raw and "artworkId" not in raw)
         extra = None if ref else a.get("extras", {}).get(row[v + 2][1])
         if extra:
+            require(extra.get("onlyStyle",s)==s)
             extra = extra.get("byStyle", {}).get(s, extra)
         n = len(extra["colors"]) if extra else (3 if not ref and s == "odoo" else len(a["tones"][s]))
     vals = raw["colors"]

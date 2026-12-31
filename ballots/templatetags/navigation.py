@@ -43,6 +43,7 @@ def navigation(context, launcher=False):
     links = [("home", "التطبيقات", home), ("collections", "مجموعاتي", reverse("collections"))]
     if settings.INS_ICON_EDITOR:
         links.append(("editor", "محرّر الرموز", reverse("editor")))
+        links.append(("editor_review", "مراجعات الرموز", reverse("editor_review")))
     if current:
         links += [("mine", "تقييماتي", home + "&page=mine"),
                   ("results", "النتائج", home + "&page=results")]

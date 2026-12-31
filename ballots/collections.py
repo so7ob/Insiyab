@@ -55,7 +55,7 @@ def freeze(catalog, choice, versions):
     extra = None if choice["ref"] else a.get("extras", {}).get(token)
     if extra:
         extra = extra.get("byStyle", {}).get(key, extra)
-        extra = {k: extra[k] for k in ("url", "dark", "colors") if k in extra}
+        extra = {k: extra[k] for k in ("url", "dark", "colors", "identity", "model", "view", "iconRevision", "onlyStyle") if k in extra}
     return {
         "app": app, "choice": choice, "name": label, "engine": style["engine"],
         "style": style["name"], "edition": (versions or {}).get(key),
@@ -95,6 +95,8 @@ def from_round(request, data):
 def from_library(data):
     workspace(True)
     library = published()
+    from .editor.review import expand
+    expand(library.catalog)
     if data["version"] != library.pk:
         raise Conflict
     choice = data["choice"]
@@ -131,6 +133,8 @@ def detail(request, pk):
         raise Http404
     group = get_object_or_404(mine(request.user), pk=pk)
     library = published()
+    from .editor.review import expand
+    expand(library.catalog)
     from .artwork.library import retire_raff
     retire_raff(library.catalog)
     boot = {

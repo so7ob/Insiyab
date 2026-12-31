@@ -14,7 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 from ..models import EditorReceipt, IconProject, IconRevision
 from ..naht import fingerprint
 from .sources import authorize, catalog, data_url, open_source, options, resolve
-from . import scenes
+from . import scenes, review
 from .svg import check, sanitize
 
 
@@ -77,12 +77,35 @@ def picture(source, doc):
 @login_required
 @require_GET
 def media(request, rid, role):
-    enabled()
+    if not settings.INS_ICON_EDITOR:
+        from ..models import CollectionIcon
+        if not CollectionIcon.objects.filter(group__user=request.user,art__projectVersion=positive(rid)).exists():
+            raise Http404
     version = get_object_or_404(IconRevision.objects.select_related("project"),
                                 pk=positive(rid), project__owner=request.user)
     source = version.project.source
     authorize(request, source)
-    if source["format"]=="glb" and role=="model":
+    return deliver(version,role)
+
+
+@never_cache
+@login_required
+@require_GET
+def review_media(request, rid, role):
+    from ..models import DesignSubmission
+    item=get_object_or_404(DesignSubmission.objects.select_related("version__project"),pk=positive(rid))
+    if not review.accessible(request,item):
+        raise Http404
+    return deliver(item.version,role)
+
+
+def deliver(version,role):
+    from .sources import material
+    source = version.project.source
+    if role=="peer" and source.get("key")=="nuqta" and "dark" in source["hashes"]:
+        peer = "preview" if source["role"]=="dark" else "dark"
+        response = HttpResponse(sanitize(material(source,peer).decode()),content_type="image/svg+xml")
+    elif source["format"]=="glb" and role=="model":
         response = HttpResponse(scenes.exported(version), content_type="model/gltf-binary")
     elif source["format"]=="glb" and role=="preview":
         response = HttpResponse(bytes(version.preview), content_type="image/png")
@@ -184,6 +207,8 @@ def persist(request, data, rows):
         if writing:
             version = IconRevision.objects.create(project=item, document=doc, digest=fingerprint(doc),
                                                   number=item.versions.count()+1, note=note, **files)
+        if version and data.get("group"):
+            review.collect(request,data,version)
         result = summary(item,version)
         receipts.create(owner=request.user, token=token, fingerprint=key, response=result)
         return result
@@ -191,6 +216,10 @@ def persist(request, data, rows):
 
 def dispatch(request, data):
     op = data["op"]
+    if op=="submit":
+        return review.submit(request,data)
+    if op=="collect":
+        return review.collect(request,data)
     rows = IconProject.objects.filter(owner=request.user)
     if op=="list":
         return dict(items=[summary(x) for x in rows.defer("draft").order_by("-modified")])
@@ -202,7 +231,8 @@ def dispatch(request, data):
         check(not item.archived, "استعد المشروع المؤرشف أولًا")
         return load(item.source,item,data.get("number"))
     if op=="load":
-        source = resolve(request,data["source"])
+        locator = data["source"]
+        source = resolve(request,locator)
         item = rows.filter(fingerprint=fingerprint(source),name=None).first()
         return load(source,item)
     return persist(request,data,rows)

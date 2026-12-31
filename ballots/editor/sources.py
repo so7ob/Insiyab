@@ -31,7 +31,9 @@ def scope(request, locator):
         work.style_versions = editions.numbers()
         return work, dict(scope=kind)
     require(kind == "library")
+    from .review import expand
     version = published()
+    expand(version.catalog)
     if locator.get("version", version.pk) != version.pk:
         raise Http404
     return version, dict(scope=kind, version=version.pk)
@@ -46,6 +48,8 @@ def variant(app, style, slot):
     if key in app.get("artwork", {}) and i <= 5 and v < 4:
         return url(app["artwork"][key], key, slot, "dark" if style != key else "preview")
     extra = app.get("extras", {}).get(token, {})
+    if extra.get("onlyStyle",key)!=key:
+        return None
     extra = extra.get("byStyle", {}).get(key, extra)
     return extra.get("dark" if style != key else "url")
 
@@ -101,7 +105,12 @@ def material(source, role=None):
     if source["scope"] == "import":
         return source["svg"].encode()
     role = role or source["role"]
-    if source.get("pack"):
+    if source.get("revisionSource"):
+        from .api import deliver
+        from ..models import IconRevision
+        version = IconRevision.objects.select_related("project").get(pk=source["revisionSource"])
+        data = deliver(version,source["roles"][role]).content
+    elif source.get("pack"):
         row = ArtworkPack.objects.get(pk=source["pack"],slug=source["app"]).records[
             source["key"]][source["recordSlot"]]
         require(row["id"] == source["artworkId"])
@@ -110,7 +119,7 @@ def material(source, role=None):
     elif role == "model":
         data = zlib.decompress(local_file(source["orbit"]))
     else:
-        data = local_file(source["url"])
+        data = local_file(source.get("peers",{}).get(role,source["url"]))
     if source.get("hashes"):
         require(digest(data) == source["hashes"][role])
     return data
@@ -135,10 +144,15 @@ def resolve(request, locator):
         require(type(group) is int and 0 < group < 2**63)
         item = get_object_or_404(CollectionIcon,group__user=request.user,group_id=group,slug=locator["app"])
         art = item.art
+        if "projectVersion" in art:
+            from ..models import IconRevision
+            version=get_object_or_404(IconRevision,pk=art["projectVersion"],project__owner=request.user)
+            authorize(request,version.project.source)
         c = art["choice"]
         app, style, edition = art["app"], c["style"], art["edition"]
         slot = "n" if c["ref"] else f'{c["idea"]}-{c["variant"]}'
         pack = art.get("pack")
+        extra = art.get("extra") or {}
         image = (art.get("extra") or {}).get("url") or app["images"].get(style)
         src = dict(scope=kind,group=group)
     else:
@@ -150,12 +164,24 @@ def resolve(request, locator):
         edition = (library.style_versions or {}).get(key)
         require(slot=="n" or re.fullmatch(r"[1-9]\d{0,4}-\d{1,5}",slot))
         image = variant(app,style,slot)
+        extra = {}
+        if slot!="n":
+            i,v = map(int,slot.split("-"))
+            token = app["ideas"][i-1][v+2][1]
+            extra = app.get("extras",{}).get(token,{})
+            require(extra.get("onlyStyle",key)==key)
         pack = app.get("artwork",{}).get(key) if slot=="n" or re.fullmatch("[1-5]-[0-3]",slot) else None
     key = "nuqta" if style == "nuqtaDark" else style
     src.update(app=app["slug"],appId=app["id"],style=style,key=key,slot=slot,edition=edition,
                kind="native" if slot=="n" else "design", role="dark" if key!=style else "preview",
                license=pack or "Insiyab", url=image, name=app["ar"])
-    if pack:
+    if extra.get("iconRevision"):
+        src.update(revisionSource=extra["iconRevision"],artworkId=extra["identity"],license=extra.get("license","user"),
+                   roles={r:u.rstrip("/").rsplit("/",1)[1] for r,u in
+                          (("preview",extra["url"]),("model",extra.get("model")),("dark",extra.get("dark"))) if u})
+        if extra.get("model"):
+            src.update(role="model",origin=extra["view"])
+    elif pack:
         record_slot = "native" if slot=="n" else slot
         row = ArtworkPack.objects.get(pk=pack,slug=app["slug"]).records[key][record_slot]
         src.update(pack=pack,recordSlot=record_slot,artworkId=row["id"],revision=row["revision"],
@@ -170,8 +196,11 @@ def resolve(request, locator):
     roles = [src["role"]]
     if src["role"]=="model":
         roles.append("preview")
-    if key=="nuqta" and pack:
-        roles = ["preview","dark"]
+    if key=="nuqta":
+        if not pack and not src.get("revisionSource") and slot=="n" and app["images"].get("nuqtaDark"):
+            src["peers"] = dict(preview=app["images"]["nuqta"],dark=app["images"]["nuqtaDark"])
+        if pack or src.get("peers") or src.get("roles",{}).get("dark"):
+            roles = ["preview","dark"]
     raw = material(src)
     if "hashes" in locator:
         require(locator["hashes"].get(src["role"])==digest(raw))
