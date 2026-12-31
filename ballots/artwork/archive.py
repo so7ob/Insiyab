@@ -85,8 +85,22 @@ def glb(data):
         offset = view.get("byteOffset", 0)
         check(view["buffer"] == 0 and offset >= 0 and
               0 < view["byteLength"] <= buf["byteLength"]-offset, "bufferView")
-    for img in doc.get("images", []):
+    images = doc.get("images", [])
+    check(len(images) <= 64 and doc["asset"]["version"] == "2.0", "glTF 2.0")
+    for tex in doc.get("textures", []):
+        check(0 <= tex["source"] < len(images), "texture")
+    for mat in doc.get("materials", []):
+        texture = mat.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+        if texture:
+            check(0 <= texture["index"] < len(doc["textures"]), "baseColorTexture")
+    for img in images:
         check("uri" not in img and 0 <= img["bufferView"] < len(views), "images")
+        view = views[img["bufferView"]]
+        start = 28 + size + view.get("byteOffset", 0)
+        check(img["mimeType"] == "image/png", "PNG")
+        with Image.open(io.BytesIO(data[start:start+view["byteLength"]]), formats=["PNG"]) as texture:
+            check(max(texture.size) <= 2048, "Naht gradient")
+            texture.load()
     for acc in doc["accessors"]:
         check(0 <= acc["bufferView"] < len(views), "accessors")
         view = views[acc["bufferView"]]
@@ -110,6 +124,11 @@ def glb(data):
                     check(0 <= val < len(doc["accessors"]), "attribute")
                 if "material" in prim:
                     check(0 <= prim["material"] < len(doc["materials"]), "material")
+                    pbr = doc["materials"][prim["material"]].get("pbrMetallicRoughness", {})
+                    if "baseColorTexture" in pbr:
+                        uv = doc["accessors"][prim["attributes"]["TEXCOORD_0"]]
+                        pos = doc["accessors"][prim["attributes"]["POSITION"]]
+                        check(uv["type"] == "VEC2" and uv["count"] == pos["count"], "UV")
         for child in node.get("children", []):
             visit(child)
 

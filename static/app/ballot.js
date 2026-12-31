@@ -141,7 +141,7 @@ function openZoom(){
  const c=selection,d=describe(draft);
  show('zoom',app(activeId)+' · '+designName(c),`<div class="largeMark">${mark(c)}</div>
  <p class="center">${d.idea} &nbsp;·&nbsp; ${d.style} &nbsp;·&nbsp; ${palName(c)}</p>
- ${c.ref==='naht'&&hasOrbit(currentApp())?`<p class="center small zoomLogic">${currentApp().idea}</p><div class="center"><button class="text" data-do="orbit">${ui('cube')}تدوير المجسّم الأصلي</button></div>`:''}
+ ${(c.ref==='naht'||c.artworkId&&c.style==='naht')&&hasOrbit(currentApp())?`<p class="center small zoomLogic">${c.artworkId?designName(c):currentApp().idea}</p><div class="center"><button class="text" data-do="orbit">${ui('cube')}تدوير المجسّم</button></div>`:''}
  <div class="zoomRow">${[24,32,48,70].map(n=>`<div>${mark(c,'width="'+n+'" height="'+n+'"')}<bdi>${n}px</bdi></div>`).join('')}</div>
  <button class="primary wide" data-do="close">العودة للتصويت</button>`);paint(modal)
 }
@@ -211,16 +211,24 @@ const mobile=()=>matchMedia('(max-width:900px)').matches;
 async function explore(){
  const a=currentApp();
  if(!hasOrbit(a))return;
- const [azimuth,elevation]=a.view;
- show('orbit',a.ar+' · نَحْت V2.0',`<div class="studio"><div class="liveArea"><canvas id="live"></canvas><img alt="${a.ar}" id="flat" hidden src="${familySrc(a,'naht')}"></div>
+ const packed=!!a.artwork?.naht;
+ const c=packed?withStyle(selection,'naht'):null;
+ if(packed&&!c.artworkId){notify('لا يوجد مجسّم لهذا الرسم.');return}
+ const slot=packed&&c.kind==='design'?c.idea+'-'+c.variant:'native';
+ const [azimuth,elevation]=packed?a.sheets.naht[slot].view:a.view;
+ show('orbit',a.ar+' · نَحْت V2.0',`<div class="studio"><div class="liveArea"><canvas id="live"></canvas><img alt="${a.ar}" id="flat" hidden src="${packed?packURL(c):familySrc(a,'naht')}"></div>
  <div class="orbitActions" id="orbitTools"><button data-do="spin" data-val="25" aria-label="يمين">↷</button><button data-do="scale" data-val="1.16" title="تقريب">${ui('plus')}</button><button data-do="reset3d" title="الوضع الأصلي">${ui('reset')}</button><button data-do="scale" data-val="0.84" title="إبعاد">${ui('minus')}</button><button data-do="spin" data-val="-25" aria-label="يسار">↶</button></div>
- ${a.id===15?`<div class="lid"><label for="tilt">ميل الغطاء</label><input id="tilt" type="range" min="0" max="30" value="18"><output dir="ltr" id="deg">18°</output></div>`:''}
+ ${a.id===15&&slot==='native'?`<div class="lid"><label for="tilt">ميل الغطاء</label><input id="tilt" type="range" min="0" max="30" value="18"><output dir="ltr" id="deg">18°</output></div>`:''}
  <p class="small" id="viewTip">اسحب للتدوير، واستخدم العجلة أو إصبعين للتقريب.</p>
- <p class="small">${a.idea}</p>
- <div class="dialogActions"><button class="primary" ${runoff||!visibleStyles.includes("naht")?"hidden":""} data-do="ref" data-val="naht">${ui('check')}اختيار أصل نَحْت</button>${a.id===14?'<button class="ghost" data-do="detailPos">تفصيل اللمعة</button>':''}<button class="text" data-do="close">العودة</button></div></div>`,'studioDialog');
+ <p class="small">${packed?designName(c):a.idea}</p>
+ <div class="dialogActions"><button class="primary" ${runoff||slot!=="native"||!visibleStyles.includes("naht")?"hidden":""} data-do="ref" data-val="naht">${ui('check')}اختيار أصل نَحْت</button>${a.id===14&&slot==='native'?'<button class="ghost" data-do="detailPos">تفصيل اللمعة</button>':''}<button class="text" data-do="close">العودة</button></div></div>`,'studioDialog');
  const failed=()=>{if(!$('live'))return;$('live').hidden=true;$('flat').hidden=false;$('orbitTools').hidden=true;if($('tilt'))$('tilt').parentElement.hidden=true;$('viewTip').textContent='هذه الصورة الثابتة للمجسّم. يتطلّب التدوير دعم WebGL في المتصفح.'};
  const cv=$('live');try{
- const resp=await fetch(a.orbit);const buf=await resp.arrayBuffer();if(!cv.isConnected)return;
- viewer=wishViewer(cv,decompress(new Uint8Array(buf)),{azimuth,elevation,dark:prefs.dark,onError:failed})}catch{if(cv.isConnected)failed()}
+ const resp=await fetch(packed?packURL(c,'model'):a.orbit);
+ if(!resp.ok)throw Error('GLB');
+ const buf=await resp.arrayBuffer();if(!cv.isConnected)return;
+ const atlas=packed?await embeddedPaint(buf,c.palette==='default'?null:c.colors):null;
+ if(!cv.isConnected)return;
+ viewer=wishViewer(cv,packed?buf:decompress(new Uint8Array(buf)),{atlas,azimuth,elevation,dark:prefs.dark,onError:failed})}catch{if(cv.isConnected)failed()}
 }
 
