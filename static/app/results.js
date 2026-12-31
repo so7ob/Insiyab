@@ -1,22 +1,6 @@
-function fileSave(content,name,type='application/json'){
- const blob=new Blob(Array.isArray(content)?content:[content],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
-}
-function readable(r){
- const d=describe(r);
- const c=r.choice,ap=appData(r.appId),group=ap.ideas[c.idea-1];
- return {...r,roundId:boot.id,round:boot.title,allRatings:scoreList(r),catalog:'Insiyab-'+apps.length+'/4.1',symbolNumber:designId(c),variantNumber:c.variant+1,application:{id:r.appId,key:ap.slug,ar:d.app,en:ap.en},selected:{...d,concept:group[1],source:sourceHint(ap.id,c.style,c.ref?'':group[c.variant+2][1]),artwork:c.ref?'original/'+c.ref+'/'+ap.slug:group[c.variant+2][1].replace('!',''),paletteHex:c.colors,ratedOutOf:5,scores:Object.fromEntries(fields.map(k=>[k,d.scores[k]||null]))}}
-}
-const bundle=arr=>({schema:'insiyab.bundle/4.0',exportedAt:stamp(),count:arr.length,ballots:arr.map(readable)});
 function scoresInline(r){
  const {scores}=describe(r);
  return fields.map(f=>`<span>${dims[f]} <b>${scores[f]?num(scores[f]):'–'}</b>${star}</span>`).join('')
-}
-function downloadResult(which){
- const many=which==='all',row=many?mine():saved(+which);
- if(!row)return;
- const data=JSON.stringify(many?bundle(row):readable(row),null,2);
- const stem='Insiyab-'+(many?'All':+which===POS?'POS':'App-'+which)+'-'+voter.id.slice(0,8);
- fileSave(data,stem+'.json');notify('بدأ تنزيل ملف النتيجة بصيغة JSON.');
 }
 function ratingName(f,k,aid){
  if(k.startsWith('ref-')&&visibleStyles.includes(k.slice(4)))return nativeSlot(aid,k.slice(4))[2]+' · '+styleNames[k.slice(4)];
@@ -59,7 +43,7 @@ function summary(){
  header('mine');resumeButton();
  const list=eligibleApps.filter(a=>unfinished(a.id)||saved(a.id));
  main.innerHTML=`<div class="wrap report"><div class="reportHead"><div><h1>تقييماتي</h1>
- <p>حفظت ${num(mine().length)} من ${num(totalApps)} بطاقة · المسودات خاصة بك حتى تضغط حفظ.</p></div>${mine().length?fileBar('mine')+'<button class="ghost" data-do="download" data-val="all">تنزيل البطاقات المجمّعة</button>' :''}</div>
+ <p>حفظت ${num(mine().length)} من ${num(totalApps)} بطاقة · المسودات خاصة بك حتى تضغط حفظ.</p></div>${boot.admin&&mine().length?fileBar('mine'):''}</div>
  ${list.length?`<div class="mineGrid">${list.map(({id})=>{
  const d=unfinished(id),r=d?card(id,d):saved(id);
  return `<article class="box myCard"><div class="pairTitle">${mark(r.choice)}<div><h3>${app(id)}</h3><small>${d?saved(id)?'تعديل غير مقدّم':'مسودة':'محفوظ'} · ${fmt(store.get(id).modified)}</small><p>${designName(r.choice)} · ${styleNames[r.choice.style]}</p></div></div>
@@ -70,7 +54,7 @@ function summary(){
 function showRecord(id){
  const r=saved(id);
  show('entry',app(id),`<div class="detailVote">${mark(r.choice)}<h3>${designName(r.choice)}</h3>${infoLine(r.choice)}
- <div class="miniStars">${scoresInline(r)}</div><p>${E(r.note)}</p>${extraStars(r)}<button class="ghost" data-do="download" data-val="${id}">حفظ ملف النتيجة</button></div>`);
+ <div class="miniStars">${scoresInline(r)}</div><p>${E(r.note)}</p>${extraStars(r)}${boot.admin?`<a class="ghost" href="${endpoint}export/mine/json/?app=${id}">حفظ ملف النتيجة</a>`:''}</div>`);
  paint(modal)
 }
 async function loadResults(view){
@@ -93,7 +77,7 @@ function renderResults(keep=false){
  const metric=[['المشاركون',rr.users],['بطاقات محفوظة',rr.count],['أكملوا التطبيقات',rr.complete],['أقل من النصاب',keys(rr.apps).filter(id=>rr.apps[id].count<rr.minimum).length]];
  main.innerHTML=`<div class="wrap report"><div class="reportHead"><div><h1>نتائج التصويت</h1><p>${E(boot.title)} · ${num(rr.minimum)} تقييمات على الأقل للترتيب بالنجوم</p></div>
  <div class="reportActions"><button class="ghost" data-do="refresh">تحديث</button>${boot.admin&&isOpen&&!runoff?'<button class="ghost" data-do="import">استيراد سابق</button>':''}
- ${boot.staff?fileBar('all'):''}<button class="primary" data-do="winners">شاشة الفائزين</button></div></div>
+ ${boot.admin?fileBar('all'):''}<button class="primary" data-do="winners">شاشة الفائزين</button></div></div>
  <div class="metrics">${metric.map(([label,n])=>`<div class="box"><b>${num(n)}</b><span>${label}</span></div>`).join('')}</div>
  <div id="breakdown" class="reportHead"><div class="reportActions">${appSelect()}${groupApp?'<button class="text" data-do="allStyles">كل التطبيقات</button>':''}</div>${sorting()}</div>
  ${byApp?appReport(byApp):roundReport(rr)}

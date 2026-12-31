@@ -309,8 +309,10 @@ class PreviewBrowser(StaticLiveServerTestCase):
         p = self.page = self.new_page(self.user, touch=True)
 
         def snapshot():
-            paths = ["results/", "export/mine/json/", "export/mine/csv/"]
-            responses = [self.client.get(f"/rounds/{self.rr.pk}/{path}") for path in paths]
+            manager = Client()
+            manager.force_login(self.admin)
+            paths = ["results/", "export/all/json/", "export/all/csv/"]
+            responses = [manager.get(f"/rounds/{self.rr.pk}/{path}") for path in paths]
             self.assertEqual([r.status_code for r in responses], [200]*3)
             return list(Ballot.objects.values()), list(Event.objects.values()), [r.content for r in responses]
 

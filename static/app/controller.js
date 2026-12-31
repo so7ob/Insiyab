@@ -62,7 +62,6 @@ document.addEventListener('click',e=>{
   case 'sheet':openSheet();break;
   case 'zoom':openZoom();break;
   case 'save':commit();break;
-  case 'download':downloadResult(v);break;
   case 'summary':canLeave(summary);break;
   case 'winners':canLeave(winners);break;
   case 'profile':canLeave(profile);break;
