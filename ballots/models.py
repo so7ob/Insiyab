@@ -21,6 +21,7 @@ class Round(models.Model):
     show_when_closed = models.BooleanField(default=True, db_default=True)
     minimum = models.PositiveIntegerField(default=3, validators=[MinValueValidator(1)])
     catalog = models.JSONField(default=dict)
+    design_source = models.CharField(max_length=100, null=True, blank=True)
     shortlist = models.JSONField(default=dict, blank=True)
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -104,6 +105,39 @@ class Approval(models.Model):
 class Event(models.Model):
     election = models.ForeignKey(Round, on_delete=models.PROTECT, related_name="events")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=240)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+
+
+class DesignWorkspace(models.Model):
+    """The single editable library. Never participates in a vote."""
+    id = models.CharField(primary_key=True, max_length=8, default="work")
+    catalog = models.JSONField()
+    updated_at = models.DateTimeField(auto_now=True)
+    title = "نسخة العمل"
+    status = "draft"
+    shortlist = None
+    design_source = None
+    library = True
+
+
+class DesignVersion(models.Model):
+    shortlist = None
+    catalog = models.JSONField()
+    published = models.BooleanField(default=False)
+    description = models.CharField(max_length=160)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+
+
+class DesignEvent(models.Model):
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     action = models.CharField(max_length=240)
     created_at = models.DateTimeField(auto_now_add=True)
 

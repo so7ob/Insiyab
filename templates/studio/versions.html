@@ -1,0 +1,41 @@
+{% extends 'studio/base.html' %}
+{% block studio_body %}
+<div class="card st-panel">
+  <div class="st-head"><div><h2>نشر نسخة العمل</h2>
+    <p>الإصدار الحالي {{ published.pk }} · {{ published.description }}</p>
+    <p>يُظهر النشر الأنماط المتاحة للمستخدمين في مجموعاتهم. تحتفظ الجولات والمجموعات المحفوظة بتصاميمها.</p>
+  </div><a class="btn" href="{% url 'studio' rr.pk %}">معاينة الأيقونات</a></div>
+  <form class="st-row" method="post" onsubmit="return confirm('نشر النسخة الحالية للمستخدمين؟')">
+    {% include 'studio/hidden.html' %}
+    <input name="description" aria-label="وصف الإصدار" placeholder="وصف الإصدار" maxlength="160">
+    <button class="btn primary" name="operation" value="publish">نشر في المكتبة</button>
+  </form>
+</div>
+<details class="card st-panel" open>
+ <summary>الإصدارات والنسخ السابقة</summary>
+ {% for v in versions %}
+ <form method="post" class="st-row version-row" onsubmit="return confirm('استعادة هذه النسخة للعمل وحفظ النسخة الحالية في السجل؟')">
+  {% include 'studio/hidden.html' %}<input type="hidden" name="item" value="{{ v.pk }}">
+  <strong>{{ v.pk }} · {{ v.description }}</strong>
+  <span class="st-tag {% if v.pk == published.pk %}st-active{% endif %}">{% if v.pk == published.pk %}المنشور حاليًا{% elif v.published %}إصدار سابق{% else %}نسخة خاصة{% endif %}</span>
+  <small>{{ v.created_at|date:"Y-m-d H:i" }} · {{ v.actor.username|default:"النظام" }}</small>
+  <button class="btn st-end" name="operation" value="restore">استعادة للعمل</button>
+ </form>
+ {% endfor %}
+</details>
+<details class="card st-panel">
+ <summary>استيراد تصاميم جولة سابقة</summary>
+ <p>يُحفظ العمل الحالي في السجل، ثم تُستبدل محتوياته بتصاميم الجولة وحدها دون بيانات المشاركين.</p>
+ {% for r in rounds %}
+ <form method="post" class="st-row version-row" onsubmit="return confirm('استبدال نسخة العمل بتصاميم هذه الجولة؟')">
+  {% include 'studio/hidden.html' %}<input type="hidden" name="item" value="{{ r.pk }}">
+  <input type="hidden" name="stamp" value="{{ r.updated_at.isoformat }}">
+  <strong>{{ r.title }}</strong><button class="btn st-end" name="operation" value="import">استيراد التصاميم</button>
+ </form>
+ {% empty %}<p>لا توجد جولات بعد.</p>{% endfor %}
+</details>
+<details class="card st-panel">
+  <summary>آخر إجراءات التصميم</summary>
+  {% for row in history %}<div class="version-row">{{ row.action }} <small>· {{ row.actor.username }} · {{ row.created_at|date:"Y-m-d H:i" }}</small></div>{% empty %}<p>لا تعديلات بعد.</p>{% endfor %}
+</details>
+{% endblock %}

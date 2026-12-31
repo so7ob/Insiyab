@@ -487,3 +487,40 @@ class PreviewBrowser(StaticLiveServerTestCase):
         # navigation link to move out of the closed dialog and become usable.
         admin.locator(".roundbar [data-section-links] .admin-link").wait_for(state="visible")
         self.assertTrue(admin.locator("#mobileMenuButton").is_hidden())
+
+    def capture_release(self, page, name):
+        folder = os.getenv("INS_RELEASE_OUTPUT")
+        for width in (320, 390, 768, 1366, 1920):
+            page.set_viewport_size({"width": width, "height": 844})
+            page.evaluate("document.fonts.ready")
+            page.wait_for_timeout(130)
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
+                            f"{name}, {width}")
+            if folder and width in (390, 1366):
+                page.screenshot(path=Path(folder, f"{name}-{width}.png"), animations="disabled")
+
+    def test_design_and_sparse_round(self):
+        p = self.new_page(self.admin)
+        p.goto(self.live_server_url + "/design-system/")
+        p.locator(".st-tile").first.wait_for()
+        self.capture_release(p, "applications")
+        p.get_by_role("link", name="الأنماط", exact=True).first.click()
+        p.locator(".design-cards").wait_for()
+        self.capture_release(p, "styles")
+        p.goto(self.live_server_url + "/manage/?source=work")
+        form = p.locator("form.settings").first
+        form.locator('[name=title]').fill("اختبار التطبيقات")
+        form.locator('[data-apps] [data-all=no]').click()
+        for value in ["8", "34"]:
+            form.locator(f'[name=apps][value="{value}"]').check()
+        form.locator('[value=new]').click()
+        p.wait_for_url(self.live_server_url + "/manage/")
+        rr = Round.objects.get(title="اختبار التطبيقات")
+        p.goto(self.live_server_url + f"/?round={rr.pk}")
+        p.locator(GRID).first.wait_for()
+        self.assertEqual(p.locator(GRID).count(), 2)
+        p.locator('[data-do=theme][data-val=classic]').click()
+        p.locator('[data-do=oldOrder]').click()
+        self.assertEqual(p.locator(GRID).count(), 2)
+        p.locator(GRID).first.click()
+        p.locator(".intro").wait_for()

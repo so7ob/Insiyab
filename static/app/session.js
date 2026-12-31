@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id),query=(q,root=document)=>[...root.querySelectorAll(q)],main=$('main'),modal=$('modal'),keys=Object.keys;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>String(n).replace(/[0-9]/g,a=>'٠١٢٣٤٥٦٧٨٩'[a]);
-const fields=keys(dims),POS=14,app=n=>apps[n-1]?.ar||'تطبيق '+num(n),copy=x=>JSON.parse(JSON.stringify(x));
+const fields=keys(dims),POS=14,app=n=>appData(n)?.ar||'تطبيق '+num(n),copy=x=>JSON.parse(JSON.stringify(x));
 const uid=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
 const stamp=()=>new Date().toISOString(),fmt=d=>new Date(d).toLocaleDateString('ar',{day:'numeric',month:'short',year:'numeric'});
 let keepCustom=false,alternativeLook;
@@ -14,7 +14,7 @@ const visibleStyles=[...styleOrder,...keys(families).filter(k=>!styleOrder.inclu
 const styles=Object.fromEntries(visibleStyles.map(k=>[k,[E(families[k].name),E(families[k].description)]]));
 const engine=s=>families[s].engine;
 for(const a of apps){
- if(a.customApp){
+ {
   a.full=a.full||a.ar;
   for(const field of ['ar','full','group'])a[field]=E(a[field]);
  }
@@ -39,7 +39,8 @@ const hideOfficial=a=>!hasOfficial&&!a.customApp;
 const totalIcons=a=>a.ideas.reduce((n,i)=>n+i.length-2,0)-Number(hideOfficial(a));
 const displayNumber=c=>designId(c)-Number(hideOfficial(appData(c.appId)));
 const storageKey='insiyab-display:'+boot.userId;
-let prefs={tiles:true,theme:visibleStyles.includes('naht')?'naht':visibleStyles[0],original:false,dark:false,legacyOrder:false},draft,selection,route='',dialog='',dirty=false,sz=120,toastTimer,colorFrame,sessionColor=['#F34C26','#FFB435','#FF8152'],activeId=POS;
+const referenceApp=eligibleApps.find(a=>a.id===POS)?.id||eligibleApps[0]?.id;
+let prefs={tiles:true,theme:visibleStyles.includes('naht')?'naht':visibleStyles[0],original:false,dark:false,legacyOrder:false},draft,selection,route='',dialog='',dirty=false,sz=120,toastTimer,colorFrame,sessionColor=['#F34C26','#FFB435','#FF8152'],activeId=referenceApp;
 const endpoint='/rounds/'+boot.id+'/';
 async function api(path,data=null){
  const opt=data?{method:'POST',headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value},body:data instanceof FormData?data:JSON.stringify(data)}:{};
@@ -50,7 +51,8 @@ async function api(path,data=null){
  if(!response.ok)throw Error(value.error||'تعذّر تنفيذ العملية.');
  return value;
 }
-const appData=id=>apps[id-1],currentApp=()=>appData(activeId),look=()=>selection;
+const appIndex=new Map(apps.map(a=>[a.id,a]));
+const appData=id=>appIndex.get(id),currentApp=()=>appData(activeId),look=()=>selection;
 const count=(s,id=activeId,native=true)=>s==='odoo'&&!native?3:appData(id).tones[s].length;
 const nativeSlot=(id,style)=>appData(id).native[style];
 const isNative=(id,s,i,v)=>{const [u,k]=nativeSlot(id,s);return u===i&&k===v};
@@ -176,7 +178,7 @@ function resumeButton(){
 function profile(){
  show('profile','حسابي',`<h3>${E(boot.name)}</h3><p class="small">${boot.admin?'مدير النظام':boot.staff?'مشرف النتائج':'مشارك'}</p>
  <div class="profileLinks"><a href="/accounts/profile/">بيانات الحساب وكلمة المرور</a>
- ${boot.admin?'<a href="/manage/">إدارة الجولات وإنشاء نمط</a><a href="/accounts/users/">المستخدمون</a><a href="/accounts/invitations/">إرسال دعوة</a>':''}
+ ${boot.admin?'<a href="/manage/">الجولات</a><a href="/design-system/">نظام التصميم</a><a href="/accounts/users/">المستخدمون</a><a href="/accounts/invitations/">إرسال دعوة</a>':''}
  <button class="ghost" type="submit" form="signout">تسجيل الخروج</button></div>`)
 }
 

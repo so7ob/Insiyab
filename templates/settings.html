@@ -5,7 +5,7 @@
 <label>عرض الجولة بعد إغلاقها<select name="show_when_closed"><option value="1"{% if not rr or rr.show_when_closed %} selected{% endif %}>تظهر للمصوّتين</option><option value="0"{% if rr and not rr.show_when_closed %} selected{% endif %}>المشرفون فقط</option></select></label>
 {% if rr %}<input type="hidden" name="revision" value="{{ rr.updated_at.isoformat }}">{% endif %}
 {% if not runoff %}
-{% if not rr %}{% include "participation.html" with entries=default_styles %}
+{% if not rr %}{% include "app_scope.html" %}{% include "participation.html" with entries=default_styles %}
 {% elif not edit %}{% include "participation.html" with entries=rr.entries %}
-{% elif rr.status == 'draft' and not rr.shortlist %}{% include "participation.html" with entries=rr.entries %}{% endif %}
+{% elif rr.status == 'draft' and not rr.shortlist and not rr.design_source %}{% include "participation.html" with entries=rr.entries %}{% endif %}
 {% endif %}

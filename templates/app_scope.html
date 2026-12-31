@@ -1,0 +1,16 @@
+<fieldset class="participation" data-participation data-apps>
+  <legend>التطبيقات المشاركة</legend>
+  <input type="hidden" name="source" value="{{ source }}">
+  <input type="hidden" name="source_revision" value="{{ source_revision }}">
+  <input type="hidden" name="choose_apps" value="1">
+  <div class="participation-tools">
+    <small aria-live="polite" data-style-count></small>
+    <button type="button" data-all="yes">تحديد الكل</button>
+    <button type="button" data-all="no">إلغاء التحديد</button>
+  </div>
+  <div class="participating" style="max-height:310px;overflow:auto">
+    {% for a in applications %}
+      <label><input type="checkbox" name="apps" value="{{ a.id }}" checked>{{ a.ar }}</label>
+    {% endfor %}
+  </div>
+</fieldset>
