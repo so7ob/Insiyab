@@ -359,6 +359,13 @@ def _manager(view):
 
 
 def _commit(request, rr, text, view, *args):
+    from .ideas import validate_links
+    if rr.pk == "work":
+        try:
+            validate_links(rr.catalog)
+        except ValueError as error:
+            transaction.set_rollback(True)
+            return HttpResponse(str(error), status=400)
     rr.save(update_fields=["catalog", "updated_at"])
     detail = []
     if view in ("studio_app", "studio_style"):
