@@ -53,7 +53,7 @@ class ApplicationForm(studio.ColorForm):
             if not name:
                 self.add_error(k, ValidationError("أدخل اسمًا واضحًا للتطبيق."))
             elif name in self.taken:
-                self.add_error(k, ValidationError("يوجد تطبيق بهذا الاسم في الجولة."))
+                self.add_error(k, ValidationError("يوجد تطبيق بهذا الاسم."))
         return data
 
 
@@ -70,7 +70,7 @@ def _new_app(rr, data):
     if data["dark"]:
         source["dark"] = studio._save(data["dark"], rr.pk)
     app = {
-        "id": len(rr.catalog["apps"]) + 1,
+        "id": max(74, max(a["id"] for a in rr.catalog["apps"])) + 1,
         "slug": "app_" + uuid.uuid4().hex,
         "customApp": True,
         "ar": ar,
@@ -118,10 +118,52 @@ def application_new(request, rr):
         return studio._commit(
             request,
             rr,
-            "أُضيف التطبيق إلى المسودة. يمكنك الآن تخصيص رموزه وإضافة أفكار أخرى.",
+            "أُضيف التطبيق. يمكنك الآن تخصيص رموزه وإضافة أفكار أخرى.",
             "studio_app",
             ctx["key"],
             app["id"],
         )
     ctx.update(form=form, groups=sorted({a["group"] for a in apps}))
     return render(request, "studio/new_application.html", ctx)
+
+
+@studio._manager
+def application_edit(request, rr, aid):
+    from .removal import _restored
+
+    app = studio._app(rr, aid)
+    others = [a for a in rr.catalog["apps"] if a["id"] != aid]
+    base = app.get("baseArtwork", {})
+    initial = {k: app.get(k, "") for k in ("ar", "en", "group", "full")}
+    initial.update(name=base.get("name"), colors=" ".join(base.get("colors", [])))
+    form = studio._fields(request, ApplicationForm, initial, apps=others)
+    for key in ("heading", "description"):
+        form.fields.pop(key)
+    form.fields["full"] = studio.title("الاسم الكامل")
+    form.initial["full"] = app.get("full") or app["ar"]
+    if app.get("customApp"):
+        form.fields["image"].required = False
+        form.fields["name"].required = True
+    else:
+        for key in ("image", "dark", "name", "colors"):
+            form.fields.pop(key)
+    if form.is_valid() and _identity(form.cleaned_data["full"]) in form.taken:
+        form.add_error("full", "يوجد تطبيق بهذا الاسم.")
+    if form.is_valid():
+        data = form.cleaned_data
+        app.update({k: data[k] for k in ("ar", "en", "full")})
+        app["group"] = data.get("group") or "تطبيقات مخصّصة"
+        if app.get("customApp"):
+            base.update(name=data["name"], colors=data["colors"])
+            for field, dest in (("image", "url"), ("dark", "dark")):
+                if data[field]:
+                    base[dest] = studio._save(data[field], rr.pk)
+            app["ideas"][0][2][0] = base["name"]
+            for key, style in rr.catalog["styles"].items():
+                if key not in app.get("customImages", []):
+                    app = _restored(app, key, style, None)
+            rr.catalog["apps"] = [app if a["id"] == aid else a for a in rr.catalog["apps"]]
+        return studio._commit(request, rr, "حُفظت بيانات التطبيق.", "design_application", aid)
+    ctx = studio._context(rr)
+    ctx.update(form=form, edited=app, groups=sorted({a["group"] for a in others}))
+    return render(request, "studio/edit_application.html", ctx)

@@ -13,7 +13,7 @@ from django.shortcuts import render
 from django.urls import reverse
 
 from .domain import initial
-from .models import Round
+from .models import Round, DesignWorkspace, DesignVersion
 from .studio import ENGINES, PROTECTED, _app, _art, _commit, _context, _manager, _style
 
 ART_MAPS = ("images", "size", "tones", "repaint")
@@ -38,7 +38,9 @@ def _clean_unused(urls):
     }
     if not candidates:
         return
-    for catalog in Round.objects.values_list("catalog", flat=True).iterator(chunk_size=4):
+    catalogs = (cat for model in (DesignWorkspace, DesignVersion, Round)
+                for cat in model.objects.values_list("catalog", flat=True).iterator(chunk_size=4))
+    for catalog in catalogs:
         for app in catalog["apps"]:
             candidates.difference_update(app.get("images", {}).values())
             candidates.difference_update(_urls(app.get("baseArtwork", {})))

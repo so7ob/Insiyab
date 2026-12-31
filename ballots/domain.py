@@ -37,8 +37,16 @@ def tags(c):
     )
 
 
+def application(cat, app_id):
+    if type(app_id) is int and app_id > 0:
+        for app in cat["apps"]:
+            if app["id"] == app_id:
+                return app
+    raise ValueError("التطبيق خارج نطاق التصويت.")
+
+
 def labels(cat, c):
-    a = cat["apps"][c["appId"] - 1]
+    a = application(cat, c["appId"])
     row = a["ideas"][c["idea"] - 1]
     return dict(
         idea=row[0],
@@ -56,8 +64,8 @@ def signature(c):
 
 def clean_choice(election, app_id, raw):
     cat = election.catalog
-    require(isinstance(raw, dict) and type(app_id) is int and 1 <= app_id <= len(cat["apps"]))
-    a = cat["apps"][app_id - 1]
+    require(isinstance(raw, dict))
+    a = application(cat, app_id)
     require(raw.get("appId") == app_id and type(raw["appId"]) is int)
     s, i, v, p = (raw[k] for k in ("style", "idea", "variant", "palette"))
     require(type(s) is str and cat["styles"][s]["enabled"] and type(p) is str)
@@ -99,7 +107,7 @@ def clean_vote(election, app_id, raw):
         and len(note) <= 1000
         and not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]", note)
     )
-    a = election.catalog["apps"][app_id - 1]
+    a = application(election.catalog, app_id)
     styles = {s for s, info in election.catalog["styles"].items() if info["enabled"]}
     legal = {
         "style": styles,

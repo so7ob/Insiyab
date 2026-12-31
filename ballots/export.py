@@ -4,7 +4,7 @@ from django.http import HttpResponse, JsonResponse
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
-from .domain import selected, labels, FIELDS
+from .domain import application, selected, labels, FIELDS
 from .tally import responses
 
 
@@ -47,7 +47,7 @@ def download(rr, filetype, user=None, app=None):
             continue
         names = labels(cat, v["choice"])
         stars = selected(v)
-        a = cat["apps"][n - 1]["full"]
+        a = application(cat, n)["full"]
         if filetype == "json":
             raw.append(
                 dict(

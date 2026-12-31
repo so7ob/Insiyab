@@ -106,7 +106,7 @@ function ranked(items,f,aid=0){
  if(!sorted.length)return `<p class="noData">${none}</p>`;
  return `<div class="rankList">${sorted.map((r,i)=>{
  let c=r.choice,label=f==='combos'?designName(c):ratingName(f,r.key,aid),picture='';
- if(f==='style')c=original(aid||14,r.key);
+ if(f==='style')c=original(aid||referenceApp,r.key);
  if(f==='palette')picture=swatch(r.key.slice(4).split(','));
  else if(c&&f!=='idea')picture=mark(c);
  const first=top.includes(r),tie=first&&top.length>1;

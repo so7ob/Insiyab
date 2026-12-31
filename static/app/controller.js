@@ -66,7 +66,6 @@ document.addEventListener('click',e=>{
   case 'summary':canLeave(summary);break;
   case 'winners':canLeave(winners);break;
   case 'profile':canLeave(profile);break;
-  case 'newStyle':canLeave(()=>show('newStyle','إنشاء نمط جديد',$('style-form').innerHTML));break;
   case 'finalist':explicitPick=isOpen;choose(copy(boot.shortlist[activeId][+v]));break;
   case 'discard':
     if(!dirty&&!unfinished(activeId)){home(true);break}

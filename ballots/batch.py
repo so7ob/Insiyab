@@ -126,6 +126,7 @@ def _prepare(data, buffer):
 
 
 def _save_batch(request, rr, key, app, data, buffer, entries):
+    from .studio import bucket
     uploaded = []
 
     def save(spec):
@@ -158,7 +159,7 @@ def _save_batch(request, rr, key, app, data, buffer, entries):
         )
     except Exception:
         for url in uploaded:
-            if url.startswith(f"{settings.MEDIA_URL}studio/{rr.pk}/"):
+            if url.startswith(f"{settings.MEDIA_URL}studio/{bucket(rr.pk)}/"):
                 default_storage.delete(url[len(settings.MEDIA_URL) :])
         raise
 
