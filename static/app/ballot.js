@@ -212,7 +212,7 @@ async function explore(){
  const a=currentApp();
  if(!hasOrbit(a))return;
  const packed=!!a.artwork?.naht;
- const c=packed?withStyle(selection,'naht'):null;
+ const c=packed?(selection.style==='naht'?selection:withStyle(selection,'naht')):null;
  if(packed&&!c.artworkId){notify('لا يوجد مجسّم لهذا الرسم.');return}
  const slot=packed&&c.kind==='design'?c.idea+'-'+c.variant:'native';
  const [azimuth,elevation]=packed?a.sheets.naht[slot].view:a.view;

@@ -89,6 +89,10 @@ class ArchiveTests(SimpleTestCase):
             with self.assertRaises(ValueError):
                 inspect(delivery(alter=alter), {"discuss": 1})
 
+    def test_monochrome_style_has_no_secondary_swatch(self):
+        sample = delivery(alter=lambda m, f: m["styles"][0]["palette"].update(secondary=[]))
+        self.assertEqual(inspect(sample, {"discuss": 1})["media"], 189)
+
     def test_media_is_self_contained(self):
         for child in ('<use href="https://example.org/x"/>', '<g onclick="x"/>', '<script/>'):
             with self.assertRaises(ValueError):

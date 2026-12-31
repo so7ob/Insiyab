@@ -111,9 +111,11 @@ def sheet(records):
 
 def expand(catalog):
     hashes = {sha for a in catalog["apps"] for sha in a.get("artwork", {}).values()}
-    packs = ArtworkPack.objects.only("records").in_bulk(hashes)
+    packs = ArtworkPack.objects.only("slug", "records").in_bulk(hashes)
     for a in catalog["apps"]:
         if a.get("artwork"):
+            for s, sha in a["artwork"].items():
+                check(sha in packs and packs[sha].slug == a["slug"] and s in packs[sha].records, s)
             a["sheets"] = {s: sheet(packs[sha].records[s]) for s, sha in a["artwork"].items()}
             if "naht" in a["artwork"]:
                 a.pop("orbit", None)
