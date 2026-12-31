@@ -1,8 +1,11 @@
+from .editor import api as editor
 from .naht import views_api
 from django.urls import path
 from . import views, offline, collections
 
 urlpatterns = [
+    path("editor/api/", editor.api, name="editor_api"),
+    path("editor/media/<int:rid>/<str:role>/", editor.media, name="editor_media"),
     path("views/", views_api, name="saved_views"),
     path("collections/", collections.listing, name="collections"),
     path("collections/<int:pk>/", collections.detail, name="collection"),

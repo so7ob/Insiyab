@@ -256,3 +256,50 @@ class DirectionDecision(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["election", "app", "-id"])]
+
+
+class IconProject(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    name = models.CharField(max_length=70, null=True)
+    source = models.JSONField()
+    fingerprint = models.CharField(max_length=64)
+    revision = models.PositiveIntegerField(default=0)
+    draft = models.JSONField(null=True)
+    archived = models.BooleanField(default=False)
+    modified = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="owner_project_name"),
+            models.UniqueConstraint(fields=["owner", "fingerprint"], condition=Q(name=None),
+                                    name="single_working_copy"),
+        ]
+
+
+class IconRevision(models.Model):
+    project = models.ForeignKey(IconProject, related_name="versions", on_delete=models.PROTECT)
+    number = models.PositiveIntegerField()
+    document = models.JSONField()
+    digest = models.CharField(max_length=64)
+    note = models.CharField(max_length=600, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    preview = models.BinaryField(null=True)
+    model = models.BinaryField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["project", "number"], name="unique_icon_revision"),
+        ]
+
+
+class EditorReceipt(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    token = models.CharField(max_length=64)
+    fingerprint = models.CharField(max_length=64)
+    response = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "token"], name="editor_retry"),
+        ]
