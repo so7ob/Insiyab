@@ -116,7 +116,7 @@ def launcher(request):
     neutral = preview_sources(rr)
     visible_catalog(rr.catalog)
     boot = dict(
-        id=rr.pk, savedViews=settings.INS_SAVED_VIEWS,
+        id=rr.pk, editor=settings.INS_ICON_EDITOR, savedViews=settings.INS_SAVED_VIEWS,
         angleVoting=bool(rr.angle_policy and settings.INS_ANGLE_VOTING),
         title=rr.title,
         status=rr.status,

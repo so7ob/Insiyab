@@ -1,4 +1,5 @@
 {% extends 'studio/base.html' %}
+{% load navigation %}
 {% load static %}
 {% block scripts %}
 <script defer src="{% static 'app/resources.js' %}"></script>
@@ -17,12 +18,14 @@
 {{ block.super }}
 {% endblock %}
 {% block studio_body %}
+{% icon_editor as editor_enabled %}
 <header class="st-head">
   <div class="st-row">
     <a class="st-overview" href="{% url 'studio_style' rr.pk key %}" aria-label="العودة للنمط">→</a>
     <div><h1>{{ app.ar }}</h1><p>{% if app.en %}<bdi>{{ app.en }}</bdi> · {% endif %}الأفكار {{ rows|length }}{% if uploads %} · رموز مرفوعة ({{ uploads }}){% endif %}</p></div>
   </div>
   <nav class="st-row" aria-label="التنقل بين التطبيقات">
+    {% if editor_enabled %}<a class="btn" href="{% url 'editor' %}?{% if rr.pk == 'work' %}work=1{% else %}round={{ rr.pk }}{% endif %}&amp;app={{ app.slug|urlencode }}&amp;style={{ key|urlencode }}">تحرير نسخة</a>{% endif %}
     {% if prev %}<a class="btn" href="{% url 'studio_app' rr.pk key prev.id %}">→ {{ prev.ar }}</a>{% endif %}
     {% if next %}<a class="btn" href="{% url 'studio_app' rr.pk key next.id %}">{{ next.ar }} ←</a>{% endif %}
   </nav>

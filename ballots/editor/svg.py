@@ -21,7 +21,7 @@ ATTRS = set(("id d x y x1 y1 x2 y2 r rx ry cx cy fx fy fr width height points vi
              "pointer-events pathLength preserveAspectRatio values").split())
 DATA = set(("border freebar kind l name old source-name start-gradient anchors base color-source "
             "flat-base invisible lock minpts paint-channel refprefix ribbon rim selection-group "
-            "soft-shadow tint layer raster").split())
+            "soft-shadow tint layer raster brightness contrast crop mix").split())
 ID = r"[\w.:-]{1,160}"
 
 

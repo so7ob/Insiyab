@@ -88,6 +88,7 @@ function preview(){
   (a.extras?.[token]?' · '+sourceHint(activeId,c.style,token):'');
  $('preview').innerHTML=`<button data-do="zoom" class="heroMark" aria-label="معاينة الرمز بحجم كبير">${mark(selection,'style="width:'+sz+'px;height:'+sz+'px"',null,draft.viewVote?.view)}</button>
  <div class="sizes">${[24,32,48,70,120].map(n=>`<button data-do="size" data-val="${n}" aria-pressed="${n===sz}">${n===120?'كبير':n}</button>`).join('')}</div>
+ ${boot.editor?'<button class="text" data-do="editIcon">تحرير نسخة</button>':''}
  ${(boot.savedViews||boot.angleVoting)&&hasScene(c)?'<button class="text" data-do="view">ضبط الزاوية</button>':''}
  <div class="sourceNote">${note} <button class="text" data-do="locate">موضعه ${ui('down')}</button></div>`;
  paint($('preview'))

@@ -1,7 +1,9 @@
 {% extends 'base.html' %}
+{% load navigation %}
 {% block title %}{{ group.name }} · مجموعاتي{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="/static/styles/collections.css?v=44">{% endblock %}
 {% block content %}
+{% icon_editor as editor_enabled %}
 <section class="sets" id="main">
   <a href="/collections/">→ مجموعاتي</a>
   <header class="page-head">
@@ -31,6 +33,7 @@
     <p role="alert" id="setError"></p>
     <div class="set-tools">
       <button class="btn primary" id="setCommit">حفظ الرمز</button>
+      {% if editor_enabled %}<a class="btn" id="copyIcon" data-group="{{ group.pk }}" hidden>تحرير نسخة</a>{% endif %}
       <button class="set-danger" type="button" id="setRemove">حذف الرمز</button>
     </div>
   </fieldset>

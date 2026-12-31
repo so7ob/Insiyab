@@ -1,0 +1,18 @@
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-block:8px}
+.project{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--b);padding:14px 0;overflow-wrap:anywhere}
+.project img{width:74px;height:74px;object-fit:contain}
+#account{font-size:20px;padding-inline:9px}
+#autosave{font-size:12px;white-space:normal;line-height:1.35}
+button:focus-visible{outline:3px solid #7553de;outline-offset:1px}
+@media(max-width:440px){
+ header .mode{position:static;transform:none;flex:1;margin-inline:5px;min-width:0}
+ header .mode button{min-width:0;padding-inline:5px;flex:1}
+ .headact{gap:4px}
+ #account{width:30px}
+}
+@media(max-width:355px){
+ header .mode button span{display:none}
+ header .mode button svg{display:block}
+ header .mode button{width:34px}
+}
+.dark [data-go="mode:add"],.dark #contextbar button.on{color:#d1bdff}
