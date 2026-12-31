@@ -1,0 +1,46 @@
+{% extends "studio/base.html" %}
+{% block title %}الأفكار · {{ selected_app.ar }}{% endblock %}
+{% block studio_body %}
+<header class="st-head">
+  <div><h2>أفكار {{ selected_app.ar }}</h2>
+    <p>{{ rows|length }} أفكار · {{ count }} رمزًا. تتشارك الأنماط أفكار التطبيق، ويُحدّد كل نمط رمزه الأساسي منها.</p>
+  </div>
+  <a class="btn primary" href="{% url 'studio_idea_new' rr.pk key selected_app.id %}">＋ إضافة فكرة ورمزها الأول</a>
+</header>
+<div class="card st-panel">
+  <form method="get" class="st-row idea-filters">
+    <label>التطبيق
+      <select name="app">{% for a in applications %}<option value="{{ a.id }}" {% if a.id == selected_app.id %}selected{% endif %}>{{ a.ar }}</option>{% endfor %}</select>
+    </label>
+    <label>النمط للمعاينة
+      <select name="style">{% for k,s in styles %}<option value="{{ k }}" {% if k == key %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+    </label>
+    <button class="btn">عرض الأفكار</button>
+    <a class="btn st-end" href="{% url 'studio_app' rr.pk key selected_app.id %}">معاينة جميع الرموز</a>
+  </form>
+  <div class="st-row st-search"><input type="search" id="st-search" placeholder="ابحث عن فكرة أو رمز" aria-label="بحث في أفكار التطبيق"><small id="st-count" aria-live="polite"></small></div>
+</div>
+{% for row in rows %}
+<article class="card st-panel idea-card" data-search="{{ row.heading }} {{ row.description }} {% for icon in row.icons %}{{ icon.label }} {% endfor %}">
+  <div class="st-row">
+    <span class="st-num">{{ row.number }}</span><h2>{{ row.heading }}</h2>
+    <a class="st-end" href="{% url 'studio_idea_edit' rr.pk key selected_app.id row.number %}">تعديل الفكرة</a>
+  </div>
+  <p>{{ row.description }}</p>
+  <div class="idea-symbols">
+  {% for icon in row.icons %}
+    <div>
+      {% if icon.fixed %}<strong>{{ icon.label }}</strong>{% else %}<a href="{% url 'studio_icon_edit' rr.pk key selected_app.id row.number icon.index %}">{{ icon.label }}</a>{% endif %}
+      {% if icon.styles %}<small>أساسي في {{ icon.styles|join:"، " }}</small>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+  <div class="st-row">
+    <a class="btn" href="{% url 'studio_icon_new' rr.pk key selected_app.id row.number %}">＋ إضافة رمز</a>
+    <a class="btn" href="{% url 'studio_batch' rr.pk key selected_app.id %}?idea={{ row.number }}">رفع دفعة</a>
+    <a class="st-end" href="{% url 'studio_app' rr.pk key selected_app.id %}#idea-{{ row.number }}">استعراض الرموز ←</a>
+  </div>
+</article>
+{% endfor %}
+<p id="st-none" hidden>لم نجد فكرة أو رمزًا مطابقًا.</p>
+{% endblock %}

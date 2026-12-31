@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from . import studio
+from .ideas import validate_links
 from .models import DesignEvent, DesignVersion, StyleEdition
 
 FIELDS = ("images", "size", "tones", "repaint", "native")
@@ -140,6 +141,7 @@ def publish_style(edition, actor):
     if {a["slug"] for a in target["apps"]} != {a["slug"] for a in edition.catalog["apps"]}:
         raise ValueError("انشر التطبيقات المشتركة أولًا ثم راجع الإصدار.")
     overlay(target, edition.catalog, key)
+    validate_links(target)
     if not any(s["enabled"] for s in target["styles"].values()):
         raise ValueError("يجب أن يبقى نمط واحد على الأقل متاحًا.")
     numbers = {**(previous.style_versions or {}), key: edition.number}
@@ -189,6 +191,7 @@ def history(request, key):
             head = start(work, key, request.user, head.number + 1 if head else 1)
             action = "إنشاء إصدار"
         elif op == "approve" and head and head.state == "draft":
+            validate_links(head.catalog)
             head.state, head.approved_by, head.approved_at = "approved", request.user, timezone.now()
             head.save()
             action = "اعتماد"

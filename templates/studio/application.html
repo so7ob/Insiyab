@@ -57,7 +57,7 @@
       {% if draft %}<div class="st-row"><a class="btn primary" href="{% url 'studio_batch' rr.pk key app.id %}">＋ إضافة رموز لكل الأنماط</a><a class="btn" href="{% url 'studio_idea_new' rr.pk key app.id %}">＋ فكرة جديدة</a></div>{% endif %}
     </div>
     {% for row in rows %}
-    <article class="card st-panel">
+    <article id="idea-{{ row.number }}" class="card st-panel">
       <div class="st-row">
         <span class="st-num">{{ row.number }}</span>
         <h3>{{ row.heading }}</h3>
