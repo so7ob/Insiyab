@@ -15,6 +15,7 @@ TYPES = {"png": "image/png", "svg": "image/svg+xml"}
 
 def library_access(user, url):
     from ballots.design import published
+    from ballots.models import CollectionIcon
     from ballots.views import rounds, visible_catalog
     from ballots.preview import preview_sources
     import json
@@ -23,7 +24,7 @@ def library_access(user, url):
         return (url in json.dumps(preview_sources(record)) or
                 url in json.dumps(visible_catalog(record.catalog)))
 
-    if permitted(published()):
+    if CollectionIcon.objects.filter(group__user=user, art__icontains=url).exists() or permitted(published()):
         return True
     return any(permitted(r) for r in rounds(user).filter(catalog__icontains=url))
 
