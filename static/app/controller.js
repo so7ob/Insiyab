@@ -6,7 +6,9 @@ document.addEventListener('click',e=>{
  if(locked&&['style','palette','ref','idea','icon','defaults','swap','finalist'].includes(task))statusNote('معاينة فقط · لن تتغيّر النتيجة')
  switch(task){
   case 'artTab':if(!runoff){artTab=v;paintVote()}break;
-  case 'view':openScene(selection);break;
+  case 'view':adjustAngle();break;
+  case 'clearAngle':clearAngle();break;
+  case 'approveAngle':approveAngle(+v);break;
   case 'orbit':explore();break;
   case 'spin':viewer?.rotate(+v,0);break;
   case 'scale':viewer?.zoom(+v);break;

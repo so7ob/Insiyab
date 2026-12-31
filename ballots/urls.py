@@ -14,6 +14,7 @@ urlpatterns = [
     path("rounds/<int:rid>/vote/<int:app>/", views.save, name="vote"),
     path("rounds/<int:rid>/results/", views.results, name="results"),
     path("rounds/<int:rid>/export/<str:scope>/<str:fmt>/", views.export, name="export"),
+    path("rounds/<int:rid>/direction/<int:app>/", views.approve_direction, name="approve_direction"),
     path("rounds/<int:rid>/approve/<int:app>/", views.approve, name="approve"),
     path("rounds/<int:rid>/import/", views.load_files, name="import"),
 ]

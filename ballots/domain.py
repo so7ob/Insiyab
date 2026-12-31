@@ -185,7 +185,11 @@ def clean_vote(election, app_id, raw):
         require(tag == tags(sample)["icon"])
         if tag in scores["icon"]:
             samples[tag] = sample
-    return dict(choice=choice, ratings=scores, samples=samples, note=note.strip())
+    vote = dict(choice=choice, ratings=scores, samples=samples, note=note.strip())
+    if "viewVote" in raw:
+        from .angles import validate
+        vote["viewVote"] = validate(election, choice, raw["viewVote"])
+    return vote
 
 
 def selected(ballot):

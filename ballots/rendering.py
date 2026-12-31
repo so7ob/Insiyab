@@ -14,10 +14,10 @@ def worker(raw, recipe):
     try:
         result = subprocess.run(
             ["prlimit", "--cpu=6", "--as=2147483648", "--nofile=64", "--", "node",
-             "--max-old-space-size=192", "--jitless", "scripts/scene.cjs"],
+             "--max-old-space-size=192", "scripts/scene.cjs"],
             cwd=settings.BASE_DIR, env={"PATH": "/usr/local/bin:/usr/bin:/bin"},
             input=descriptor+b"\n"+raw, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            timeout=15, check=True,
+            timeout=25, check=True,
         )
     except subprocess.SubprocessError as exc:
         raise RuntimeError("تعذّر التصيير") from exc

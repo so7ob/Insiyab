@@ -54,7 +54,8 @@ function grid(){
  const s=c?.style,old=c&&engine(s)==='classic';
  const ratio=c?.ref?a.size[sourceKey(a,s)]||1.15:1.15;
  const ratioWidth=Math.min(1,ratio*(s==='odoo'?.71:.729));
- const tile=c?mark(c,'class="familyIcon family-'+s+'" style="--fit:'+(old?'100%':(ratioWidth*100).toFixed(2)+'%')+'"'):neutralMark(n);
+ const view=personalPreviewActive&&explicitDrafts.has(n)&&isOpen?unfinished(n)?.viewVote?.view:personalPreviewActive||!prefs.original?v?.viewVote?.view:null;
+ const tile=c?mark(c,'class="familyIcon family-'+s+'" style="--fit:'+(old?'100%':(ratioWidth*100).toFixed(2)+'%')+'"',null,view):neutralMark(n);
  const showDraft=unfinished(n)&&!(locked&&personalPreviewActive);
  const label=c?styleNames[s]+(personalPreviewActive&&explicitDrafts.has(n)?' · مسودة':''):'لم تختر رمزًا';
  const note=a.ar+' · '+label+' · '+(v?'تعديل التصويت':'افتح التصويت')+(c?.ref?' · '+sourceHint(n,s):'');

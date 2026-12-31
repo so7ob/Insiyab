@@ -85,6 +85,14 @@ def _upgrade_pos(row, original):
 
 
 def _parse(row, original, election):
+    if type(row) is dict and row.get("schema") in ("insiyab.vote/4.0", "insiyab.vote/4.1"):
+        from django.utils.timezone import is_aware
+        identity, name = row["id"], row["voter"]
+        require(type(identity) is str and re.fullmatch(r"(?:external:)?[A-Za-z0-9_-]{1,80}", identity))
+        require(type(name) is str and len(name) <= 120 and name.isprintable())
+        stamp = datetime.fromisoformat(row["updatedAt"])
+        require(is_aware(stamp) and ("viewVote" not in row or row["schema"] == "insiyab.vote/4.1"))
+        return identity.removeprefix("external:"), row["appId"], stamp, name, clean_vote(election, row["appId"], row)
     require(type(row) is dict and row["schema"] in ("insiyab.vote/3.0", "insiyab.vote/2.1"))
     identity, app, stamp = row["id"], row["appId"], row["updatedAt"]
     require(
@@ -152,6 +160,7 @@ def import_legacy(election, actor, files):
             invalid += 1
             continue
         if type(content) is dict and content.get("schema") in (
+            "insiyab.bundle/4.0", "insiyab.bundle/4.1",
             "insiyab.bundle/2.1",
             "insiyab.bundle/3.0",
         ):

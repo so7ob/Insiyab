@@ -21,7 +21,7 @@ function compareIcon(id){
  // falling back to the family of the first candidate before voting.
  const style=runoff?(choice||boot.shortlist[id][0]).style:prefs.theme;
  const base=original(id,style);
- const same=choice&&choice.artworkId===base.artworkId&&choice.style===base.style&&choice.idea===base.idea&&choice.variant===base.variant
+ const same=choice&&!saved(id)?.viewVote&&choice.artworkId===base.artworkId&&choice.style===base.style&&choice.idea===base.idea&&choice.variant===base.variant
      &&(choice.palette==='default'||choice.colors.join()===base.colors.join());
  const side=(c,primary)=>{
   const label=primary?'الرمز الأصلي':'اختياري المحفوظ';
@@ -31,7 +31,7 @@ function compareIcon(id){
   const raw=c&&c.palette==='default'&&(c.ref?
      (a.customApp||a.customImages?.includes(c.style))&&!a.repaint?.[sourceKey(a,c.style)]:
      !!extraFor(id,c.idea,c.variant,c.style));
-  const content=c?`<div class="cmpStage">${mark(c)}</div>
+  const content=c?`<div class="cmpStage">${mark(c,'',null,primary?null:saved(id)?.viewVote?.view)}</div>
    <div class="cmpCaption"><b>${styleNames[c.style]}</b><span>${designName(c)}</span>
    <div class="cmpPalette">${raw?'':swatch(c.colors)}<span>${raw?'ألوان الصورة الأصلية':palName(c)}</span></div></div>`:
    `<div class="cmpStage cmpEmpty"><span>${unfinished(id)?'لديك مسودة فقط':'لم تحفظ اختيارًا بعد'}</span></div>

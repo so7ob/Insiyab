@@ -40,6 +40,16 @@ def download(rr, filetype, user=None, app=None):
     packed = any(a.get("artwork") for a in cat["apps"])
     if packed:
         head.extend(["النوع", "هوية الرسم", "إصدار النمط"])
+    version = "4.1" if rr.angle_policy else "4.0"
+    if rr.angle_policy:
+        from .angles import point
+        from .tally import ratings
+        sections = ratings(rr, True)["apps"]
+        groups = {(aid, row["source"]["artworkId"], point(v)):row
+                  for aid, section in sections.items() for row in section["directions"] for v in row["members"]}
+        head.extend(["رسم المنظر", "إصدار الرسم", "إصدار النمط للمنظر", "بصمة المجسم", "السمت", "الارتفاع",
+                     "التقريب", "مؤكد", "نجوم الزاوية", "مجموعة الاتجاه", "المؤيدون", "المقيّمون", "المتوسط",
+                     "سمت الاعتماد", "ارتفاع الاعتماد", "تقريب الاعتماد"])
     table = [head]
     raw = []
     detail = [["التطبيق", "المعرف", "البند", "الخيار", "عدد النجوم", "مختار"]]
@@ -51,10 +61,23 @@ def download(rr, filetype, user=None, app=None):
         names = labels(cat, v["choice"])
         stars = selected(v)
         a = application(cat, n)["full"]
+        direction = {}
+        extra = [None]*16
+        if rr.angle_policy and (angle := v.get("viewVote")):
+            view, ref = angle["view"], angle["source"]
+            group = groups[n, ref["artworkId"], point(view)]
+            section = sections[n]
+            approved = (section["approvedView"] if section["approved"] and
+                        section["approved"].get("artworkId") == v["choice"].get("artworkId") else None)
+            direction = {"direction": dict(policy=rr.angle_policy, approved=approved,
+                                            **{k:group[k] for k in ("key","votes","n","avg","view")})}
+            extra = [ref["artworkId"], ref["revision"], ref["edition"], ref["modelSha"], *point(view),
+                     view["zoom"], True, angle["stars"], group["key"], group["votes"], group["n"], group["avg"],
+                     *(list(point(approved))+[approved["zoom"]] if approved else [None]*3)]
         if filetype == "json":
             raw.append(
                 dict(
-                    schema="insiyab.vote/4.0",
+                    schema="insiyab.vote/"+version, **direction,
                     id=uid,
                     voter=name,
                     appId=n,
@@ -71,12 +94,14 @@ def download(rr, filetype, user=None, app=None):
         if packed:
             c = v["choice"]
             table[-1].extend([c.get("kind"), c.get("artworkId"), (rr.style_versions or {}).get(c["style"])])
+        if rr.angle_policy:
+            table[-1].extend(extra)
         if filetype == "xlsx":
             for field, key in tags(v["choice"]).items():
                 for k, score in v["ratings"][field].items():
                     detail.append([a, uid, field, k, score, "نعم" if key == k else ""])
     if filetype == "json":
-        obj = raw[0] if app and len(raw) == 1 else dict(schema="insiyab.bundle/4.0", ballots=raw)
+        obj = raw[0] if app and len(raw) == 1 else dict(schema="insiyab.bundle/"+version, ballots=raw)
         res = JsonResponse(
             dict(round=rr.title, roundId=rr.pk, **obj),
             json_dumps_params={"ensure_ascii": False, "indent": 1},

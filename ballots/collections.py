@@ -85,6 +85,8 @@ def from_round(request, data):
         require(vote is not None)
         c = clean_choice(rr, app, vote["choice"])
         art = freeze(rr.catalog, c, rr.style_versions)
+        if vote.get("viewVote"):
+            art["view"] = vote["viewVote"]["view"]
         frozen[art["app"]["slug"]] = art
     require(len(frozen) == len(items))
     return frozen

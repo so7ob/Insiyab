@@ -97,11 +97,30 @@ function openScene(c,frozen,apply,start){
    compressed:!c.artworkId,origin,start:start||frozen?.view,dark:prefs.dark,save:boot.savedViews,apply,
    current:boot.group?72:sz,label:boot.group?'تطبيق على العنصر':'تطبيق على البطاقة'})
 }
+// Share in-flight requests in this account's page. Never cache a rejected render.
+const sceneJobs=new Map(),sceneQueue=[];
+let activeScenes=0;
+function startSceneJob(){
+ if(activeScenes>=2||!sceneQueue.length)return;
+ activeScenes++;
+ sceneQueue.shift()().finally(()=>{activeScenes--;startSceneJob()})
+}
+function thumbnail(source,view){
+ const dark=prefs.dark,key=JSON.stringify([source,view,dark]);
+ if(!sceneJobs.has(key)){
+  const task=new Promise((resolve,reject)=>{
+   sceneQueue.push(()=>Naht.request(source,'preview',{view,dark}).then(resolve,reject));
+   startSceneJob()
+  }).finally(()=>sceneJobs.delete(key));
+  sceneJobs.set(key,task)
+ }
+ return sceneJobs.get(key)
+}
 function mark(c,props='',frozen=null,view=frozen?.view){
  if(view&&hasScene(c,frozen)){
   const source=sceneSource(c,frozen);
   const k=++paintSeq;
-  jobs.set(k,async()=>URL.createObjectURL(await Naht.request(source,'preview',{view,dark:prefs.dark})));
+  jobs.set(k,async()=>URL.createObjectURL(await thumbnail(source,view)));
   return '<img draggable="false" alt="معاينة الزاوية" data-view data-render="'+k+'" '+props+'>'
  }
  let [src,work]=art(c,props.includes('familyIcon')||props.includes('data-thumb'),frozen);
