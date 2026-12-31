@@ -11,36 +11,12 @@ function scoresInline(r){
  const {scores}=describe(r);
  return fields.map(f=>`<span>${dims[f]} <b>${scores[f]?num(scores[f]):'–'}</b>${star}</span>`).join('')
 }
-function send(){
- const rows=mine();
- show('send','إرسال النتائج',rows.length?`<div class="allSend"><b>جميع اختياراتي في ملف واحد</b><p class="small">يشمل الملف ${num(rows.length)} من ${num(totalApps)} بطاقة، مع اسمك ومعرّف حسابك والنجوم والألوان والملاحظات. يستطيع المشرفون مراجعة البطاقات المحفوظة.</p>
- <div class="sendActions"><button class="primary" data-do="shareFile" data-val="all">${ui('share')}إرسال الكل</button><button class="text" data-do="download" data-val="all">${ui('download')}حفظ ملف مجمّع</button></div></div>
- <p id="shareNote" role="status" class="small">إذا لم يدعم المتصفح المشاركة المباشرة، يُحفظ ملف JSON لإرفاقه في المحادثة أو البريد.</p>
- <label class="selBox">نتيجة تطبيق واحد<select id="oneApp">${rows.map(r=>`<option value="${r.appId}" ${r.appId===activeId?'selected':''}>${app(r.appId)}</option>`).join('')}</select></label><div id="oneCard"></div>`:`<div class="empty">${ui('vote')}<h3>لا توجد بطاقة محفوظة بعد</h3><p>افتح تطبيقًا واختر رمزه ثم احفظه. ستظهر هنا خيارات المشاركة الفردية والمجمّعة.</p><button class="primary" data-do="start">العودة إلى التطبيقات</button></div>`);
- if(rows.length)showOne()
-}
-function showOne(){
- const r=saved(+$('oneApp').value);
- $('oneCard').innerHTML=`<div class="sendCard"><div class="row">${mark(r.choice)}<div class="grow"><b>${app(r.appId)}</b><p class="small">${designName(r.choice)} · ${describe(r).style}</p></div></div>
- <div class="miniStars">${scoresInline(r)}</div>
- <div class="sendActions"><button class="ghost" data-do="shareFile" data-val="${r.appId}">${ui('share')}إرسال البطاقة</button><button class="text" data-do="download" data-val="${r.appId}">${ui('download')}حفظ ملف JSON</button></div></div>`;paint(modal)
-}
-async function transfer(which,sendIt){
+function downloadResult(which){
  const many=which==='all',row=many?mine():saved(+which);
  if(!row)return;
  const data=JSON.stringify(many?bundle(row):readable(row),null,2);
  const stem='Insiyab-'+(many?'All':+which===POS?'POS':'App-'+which)+'-'+voter.id.slice(0,8);
- const msg=t=>{if($('shareNote')){$('shareNote').textContent=t;$('shareNote').classList.add('info')}else notify(t)};
- if(sendIt&&navigator.share&&navigator.canShare){
-  for(const [ext,mime] of [['.json','application/json'],['.txt','text/plain']]){
-   try{
-    const file=new File([data],stem+ext,{type:mime}),payload={files:[file]};
-    if(!navigator.canShare(payload))continue;
-    await navigator.share(payload);msg('اكتملت المشاركة من جهازك.');return
-   }catch(err){if(err.name==='AbortError'){msg('أُلغيت المشاركة. لا يزال اختيارك محفوظًا.');return}break}
-  }
- }
- fileSave(data,stem+'.json');msg(sendIt?'تعذّرت المشاركة المباشرة. بدأ تنزيل الملف، أرفقه في المحادثة أو البريد.':'بدأ تنزيل ملف النتيجة بصيغة JSON. يمكنك إرفاقه في المحادثة.')
+ fileSave(data,stem+'.json');notify('بدأ تنزيل ملف النتيجة بصيغة JSON.');
 }
 function ratingName(f,k,aid){
  if(k.startsWith('ref-')&&visibleStyles.includes(k.slice(4)))return nativeSlot(aid,k.slice(4))[2]+' · '+styleNames[k.slice(4)];
@@ -83,7 +59,7 @@ function summary(){
  header('mine');resumeButton();
  const list=eligibleApps.filter(a=>unfinished(a.id)||saved(a.id));
  main.innerHTML=`<div class="wrap report"><div class="reportHead"><div><h1>تقييماتي</h1>
- <p>حفظت ${num(mine().length)} من ${num(totalApps)} بطاقة · المسودات خاصة بك حتى تضغط حفظ.</p></div>${mine().length?fileBar('mine'):''}</div>
+ <p>حفظت ${num(mine().length)} من ${num(totalApps)} بطاقة · المسودات خاصة بك حتى تضغط حفظ.</p></div>${mine().length?fileBar('mine')+'<button class="ghost" data-do="download" data-val="all">تنزيل البطاقات المجمّعة</button>' :''}</div>
  ${list.length?`<div class="mineGrid">${list.map(({id})=>{
  const d=unfinished(id),r=d?card(id,d):saved(id);
  return `<article class="box myCard"><div class="pairTitle">${mark(r.choice)}<div><h3>${app(id)}</h3><small>${d?saved(id)?'تعديل غير مقدّم':'مسودة':'محفوظ'} · ${fmt(store.get(id).modified)}</small><p>${designName(r.choice)} · ${styleNames[r.choice.style]}</p></div></div>

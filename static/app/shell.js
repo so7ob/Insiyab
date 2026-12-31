@@ -28,9 +28,8 @@ function home(reveal=false,keep=false){
  <div class="progressBox"><div><b>${num(n)}</b> من ${num(totalApps)}<span> محفوظ</span></div><progress max="${totalApps}" value="${n}" aria-label="تقدّم التصويت"></progress></div>
  <div class="searchBar">${ui('find')}<input id="search" type="search" value="${E(term)}" placeholder="ابحث عن تطبيق" aria-label="ابحث عن تطبيق" autocomplete="off"></div>
  <select id="status" aria-label="حالة التصويت"><option value="all">كل التطبيقات</option><option value="pending">المتبقي (${num(totalApps-n)})</option><option value="draft">مسودات (${num(eligibleApps.filter(a=>unfinished(a.id)).length)})</option><option value="saved">المحفوظ (${num(n)})</option></select>
- <div class="launchActions">${n&&!personalPreviewActive?`<div class="switch" role="group" aria-label="عرض الرموز المحفوظة"><button data-do="mine" aria-pressed="${!prefs.original}">اختياري</button><button data-do="original" aria-pressed="${prefs.original}" title="رموز النمط المعروض">الأصلي</button></div>`:''}${comparisonButton()}</div>
+ <div class="launchActions">${n&&!personalPreviewActive?`<div class="switch" role="group" aria-label="عرض الرموز المحفوظة"><button data-do="mine" aria-pressed="${!prefs.original}">اختياري</button><button data-do="original" aria-pressed="${prefs.original}" title="رموز النمط المعروض">الأصلي</button></div>`:''}${comparisonButton()}${classic?orderButton():''}</div>
  </div>
- ${classic?`<div class="legacyLine"><span>تتضمّن رموز أودو القديم خلفياتها الخاصة.</span><button class="text" data-do="oldOrder">${ui('grid')}${prefs.legacyOrder?'الترتيب الموحّد':'الترتيب القديم'}</button></div>`:''}
  <div class="apps ${!classic&&prefs.tiles?'boxed':'bare'}" data-family="${prefs.theme}" id="launchGrid"></div>
  <div class="foot"><button class="text" data-do="help">طريقة التصويت</button><button class="text" data-do="credits">مصادر الرموز</button><span>انسياب &nbsp; · &nbsp; ٤٫٢</span></div></div>`;
  const familiesBar=main.querySelector('.familyList');
@@ -72,8 +71,7 @@ function help(){
  <li><b>قيّم واحفظ</b><p>قيّم كل بند بنجمة إلى خمس. اضغط على النجمة نفسها لإلغاء الدرجة. تُحفظ تقييمات البدائل أيضًا، وتبقى البنود المتروكة دون درجة. سيظهر اختيارك بعد الحفظ في الشاشة الرئيسية.</p></li>
  <li><b>معاينة رموزك فقط</b><p>بعد اختيار رمز، اضغط تبويب «اختياري» بجوار الأنماط. تبقى التطبيقات الأخرى ظاهرة بالرمادي. اضغط التبويب مجددًا للعودة. تظل المقارنة مرتبطة بآخر تصويت محفوظ.</p></li>
  <li><b>قارن الرمزين</b><p>اضغط <bdi>Ctrl</bdi> أثناء النقر على رمز التطبيق، أو <bdi>⌘</bdi> على ماك. يمكنك أيضًا الضغط على «مقارنة» ثم اختيار التطبيق. تعرض النافذة أصل النمط المعروض واختيارك المحفوظ في هذه الجولة. بدّل الحجم لمراجعة التفاصيل. اضغط <bdi>Esc</bdi> أو زر الإغلاق للعودة.</p></li>
- <li><b>شارك النتائج</b><p>اختر «إرسال النتائج» لإرسال بطاقة مفردة أو ملف يجمع تصويتاتك. تظهر اختياراتك المحفوظة في حسابك على أي جهاز. يستورد المدير ملفات النسخ السابقة من شاشة النتائج.</p></li>
- </ol><p class="small">يُحفظ تعديلك تلقائيًا كمسودة خاصة. اضغط «حفظ» لإدخاله في النتائج. لا تغيّر المسودة تصويتك السابق.</p><p class="small">للعمل دون اتصال، يمكنك استخدام النموذج السابق بالأنماط الثمانية الأصلية. تُرفع بطاقاته من شاشة النتائج بواسطة المدير، ولا يتضمن تغييرات الجولة أو بيانات حسابك.</p><div class="dialogActions"><a class="offlineLink" href="/offline/" download>نسخة V3 فارغة للمشاركة</a><button class="primary" data-do="close">تم</button></div>`)
+ </ol><p class="small">يُحفظ تعديلك تلقائيًا كمسودة خاصة. اضغط «حفظ» لإدخاله في النتائج. لا تغيّر المسودة تصويتك السابق.</p><p class="small">للعمل دون اتصال، يمكنك استخدام النموذج السابق بالأنماط الثمانية الأصلية. تُرفع بطاقاته من شاشة النتائج بواسطة المدير، ولا يتضمن تغييرات الجولة أو بيانات حسابك.</p><div class="dialogActions"><a class="offlineLink" href="/offline/" download>تنزيل نموذج V3 فارغ</a><button class="primary" data-do="close">تم</button></div>`)
 }
 function credits(){
  const engines=new Set(visibleStyles.map(engine));

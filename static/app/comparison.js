@@ -60,3 +60,9 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)compareIcon(+tile.dataset.index)
  }
 });
+
+function orderButton(){
+ const label=prefs.legacyOrder?'استعادة الترتيب الموحّد':'استخدام الترتيب القديم';
+ return `<button type="button" class="orderButton" data-do="oldOrder" aria-label="${label}" title="${label}" aria-pressed="${prefs.legacyOrder}">
+ <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h4M18 4v16m-4-4 4 4 4-4"/></svg></button>`
+}

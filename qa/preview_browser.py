@@ -160,6 +160,30 @@ class PreviewBrowser(StaticLiveServerTestCase):
         self.act("personalPreview")
         self.assertEqual(self.tile(3).locator(".neutralIcon").count(), 0)
 
+    def test_classic_controls(self):
+        p = self.page
+        self.assertEqual(p.locator('[data-do=send], #num, [data-do=oldOrder]').count(), 0)
+        self.act("theme", "classic")
+        order = p.locator('[data-do=compareMode] + [data-do=oldOrder]')
+        self.assertEqual(order.inner_text().strip(), "")
+        self.assertEqual(p.locator(".legacyLine").count(), 0)
+        order.focus()
+        p.keyboard.press("Enter")
+        self.assertEqual(order.get_attribute("aria-pressed"), "true")
+        p.reload()
+        self.assertEqual(order.get_attribute("aria-pressed"), "true")
+        for width in VIEWPORTS:
+            p.set_viewport_size({"width": width, "height": 844})
+            self.assertTrue(p.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+            self.assertTrue(order.is_visible())
+            folder = os.getenv("INS_RELEASE_OUTPUT")
+            if folder and width in (390, 1366):
+                p.screenshot(path=Path(folder, f"classic-{width}.png"), animations="disabled")
+        order.click()
+        self.assertEqual(order.get_attribute("aria-pressed"), "false")
+        self.act("theme", "odoo")
+        self.assertFalse(order.count())
+
     def snapshots(self, stage, total):
         p = self.page
         folder = os.getenv("INS_PREVIEW_OUTPUT")

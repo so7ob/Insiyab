@@ -195,7 +195,7 @@ function header(page){
  tilesBtn.hidden=!['home','winners'].includes(page)||page==='home'&&engine(prefs.theme)==='classic';
  tilesBtn.setAttribute('aria-checked',String(!tilesBtn.hidden&&prefs.tiles));
  tilesBtn.title=prefs.tiles?'إخفاء خلفية الرموز':'إظهار خلفية الرموز';
- $('toast').hidden=true;$('num').textContent=num(mine().length);
+ $('toast').hidden=true;
  for(const b of query('nav button')){const act=b.dataset.id===(page==='vote'?'home':page);b.classList.toggle('active',act);act?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
  window.scrollTo(0,0)
 }
