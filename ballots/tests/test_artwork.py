@@ -60,6 +60,36 @@ class ArtworkTests(TestCase):
             self.load("R03", style="odoo", draft=2)
         self.assertEqual(StyleEdition.objects.filter(key="odoo").count(), 2)
 
+    def test_partial_revision_preserves_unchanged_drafts_and_frozen_version(self):
+        self.load()
+        before = workspace().catalog
+        frozen = Round.objects.create(title="ثابت", catalog=before)
+        group = Collection.objects.create(user=self.voter, name="سابقة")
+        item = CollectionIcon.objects.create(group=group, slug="discuss",
+                                            art=freeze(before, choice("odoo"), {"odoo": 2}))
+        old = editions.heads()
+        old["odoo"].state = "approved"
+        old["odoo"].save()
+        editions.publish_style(old["odoo"], self.admin)
+
+        def mixed(m, files):
+            for r in m["designs"]:
+                if r["styleId"] != "odoo":
+                    r["revision"] = "R01"
+                    r["id"] = r["id"].replace("R03", "R01")
+
+        report = process(*scan([delivery("R03", mixed)]), apply=True)
+        self.assertEqual(report["editions"], {"odoo": 3})
+        current = workspace().catalog
+        frozen.refresh_from_db()
+        item.refresh_from_db()
+        self.assertEqual(item.art["pack"], frozen.catalog["apps"][0]["artwork"]["odoo"])
+        self.assertNotEqual(item.art["pack"], current["apps"][0]["artwork"]["odoo"])
+        self.assertEqual(old["naht"].pk, editions.heads()["naht"].pk)
+        self.assertEqual(clean_choice(frozen, 1, choice("odoo")), choice("odoo"))
+        with self.assertRaises(ValueError):
+            clean_choice(Round(catalog=current), 1, choice("odoo"))
+
     def test_rollback_removes_only_new_files(self):
         before = workspace().catalog
         with patch("ballots.editions.start", side_effect=OSError("disk")):
@@ -157,6 +187,8 @@ class ArtworkTests(TestCase):
         self.assertEqual(self.client.get(address).status_code, 200)
         path_for(pack.records["nuqta"]["1-0"]["dark"]).unlink()
         self.assertEqual(self.client.get(address).status_code, 404)
+        with self.assertRaises(ValueError):
+            clean_choice(rr, 1, choice("nuqta"))
         with self.assertRaises(ValueError):
             editions.publish_style(editions.heads()["nuqta"], self.admin)
 

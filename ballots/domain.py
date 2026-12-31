@@ -64,17 +64,21 @@ def signature(c):
     return (c["idea"], c["variant"], c["style"], tuple(c["colors"]))
 
 
-def drawings(election, app, style):
+def records_for(election, app, style):
     from .models import ArtworkPack
-    from .artwork.library import sheet
     sha = app["artwork"][style]
-    cache = {} if election is None else election.__dict__.setdefault("_sheets", {})
+    cache = {} if election is None else election.__dict__.setdefault("_pack_records", {})
     if (sha, style) not in cache:
         records = ArtworkPack.objects.filter(pk=sha, slug=app["slug"]).values_list(
             "records__"+style, flat=True).first()
         require(records)
-        cache[sha, style] = sheet(records)
+        cache[sha, style] = records
     return cache[sha, style]
+
+
+def drawings(election, app, style):
+    from .artwork.library import sheet
+    return sheet(records_for(election, app, style))
 
 
 def clean_choice(election, app_id, raw):
@@ -98,7 +102,11 @@ def clean_choice(election, app_id, raw):
     identity = {}
     if packed and (native or i <= 5 and v < 4):
         kind = "native" if native else "design"
-        record = drawings(election, a, s)["native" if native else f"{i}-{v}"]
+        from .artwork.library import failures, sheet
+        slot = "native" if native else f"{i}-{v}"
+        entry = records_for(election, a, s)[slot]
+        require(not failures({slot: entry}))
+        record = sheet({slot: entry})[slot]
         require(raw.get("kind") == kind and raw.get("artworkId") == record["id"])
         identity = dict(kind=kind, artworkId=record["id"])
         extra = record if "colors" in record else None
@@ -143,7 +151,7 @@ def clean_vote(election, app_id, raw):
     legal = {
         "style": styles,
         "idea": {f"idea-{i + 1}" for i in range(len(a["ideas"]))},
-        "icon": {r["id"] for s in packed for r in drawings(election, a, s).values()}
+        "icon": {r["id"] for s in packed for r in records_for(election, a, s).values()}
         | {f"ref-{s}" for s in styles - packed}
         | {
             f"mark-{i + 1}-{v}"

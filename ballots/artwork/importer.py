@@ -21,6 +21,14 @@ def identities(records):
             for items in records.values() for row in items.values()}
 
 
+def tokens(row):
+    return row["id"], {s["slot"]: s["id"] for s in row["symbols"]}
+
+
+def palette(metadata, key):
+    return next(s["palette"] for s in metadata["styles"] if s["id"] == key)
+
+
 def plan(work, packs, style=None, draft=None):
     keys = (style,) if style else STYLES
     heads = editions.heads()
@@ -46,8 +54,6 @@ def plan(work, packs, style=None, draft=None):
             check(len(app["ideas"][i]) >= 6, slug)
             for prev_sha in set(app.get("artwork", {}).values()):
                 old_ideas = sorted(previous[prev_sha].metadata["ideas"], key=lambda x: x["order"])
-                def tokens(row):
-                    return row["id"], {s["slot"]: s["id"] for s in row["symbols"]}
                 check(tokens(idea) == tokens(old_ideas[i]), f"تغيّر ربط الأفكار {slug}")
         for key in keys:
             check(key in STYLES and key in work.catalog["styles"], key)
@@ -57,6 +63,11 @@ def plan(work, packs, style=None, draft=None):
             if sha:
                 check(sha in previous and int(previous[sha].revision[1:]) < int(m["revision"][1:]),
                       f"إصدار أقدم {slug}/{key}")
+                # A pack revision can change a single style (e.g. Meeting Rooms R03).
+                # Do not disturb other drafts or issue editions for unchanged rows.
+                old = previous[sha]
+                if old.records[key] == pack["index"][key] and palette(old.metadata, key) == palette(m, key):
+                    continue
             check(key not in app.get("customImages", []), f"أصل مخصص {slug}/{key}")
             head = heads[key]
             check(head.state == "published" and draft is None or

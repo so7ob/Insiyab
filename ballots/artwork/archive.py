@@ -154,6 +154,15 @@ def index_manifest(m, apps):
           m["app"].get("catalogIdHint", apps[slug]) == apps[slug], slug)
     check(re.fullmatch(r"R[0-9]{2,6}", revision) and m["packId"] == f"{slug}-{revision}", revision)
     check(len(m["styles"]) == 7 and {x["id"] for x in m["styles"]} == set(STYLES), "styles")
+    for style in m["styles"]:
+        for palette in [style["palette"], style["palette"].get("dark", {})]:
+            if not palette:
+                continue
+            for role in ("primary", "secondary", "point", "intersection", "accent"):
+                if role in palette:
+                    check(isinstance(palette[role], list) and
+                          all(re.fullmatch(r"#[0-9a-fA-F]{6}", h) for h in palette[role]), role)
+        check(style["palette"].get("primary"), style["id"])
     slots = {}
     check(len(m["ideas"]) == 5 and len({r["id"] for r in m["ideas"]}) == 5, "ideas")
     for i, idea in enumerate(sorted(m["ideas"], key=lambda r: r["order"]), 1):
@@ -179,10 +188,15 @@ def index_manifest(m, apps):
             else:
                 check(slots[slot] == (r["ideaId"], r["symbolId"]), slot)
                 token = "/".join(slots[slot])
-            check(r["kind"] == kind and re.fullmatch(r"[VR][0-9.]{1,16}", r["revision"])
+            check(r["kind"] == kind and re.fullmatch(r"(R[0-9]{2,6}|V[0-9]+(?:\.[0-9]+)+)", r["revision"])
                   and r["id"] == f"{slug}/{token}/{key}/{r['revision']}" and
                   key in index and slot not in index[key], r["id"])
             check(("model" in r) == (key == "naht") and ("dark" in r) == (key == "nuqta"), r["id"])
+            if "palette" in r:
+                check(isinstance(r["palette"], dict) and r["palette"].get("primary"), "palette")
+                for group in r["palette"].values():
+                    check(isinstance(group, list) and
+                          all(re.fullmatch(r"#[0-9a-fA-F]{6}", h) for h in group), "palette")
             if key == "naht":
                 check(len(r["view"]) == 2 and all(type(v) in (int, float) and
                       math.isfinite(v) for v in r["view"]), "view")
@@ -224,6 +238,8 @@ def inspect(source, apps):
         root, = [p[:-13] for p in paths if p.split("/")[-1] == "manifest.json"]
         check(root.count("/") <= 1 and all(n.startswith(root) for n in paths), "manifest.json")
         names = {n[len(root):] for n in paths if not paths[n].is_dir()}
+        check(paths[root+"manifest.json"].file_size <= 2*MIB and
+              paths[root+"SHA256SUMS"].file_size <= MIB, "manifest size")
         raw = z.read(root+"manifest.json")
         manifest = read_json(raw)
         index, files = index_manifest(manifest, apps)
@@ -245,6 +261,7 @@ def inspect(source, apps):
                 check(len(data) == ref["bytes"] <= 8*MIB and sha == ref["sha256"], name)
                 media(data, PurePosixPath(name).suffix)
             elif name.startswith("licenses/"):
+                check(len(data) <= MIB and b"\0" not in data, name)
                 licenses[name] = data.decode()
             elif name.startswith("checks/"):
                 read_json(data)
