@@ -1,0 +1,49 @@
+.rSections{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rPiece,.linkCorner{background:var(--soft);border:1px solid var(--b);color:var(--t);font-size:12px;min-height:32px}
+.linkCorner.on,.toolbar .addPoint:not(.on),#contextbar .tinyGroup{background:var(--lil);color:var(--main)}
+.linkCorner{gap:5px;font-size:11.8px}
+.toolbar .addPoint{width:auto;min-width:97px;gap:4px;font-size:12px;direction:rtl}
+.toolbar .moreDraw{display:none}
+.miniHelp{font-size:12px;line-height:1.72;color:var(--mut);margin:9px 0 2px}
+#currentHint{margin-bottom:9px}
+#pointN{font-size:12px}
+.nodeKind button.textbtn{padding:3px 2px}
+#anchorCount{margin-bottom:6px}
+#plus .sm{padding:3px}
+#plus{gap:2px}
+#tools,#contextbar{width:max-content}
+#contextbar{max-width:97%;overflow-x:auto;scrollbar-width:none}
+#contextbar>*{flex-shrink:0}
+@media(max-width:1150px){
+ .toolbar .optional{display:none}.toolbar .moreDraw{display:flex}
+}
+@media(max-width:1035px),(max-width:550px){
+ .toolbar [data-go="hand"],.toolbar [data-go="pencil"]{display:none}
+}
+@media(max-width:450px){
+ .toolbar [data-go="shape"],.toolbar .div{display:none}
+ .toolbar .addPoint{min-width:88px;font-size:11.5px;padding:0 4px}
+ #contextbar [data-go="nodeAct:insertMid"],#contextbar [data-go="nodeAct:symmetric"]{display:none}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .toolbar .addPoint{font-size:0;width:27px;min-width:27px;gap:0;padding:0}
+ .toolbar .optional,.toolbar [data-go="hand"],.toolbar [data-go="pencil"],.toolbar [data-go="shape"]{display:none}
+ .toolbar .moreDraw{display:flex}
+}
+
+
+#toast{bottom:9px}
+#desk.panning,#desk.panning *{cursor:grab!important}
+#desk.dropping::after{content:'أفلت ملف SVG لفتحه';background:var(--lil);color:var(--main);border:2px dashed var(--main);position:absolute;inset:12px;display:grid;place-content:center;font-size:18px;z-index:4;border-radius:15px;pointer-events:none}
+.titlebar{min-width:0}
+#docName{direction:auto;max-width:clamp(120px,18vw,340px)}
+#subhead .actions{flex-shrink:0}
+@media(max-width:1010px){
+ #importSVG span{display:none}
+ #importSVG{padding:6px;min-width:33px;width:33px}
+}
+@media(max-width:700px){
+ #importSVG{border:0;padding:4px}
+ #toast{bottom:54px;font-size:11px;padding:8px 10px}
+}
+@media(max-width:375px){.headact #importSVG{min-width:28px;width:28px}}

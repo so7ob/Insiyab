@@ -3,7 +3,7 @@
  const items=new Map(boot.items.map(row=>[row.app.slug,row]));
  const index=new Map(apps.map(a=>[a.slug,a]));
  const grid=$('setGrid'),editor=$('modal');
- let selected,editing,keep,working=false;
+ let selected,editing,keep,view,working=false;
  function render(){
   const q=$('setSearch').value.trim().toLowerCase();
   const slugs=[...new Set([...index.keys(),...items.keys()])];
@@ -20,7 +20,12 @@
   paint(grid);
  }
  function paintPreview(){
-  $('setPreview').innerHTML=keep?mark(editing,'',keep):mark(editing);
+  $('setPreview').innerHTML=mark(editing,'',keep,view||keep?.view);
+  if(boot.savedViews&&hasScene(editing,keep)){
+   const adjust=document.createElement('button');adjust.type='button';adjust.textContent='ضبط الزاوية';
+   adjust.onclick=()=>openScene(editing,keep,v=>{view=v;paintPreview()},view);
+   $('setPreview').append(adjust)
+  }
   paint($('setPreview'));
  }
  function colorsEditor(){
@@ -30,6 +35,7 @@
   paintPreview()
  }
  function renderForm(){
+  view=null;
   const a=index.get(selected),item=items.get(selected);
   $('modalTitle').textContent=a?.ar||item.app.ar;
   $('setCurrent').innerHTML=item?`<span>${mark(item.choice,'',item)} ${E(item.name)} · ${E(item.style)}${item.edition?' · إصدار '+num(item.edition):''}</span>`:'';
@@ -45,7 +51,7 @@
     $('setIdeas').innerHTML=(packed?'<option value="0">أيقونة النمط</option>':'')+a.ideas.map((r,i)=>`<option value="${i+1}" ${editing.idea===i+1?'selected':''}>${r[0]}</option>`).join('');
     const i=editing.idea;
     $('setIcons').innerHTML=i===null?`<span>${designName(editing)}</span>`:a.ideas[i-1].slice(2).map(([label],v)=>{
-     if(v<firstVariant(a,editing.style,i))return '';
+     if(!styleAllows(a,editing.style,i,v)||v<firstVariant(a,editing.style,i))return '';
      const c=option(a.id,editing.style,i,v);
      return `<button type="button" aria-pressed="${v===editing.variant}" data-variant="${v}">${mark(c)}<small>${label}</small></button>`
     }).join('');
@@ -60,6 +66,7 @@
   if(!b)return;
   selected=b.dataset.slug;
   const a=index.get(selected);keep=items.get(selected);
+  const link=$('copyIcon');if(link){link.hidden=!keep;link.href="/editor/?group="+link.dataset.group+"&app="+encodeURIComponent(selected)}
   editing=keep?copy(keep.choice):original(a.id,prefs.theme);
   $('setError').textContent='';
   renderForm();editor.showModal()
@@ -101,7 +108,7 @@
   try{
    const payload=remove?{op:'remove',slug:selected}:keep?{op:'recolor',slug:selected,colors:editing.colors}:
       {op:'library',choice:editing,version:boot.id};
-   const next=await collectionRequest({...payload,id:boot.group.id,revision:boot.group.revision});
+   const next=await collectionRequest({...payload,...(view&&!remove?{view}:{}),id:boot.group.id,revision:boot.group.revision});
    boot.group.revision=next.revision;
    if(remove)items.delete(selected);else items.set(selected,next.item);
    editor.close();render();notify(remove?'حُذف الرمز من المجموعة.':'حُفظ الرمز في المجموعة.')

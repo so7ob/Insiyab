@@ -49,7 +49,10 @@ def ratings(rr, staff=False):
     style_scores = defaultdict(lambda: defaultdict(list))
     styles = {s: entry(s) for s, v in rr.catalog["styles"].items() if v["enabled"]}
     notes = total = 0
+    angles = defaultdict(list)
     for uid, name, app, at, vote in responses(rr):
+        if rr.angle_policy and "viewVote" in vote:
+            angles[app].append(vote)
         part = parts[app]
         part["count"] += 1
         participants[uid] += 1
@@ -84,7 +87,13 @@ def ratings(rr, staff=False):
         for values in by_user.values():
             score(styles[s], mean(values))
     approvals = {a.app: a.choice for a in rr.approvals.all()}
+    decisions = {}
+    if rr.angle_policy:
+        from .angles import directions
+        decisions = {d.app: d.view for d in rr.decisions.order_by("app", "-pk").distinct("app")}
     for app, part in parts.items():
+        if rr.angle_policy:
+            part.update(directions=directions(rr, angles[app], staff), approvedView=decisions.get(app))
         for f in (*FIELDS, "combos"):
             part[f] = finish(part[f].values(), rr.minimum)
         part["approved"] = approvals.get(app)

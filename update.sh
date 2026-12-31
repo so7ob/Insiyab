@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# In-place application upgrade for an existing managed Insiyab V4.0 through V4.3 installation.
+# In-place application upgrade for an existing managed Insiyab V4.0 through V4.4 installation.
 # Applies the reviewed additive ballots migrations after the backup. Never runs install.sh,
 # package managers, seeders or proxy configuration. Rollback only switches the app.
 set -Eeuo pipefail
@@ -54,8 +54,13 @@ required.update({'ballots/artwork/archive.py', 'ballots/artwork/importer.py',
                  'templates/studio/packs.html', 'templates/studio/pack.html', 'static/studio/packs.js'})
 required.update('ballots/migrations/' + migration + '.py' for migration in (
     '0002_round_show_when_closed', '0003_design_system', '0004_style_editions',
-    '0005_account_collections', '0006_artwork_packs',
+    '0005_account_collections', '0006_artwork_packs', '0007_saved_views', '0008_angle_policy',
+    '0009_icon_projects', '0010_design_submissions',
 ))
+required.update({'templates/editor.html','templates/review.html','scripts/derive.cjs','scripts/scene.cjs',
+                 'ballots/editor/api.py','ballots/editor/review.py','ballots/editor/scenes.py',
+                 'static/editor/account.js','static/editor/resources.js','static/naht/engine3.js',
+                 'static/naht/soft.js','static/naht/views.js'})
 if not required <= names:
     sys.exit('الحزمة غير مكتملة.')
 if dst:
@@ -66,6 +71,9 @@ package
 # shellcheck source=scripts/common.sh
 source "$BASE/scripts/common.sh"
 need_root
+command -v prlimit >/dev/null && command -v node >/dev/null &&
+    node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 18 ? 0 : 1)' ||
+    die 'ثبّت nodejs بإصدار 18 أو أحدث وutil-linux قبل التحديث.'
 lock_install
 cd /
 [[ -f $CONF/managed-v4 && -L $CURRENT && -f $ENVFILE && ! -L $ENVFILE ]] ||
@@ -104,18 +112,22 @@ if cmp -s "$OLD/SHA256SUMS" "$BASE/SHA256SUMS" &&
     exit 0
 fi
 
-APP_RELEASE=$(mktemp -d "$ROOT/releases/4.4.0-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
+APP_RELEASE=$(mktemp -d "$ROOT/releases/4.5.0-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
 chmod 0755 "$APP_RELEASE"
 NEXT="$ROOT/.next-${APP_RELEASE##*/}"
 switch_to() {
     ln -sT -- "$1" "$NEXT" && mv -Tf -- "$NEXT" "$CURRENT"
 }
-# Once the service may have stopped, any failure must reselect and start OLD.
+# Fall back only before any new-version writes are possible.
 restore_app() {
     local code=$?
     trap - EXIT INT TERM HUP
     set +e
     rm -f -- "$NEXT"
+    if [[ ${EXPOSED:-0} == 1 ]]; then
+        msg 'بدأ تشغيل الإصدار الجديد. أبقينا رابط الإصدار لحماية الصيغ الجديدة. افحص الصحة وعطّل الميزات عند الحاجة.'
+        exit "$code"
+    fi
     msg "تعذّر التحديث. تجري إعادة تشغيل الإصدار السابق $OLD"
     if [[ $(readlink -e "$CURRENT") != "$OLD" ]]; then
         switch_to "$OLD" || { msg 'فشلت إعادة رابط الإصدار، راجع الخدمة فورًا.'; exit 1; }
@@ -157,7 +169,8 @@ from django.db.migrations.executor import MigrationExecutor
 executor = MigrationExecutor(connection)
 plan = executor.migration_plan(executor.loader.graph.leaf_nodes())
 allowed = {"0002_round_show_when_closed", "0003_design_system",
-           "0004_style_editions", "0005_account_collections", "0006_artwork_packs"}
+           "0004_style_editions", "0005_account_collections", "0006_artwork_packs",
+           "0007_saved_views", "0008_angle_policy", "0009_icon_projects", "0010_design_submissions"}
 if any(reverse or migration.app_label != "ballots" or migration.name not in allowed
        for migration, reverse in plan):
     raise SystemExit("توجد ترحيلات معلّقة خارج نطاق هذا التحديث. لم تُوقَف الخدمة.")
@@ -174,8 +187,9 @@ make_backup
 msg 'تطبيق الترحيلات المعتمدة إن وجدت'
 run_manage migrate --noinput
 switch_to "$APP_RELEASE"
+EXPOSED=1
 systemctl start insiyab
 check_site
 systemctl is-active --quiet insiyab
 trap - EXIT INT TERM HUP
-msg "اكتمل تحديث انسياب إلى V4.4.0. الإصدار السابق محفوظ في $OLD"
+msg "اكتمل تحديث انسياب إلى V4.5.0. الإصدار السابق محفوظ في $OLD"

@@ -4,6 +4,7 @@
 <label>الحد الأدنى لترتيب النجوم<input name="minimum" type="number" min="1" max="100000" required value="{{rr.minimum|default:3}}"></label>
 <label>عرض الجولة بعد إغلاقها<select name="show_when_closed"><option value="1"{% if not rr or rr.show_when_closed %} selected{% endif %}>تظهر للمصوّتين</option><option value="0"{% if rr and not rr.show_when_closed %} selected{% endif %}>المشرفون فقط</option></select></label>
 {% if rr %}<input type="hidden" name="revision" value="{{ rr.updated_at.isoformat }}">{% endif %}
+{% if angle_feature %}{% if not edit or rr.status == 'draft' %}<label>تفعيل التصويت على زاوية المجسّم<select name="angles"><option value="1">مع نحت · 10°</option><option value="0"{% if edit and not rr.angle_policy %} selected{% endif %}>معطّل</option></select></label>{% elif rr.angle_policy %}<span>تصويت الزوايا مفعّل · {{ rr.angle_policy.threshold }}°</span>{% endif %}{% endif %}
 {% if not runoff %}
 {% if not rr %}{% include "app_scope.html" %}{% include "participation.html" with entries=default_styles %}
 {% elif not edit %}{% include "participation.html" with entries=rr.entries %}

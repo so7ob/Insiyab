@@ -1,0 +1,12 @@
+Naht 2.0 | Kitchen Display, application 15
+
+Le Creuset Style Dish
+Original model by phillips.kieran
+https://sketchfab.com/3d-models/le-creuset-style-dish-8877fc9e7fea4c4d91cc80fae457fd45
+Licensed under Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+File provenance: Allen Institute for AI, Objaverse
+https://huggingface.co/datasets/allenai/objaverse/blob/main/glbs/000-067/8877fc9e7fea4c4d91cc80fae457fd45.glb
+
+Adaptation: adjusted uniform scale and lid tilt, custom coral and amber enamel materials and studio lighting. The included model, its rendered icon and the two boards include this adaptation. Please retain the attribution when sharing or reusing this icon.
+The offline gallery includes the Noto Arabic font and pako inflation routine. Their license notices are embedded within the HTML file.

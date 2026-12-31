@@ -725,3 +725,78 @@ class PreviewBrowser(StaticLiveServerTestCase):
         p.locator('#sectionLinks [data-view="home"]').click()
         p.locator(GRID).first.wait_for()
         self.assertEqual(p.evaluate("boot.mine[0].draft.note"), "اختبار المسودة")
+
+    @override_settings(INS_SAVED_VIEWS=True, INS_ANGLE_VOTING=True)
+    def test_direction_is_not_design_score(self):
+        from ballots.angles import policy
+        from ballots.artwork.importer import process, scan
+        from ballots.design import workspace
+        from ballots.tests.test_artwork_archive import delivery
+
+        workspace()
+        process(*scan([delivery()]), apply=True)
+        self.rr.catalog = workspace().catalog
+        self.rr.catalog["apps"] = self.rr.catalog["apps"][:1]
+        self.rr.catalog["oldOrder"] = [1]
+        self.rr.angle_policy = policy()
+        self.rr.save()
+        p = self.page
+        p.reload()
+        self.tile(1).click()
+        self.assertEqual(p.locator("#stars .rate").count(), 4)
+        self.act("view")
+        p.locator(".vthumb img").first.wait_for()
+        for axis, value in [("azimuthDeg", "-32"), ("elevationDeg", "37"), ("zoom", "1.15")]:
+            field = p.locator(f'[type=number][data-axis="{axis}"]')
+            field.fill(value)
+            field.press("Tab")
+        p.locator("[data-angle=apply]").click()
+        p.locator("#preview img[data-view][src]").evaluate("im=>im.decode()")
+        self.assertIsNone(p.evaluate("saved(1)"))
+        p.locator('[data-key="angle"][data-val="5"]').click()
+        self.save()
+        self.assertEqual(p.evaluate("saved(1).viewVote.stars"), 5)
+        self.assertEqual(p.evaluate("saved(1).viewVote.view.azimuthDeg"), 328)
+        self.tile(1).click(modifiers=["Control"])
+        p.locator(".cmpSelected img[data-view][src]").evaluate("im=>im.decode()")
+
+    @override_settings(INS_ICON_EDITOR=True)
+    def test_editor_import_and_resumption(self):
+        p = self.page
+        p.goto(self.live_server_url+"/editor/")
+        p.locator("#busy").wait_for(state="hidden")
+        self.assertTrue(p.evaluate("!!committed && !busy"))
+        fixture = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 30 200 150" aria-labelledby="name">
+            <title id="name">Two shapes</title><style>.rose{fill:#ab2255}</style>
+            <path class="rose" fill-rule="evenodd" d="M10 30C40 30 210 55 210 180L10 180Z M22 90L40 90L22 120Z"/>
+            <circle fill="#443388" cx="150" cy="50" r="10"/></svg>"""
+        with p.expect_file_chooser() as chooser:
+            p.locator("#importSVG").click()
+        chooser.value.set_files(dict(name="fixture.svg",mimeType="image/svg+xml",buffer=fixture))
+        p.locator("#docName",has_text="fixture").wait_for()
+        self.assertTrue(p.evaluate("!!customSVG && vLayers().length===2 && !!Q('[fill-rule=evenodd]',art)"))
+        p.evaluate("choose(vLayers().find(x=>Q('path',x)).dataset.l)")
+        p.locator('[data-go="mode:add"]:visible').first.click()
+        count = p.evaluate("pathCtl.count")
+        xy = p.evaluate("""()=>{const t=Q('[data-pathedit=edge][data-idx="1"]');
+            const point=t.getPointAtLength(t.getTotalLength()*.5).matrixTransform(t.getScreenCTM());
+            return [point.x,point.y]}""")
+        p.mouse.click(*xy)
+        self.assertEqual(p.evaluate("pathCtl.count"),count+1)
+        p.locator("#undo").click()
+        p.locator("#redo").click()
+        self.assertTrue(p.evaluate("persist()"))
+        p.locator("#save").click()
+        p.locator("#userName").fill("النسخة الأولى")
+        p.locator('[data-go="confirmSave"]').click()
+        p.locator("#docName",has_text="النسخة الأولى").wait_for()
+        pid = p.evaluate("docId")
+        self.assertTrue(pid)
+        for width, height in ((320,760),(390,844),(1366,768),(1920,1080)):
+            p.set_viewport_size({"width":width,"height":height})
+            self.assertTrue(p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        again = self.new_page(self.user,touch=True)
+        again.goto(self.live_server_url+"/editor/?project="+str(pid))
+        again.locator("#docName",has_text="النسخة الأولى").wait_for()
+        self.assertTrue(again.evaluate("!!customSVG && vLayers().length===2 && !!Q('[fill-rule=evenodd]',art)"))
+        self.assertFalse(Ballot.objects.exists())

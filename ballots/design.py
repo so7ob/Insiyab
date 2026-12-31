@@ -72,6 +72,13 @@ def voting_copy(data):
         catalog["oldOrder"] = [n for n in catalog["oldOrder"] if str(n) in requested]
     if source == "work":
         title += " · " + revision
+    from .editor.review import expand
+    if source == "work":
+        allowed = {a["slug"]:a.get("approvedArt",{}) for a in published().catalog["apps"]}
+        for app in catalog["apps"]:
+            if "approvedArt" in app:
+                app["approvedArt"] = allowed.get(app["slug"],{})
+    expand(catalog)
     validate_links(catalog)
     return Round(catalog=catalog, design_source=title, style_versions=numbers)
 

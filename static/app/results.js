@@ -1,6 +1,6 @@
 function scoresInline(r){
  const {scores}=describe(r);
- return applicable(r.choice).map(f=>`<span>${dims[f]} <b>${scores[f]?num(scores[f]):'–'}</b>${star}</span>`).join('')
+ return applicable(r.choice).map(f=>`<span>${dims[f]} <b>${scores[f]?num(scores[f]):'–'}</b>${star}</span>`).join('')+(r.viewVote?`<span>زاوية المجسّم ${directionLabel(r.viewVote.view)} · ${r.viewVote.stars||'–'} ★</span>`:'')
 }
 function ratingName(f,k,aid){
  if(f==='icon'&&k.includes('/')){
@@ -57,14 +57,14 @@ function summary(){
  <p>حفظت ${num(mine().length)} من ${num(totalApps)} بطاقة · المسودات خاصة بك حتى تضغط حفظ.</p></div>${boot.admin&&mine().length?fileBar('mine'):''}</div>
  ${list.length?`<div class="mineGrid">${list.map(({id})=>{
  const d=unfinished(id),r=d?card(id,d):saved(id);
- return `<article class="box myCard"><div class="pairTitle">${mark(r.choice)}<div><h3>${app(id)}</h3><small>${d?saved(id)?'تعديل غير مقدّم':'مسودة':'محفوظ'} · ${fmt(store.get(id).modified)}</small><p>${designName(r.choice)} · ${styleNames[r.choice.style]}</p></div></div>
+ return `<article class="box myCard"><div class="pairTitle">${mark(r.choice,'',null,r.viewVote?.view)}<div><h3>${app(id)}</h3><small>${d?saved(id)?'تعديل غير مقدّم':'مسودة':'محفوظ'} · ${fmt(store.get(id).modified)}</small><p>${designName(r.choice)} · ${styleNames[r.choice.style]}</p></div></div>
  <div class="miniStars">${scoresInline(r)}</div><div class="pairBtns"><button class="ghost" data-do="app" data-index="${id}">${locked?'عرض':d?'متابعة':'تعديل'}</button>${saved(id)?`<button class="text" data-do="entry" data-val="${id}">البطاقة المحفوظة</button>`:''}</div></article>`
  }).join('')}</div>`:'<div class="box empty"><h2>لم تبدأ التقييم بعد</h2><button class="primary" data-do="home">اختيار تطبيق</button></div>'}</div>`;
  paint(main)
 }
 function showRecord(id){
  const r=saved(id);
- show('entry',app(id),`<div class="detailVote">${mark(r.choice)}<h3>${designName(r.choice)}</h3>${infoLine(r.choice)}
+ show('entry',app(id),`<div class="detailVote">${mark(r.choice,'',null,r.viewVote?.view)}<h3>${designName(r.choice)}</h3>${infoLine(r.choice)}
  <div class="miniStars">${scoresInline(r)}</div><p>${E(r.note)}</p>${extraStars(r)}${boot.admin?`<a class="ghost" href="${endpoint}export/mine/json/?app=${id}">حفظ ملف النتيجة</a>`:''}</div>`);
  paint(modal)
 }
@@ -118,8 +118,9 @@ function roundReport(rr){
 }
 function appReport(part){
  return `<section class="box section"><h2>${app(groupApp)} · التصاميم المختارة</h2><p>${num(part.count)} بطاقة · يتم ترتيب كل تصميم بألوانه ونمطه كما اختاره المشاركون.</p>
- ${part.approved?`<div class="approvedLine">${mark(part.approved)} معتمد · ${designName(part.approved)} · ${styleNames[part.approved.style]}</div>`:''}
+ ${part.approved?`<div class="approvedLine">${mark(part.approved,'',null,part.approvedView)} ${part.approvedView?'معاينة مركّبة بالزاوية المعتمدة · ':''}معتمد · ${designName(part.approved)} · ${styleNames[part.approved.style]}</div>`:''}
  ${boot.admin&&locked?'<p>يمكنك اعتماد تصميم من زر «معاينة».</p>':''}${ranked(part.combos,'combos',groupApp)}</section>
+ ${directionPanel(part)}
  <div class="reportGrid">${fields.map(f=>`<section class="box section"><h2>${dims[f]}</h2>${ranked(part[f],f,groupApp)}</section>`).join('')}</div>
  ${boot.staff?`<section class="box section"><h2>ملاحظات المشاركين · ${num(part.notes.length)}</h2>${part.notes.map(n=>`<div class="comment"><b>${E(n.name)} · ${fmt(n.at)}</b><p>${E(n.note)}</p></div>`).join('')}</section>`:''}`
 }
@@ -131,7 +132,7 @@ function inspectChoice(k){
 async function approve(k){
  const p=tally.apps[groupApp],choice=p.combos.find(t=>+t.key===k).choice;
  if(p.approved&&!confirm('استبدال التصميم المعتمد لهذا التطبيق؟'))return;
- try{await api('approve/'+groupApp+'/',{choice});p.approved=choice;hide();renderResults(true);notify('اعتمدت الإدارة هذا التصميم.')}catch(e){notify(e.message)}
+ try{await api('approve/'+groupApp+'/',{choice});if(angleId(p.approved||{})!==angleId(choice))p.approvedView=null;p.approved=choice;hide();renderResults(true);notify('اعتمدت الإدارة هذا التصميم.')}catch(e){notify(e.message)}
 }
 async function loadFiles(files){
  const fd=new FormData();for(const f of files)fd.append('files',f);
@@ -145,19 +146,22 @@ function winning(id){
  if(winnerMode==='approved')return [p.approved].filter(Boolean);
  return leaders(p.combos,winnerMode).map(r=>r.choice)
 }
+function winnerView(id){
+ return winnerMode==='mine'?saved(id)?.viewVote?.view:winnerMode==='approved'?tally.apps[id]?.approvedView:null
+}
 function renderWinners(){
  header('winners');
  main.innerHTML=`<div class="launch winLaunch"><div class="winHead"><div class="switch">${keys(winnerModes).map(k=>`<button data-do="winnerMode" data-val="${k}" aria-pressed="${winnerMode===k}">${winnerModes[k]}</button>`).join('')}</div>
  <p>اضغط على التطبيق لمراجعة النتيجة. الدائرة المتقطعة تعني عدم وجود نتيجة${winnerMode==='avg'?' مستوفية للنصاب':''}.</p></div>
  <div class="apps ${prefs.tiles?'boxed':'bare'}" id="launchGrid">${eligibleApps.map(a=>{
  const list=winning(a.id),c=list[0],old=c&&engine(c.style)==='classic',fit=c?.ref?(a.size[c.style]||1.15)*72:82;
- return `<button class="app" data-do="winnerInfo" data-val="${a.id}"><span class="tile${old?' intrinsic':''}">${c?mark(c,'class="familyIcon" style="--fit:'+(old?100:fit)+'%"'):'<span class="winNone"></span>'}${list.length>1?`<small class="tieNote">تعادل ${num(list.length)}</small>`:''}</span><span class="appLabel">${a.ar}</span></button>`
+ return `<button class="app" data-do="winnerInfo" data-val="${a.id}"><span class="tile${old?' intrinsic':''}">${c?mark(c,'class="familyIcon" style="--fit:'+(old?100:fit)+'%"',null,winnerView(a.id)):'<span class="winNone"></span>'}${list.length>1?`<small class="tieNote">تعادل ${num(list.length)}</small>`:''}</span><span class="appLabel">${a.ar}</span></button>`
  }).join('')}</div></div>`;
  paint(main)
 }
 function winnerInfo(id){
  const list=winning(id);
- show('winner',app(id),`<p>${list.length>1?'جميع المتعادلين':winnerModes[winnerMode]}</p>${list.map(c=>`<div class="detailVote">${mark(c)}<h3>${designName(c)}</h3>${infoLine(c)}</div>`).join('')||'<p>لا توجد نتيجة لهذا التطبيق في العرض الحالي.</p>'}
+ show('winner',app(id),`<p>${list.length>1?'جميع المتعادلين':winnerModes[winnerMode]}</p>${list.map(c=>`<div class="detailVote">${mark(c,'',null,winnerView(id))}<h3>${designName(c)}</h3>${infoLine(c)}</div>`).join('')||'<p>لا توجد نتيجة لهذا التطبيق في العرض الحالي.</p>'}
  <button class="primary wide" data-do="rankApp" data-val="${id}">تفاصيل نتائج التطبيق</button>`);paint(modal)
 }
 

@@ -81,7 +81,54 @@ function art(c,small=false,frozen=null){
 }
 let paintSeq=0;
 const jobs=new Map();
-function mark(c,props='',frozen=null){
+function revisionArt(c,frozen){
+ if(!c?.appId||c.ref||c.artworkId)return null;
+ const entry=frozen?frozen.extra:extraFor(c.appId,c.idea,c.variant,c.style);
+ return entry?.model?entry:null
+}
+function hasScene(c,frozen){
+ const a=frozen?.app||appData(c.appId);
+ return c.style==='naht'&&(!!revisionArt(c,frozen)||!!c.artworkId||c.ref==='naht'&&a?.orbit&&!a.customImages?.includes('naht'))
+}
+function sceneSource(c,frozen){
+ if(frozen)return {group:boot.group.id,slug:frozen.app.slug};
+ return boot.group?{version:boot.id,choice:c}:{round:boot.id,choice:c}
+}
+function openScene(c,frozen,apply,start){
+ const a=frozen?.app||appData(c.appId);
+ const slot=c.kind==='native'?'native':c.idea+'-'+c.variant;
+ const edited=revisionArt(c,frozen);
+ const origin=edited?edited.view:c.artworkId?(frozen?.record||a.sheets.naht[slot]).view:a.view;
+ return Naht.open({source:sceneSource(c,frozen),url:edited?edited.model:c.artworkId?packURL(c,'model',frozen):a.orbit,
+   compressed:!edited&&!c.artworkId,origin,start:start||frozen?.view,dark:prefs.dark,save:boot.savedViews,apply,
+   current:boot.group?72:sz,label:boot.group?'تطبيق على العنصر':'تطبيق على البطاقة'})
+}
+// Share in-flight requests in this account's page. Never cache a rejected render.
+const sceneJobs=new Map(),sceneQueue=[];
+let activeScenes=0;
+function startSceneJob(){
+ if(activeScenes>=2||!sceneQueue.length)return;
+ activeScenes++;
+ sceneQueue.shift()().finally(()=>{activeScenes--;startSceneJob()})
+}
+function thumbnail(source,view){
+ const dark=prefs.dark,key=JSON.stringify([source,view,dark]);
+ if(!sceneJobs.has(key)){
+  const task=new Promise((resolve,reject)=>{
+   sceneQueue.push(()=>Naht.request(source,'preview',{view,dark}).then(resolve,reject));
+   startSceneJob()
+  }).finally(()=>sceneJobs.delete(key));
+  sceneJobs.set(key,task)
+ }
+ return sceneJobs.get(key)
+}
+function mark(c,props='',frozen=null,view=frozen?.view){
+ if(view&&hasScene(c,frozen)){
+  const source=sceneSource(c,frozen);
+  const k=++paintSeq;
+  jobs.set(k,async()=>URL.createObjectURL(await thumbnail(source,view)));
+  return '<img draggable="false" alt="معاينة الزاوية" data-view data-render="'+k+'" '+props+'>'
+ }
  let [src,work]=art(c,props.includes('familyIcon')||props.includes('data-thumb'),frozen);
  if(c.artworkId)props+=' data-artwork="'+E(c.artworkId)+'"'+(props.includes('familyIcon')?' loading="lazy"':'');
  if(work){let k=++paintSeq;jobs.set(k,work);props+=' data-render="'+k+'"'}
@@ -92,7 +139,11 @@ function paint(root=document){
   const key=+im.dataset.render;
   if(!jobs.has(key))continue;
   const job=jobs.get(key);jobs.delete(key);
-  const p=job().then(u=>{if(im.isConnected){im.src=u;return im.decode()}}).catch(()=>{
+  const p=job().then(async u=>{
+   try{if(im.isConnected){im.src=u;await im.decode()}}
+   finally{if(u.startsWith('blob:'))URL.revokeObjectURL(u)}
+  }).catch(()=>{
+   if(im.hasAttribute('data-view')){if(im.isConnected)notify('تعذّر عرض الزاوية المحفوظة');return}
    if(im.isConnected){if(!im.dataset.artwork&&im.closest('#launchGrid'))im.src='/static/app/neutral.svg';notify('تعذّر تحديث لون الصورة. أعد اختيار اللوحة.')}
   }).finally(()=>{im.removeAttribute('data-render');waiting.delete(p)});
   waiting.add(p)

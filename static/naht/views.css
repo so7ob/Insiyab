@@ -1,0 +1,20 @@
+.view-controls{width:min(550px,96vw);max-height:95dvh;padding:16px;border:1px solid #9389b966;border-radius:18px;background:var(--card,#fff);color:var(--ink,#242335);overflow:auto;font:inherit}
+.view-controls::backdrop{background:#11132880}
+.view-controls .vrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:8px 0}
+.view-controls strong{margin-inline-end:auto}
+.view-controls .vscene{height:min(34dvh,310px);background:#8881;border-radius:12px}
+.view-controls canvas{display:block;height:100%;width:100%}
+.view-controls label{display:grid;align-items:center;grid-template-columns:68px 1fr 84px;gap:10px;margin:6px 0}
+.view-controls input,.view-controls select,.view-controls button{min-width:0;max-width:100%;font:inherit;color:inherit}
+.view-controls input{width:100%;accent-color:#6544dc}
+.view-controls input[type=number],.view-controls select,.view-controls button{border:1px solid #9389b944;background:#9486cb15;border-radius:8px;padding:5px 10px}
+.view-controls button{cursor:pointer;font-size:14px}
+.view-controls button:hover,.view-controls button[data-angle=apply]{background:#6544dc;color:white}
+.view-controls button:disabled{opacity:.55}
+.view-controls fieldset{border:1px solid #9389b944;min-width:0;border-radius:12px}
+.view-controls p{font-size:13px;text-align:center}
+.view-controls button[data-angle=apply]{width:100%;padding:10px}
+.angle-result{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-block:14px}
+.angle-result strong{color:var(--accent);margin-inline-start:10px}
+.angle-result>div{flex:1 1 180px}
+.angle-result select{max-width:100%;color:inherit;background:var(--tint)}

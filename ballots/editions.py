@@ -16,7 +16,7 @@ from .models import DesignEvent, DesignVersion, StyleEdition
 
 from .artwork.library import verify_catalog, retire_raff
 
-FIELDS = ("artwork", "images", "size", "tones", "repaint", "native")
+FIELDS = ("artwork", "images", "size", "tones", "repaint", "native", "approvedArt")
 
 
 def isolate(catalog, key):

@@ -23,6 +23,7 @@ class Round(models.Model):
     catalog = models.JSONField(default=dict)
     design_source = models.CharField(max_length=100, null=True, blank=True)
     style_versions = models.JSONField(null=True, blank=True)
+    angle_policy = models.JSONField(null=True, blank=True)
     shortlist = models.JSONField(default=dict, blank=True)
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -226,3 +227,100 @@ class ArtworkImport(models.Model):
 
     class Meta:
         ordering = ["-pk"]
+
+
+class SavedView(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    fingerprint = models.CharField(max_length=64)
+    source = models.JSONField()
+    name = models.CharField(max_length=70)
+    favorite = models.BooleanField(default=False)
+    view = models.JSONField()
+    modified = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "fingerprint", "name"], name="named_scene_view"),
+            models.UniqueConstraint(fields=["owner", "fingerprint"], condition=Q(favorite=True),
+                                    name="one_favorite_scene_view"),
+        ]
+
+
+class DirectionDecision(models.Model):
+    election = models.ForeignKey(Round, related_name="decisions", on_delete=models.PROTECT)
+    app = models.PositiveIntegerField()
+    source = models.JSONField()
+    view = models.JSONField(null=True)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["election", "app", "-id"])]
+
+
+class IconProject(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    name = models.CharField(max_length=70, null=True)
+    source = models.JSONField()
+    fingerprint = models.CharField(max_length=64)
+    revision = models.PositiveIntegerField(default=0)
+    draft = models.JSONField(null=True)
+    archived = models.BooleanField(default=False)
+    modified = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="owner_project_name"),
+            models.UniqueConstraint(fields=["owner", "fingerprint"], condition=Q(name=None),
+                                    name="single_working_copy"),
+        ]
+
+
+class IconRevision(models.Model):
+    project = models.ForeignKey(IconProject, related_name="versions", on_delete=models.PROTECT)
+    number = models.PositiveIntegerField()
+    document = models.JSONField()
+    digest = models.CharField(max_length=64)
+    note = models.CharField(max_length=600, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    preview = models.BinaryField(null=True)
+    model = models.BinaryField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["project", "number"], name="unique_icon_revision"),
+        ]
+
+
+class EditorReceipt(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    token = models.CharField(max_length=64)
+    fingerprint = models.CharField(max_length=64)
+    response = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "token"], name="editor_retry"),
+        ]
+
+
+class DesignSubmission(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "بانتظار المراجعة"
+        ACCEPT = "accept", "قُبلت في مسودة النمط"
+        CHANGE = "change", "مطلوب تعديل"
+        REJECT = "reject", "مرفوضة"
+
+    version = models.OneToOneField(IconRevision, on_delete=models.PROTECT)
+    title = models.CharField(max_length=70)
+    app = models.SlugField(max_length=120)
+    style = models.SlugField(max_length=64)
+    idea = models.PositiveIntegerField()
+    anchor = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT)
+    reason = models.CharField(max_length=600,blank=True)
+    decided_at = models.DateTimeField(null=True)
+    edition = models.ForeignKey(StyleEdition, null=True, on_delete=models.PROTECT)

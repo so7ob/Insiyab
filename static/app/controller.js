@@ -6,6 +6,10 @@ document.addEventListener('click',e=>{
  if(locked&&['style','palette','ref','idea','icon','defaults','swap','finalist'].includes(task))statusNote('معاينة فقط · لن تتغيّر النتيجة')
  switch(task){
   case 'artTab':if(!runoff){artTab=v;paintVote()}break;
+  case 'editIcon':canLeave(()=>openEditor(true));break;
+  case 'view':adjustAngle();break;
+  case 'clearAngle':clearAngle();break;
+  case 'approveAngle':approveAngle(+v);break;
   case 'orbit':explore();break;
   case 'spin':viewer?.rotate(+v,0);break;
   case 'scale':viewer?.zoom(+v);break;
@@ -123,6 +127,7 @@ $('sidebar').addEventListener('click',event=>{
  canLeave(()=>{
   if(visibleStyles.length&&view==='home')home(route==='vote');
   else if(visibleStyles.length&&Object.hasOwn(screens,view))screens[view]();
+  else if(view==='editor')openEditor(false);
   else location.assign(link.href)
  })
 });
@@ -137,3 +142,38 @@ if(!visibleStyles.length){
 }else if(typeof openPage==='function'&&[results,winners,summary].includes(openPage))openPage();
 else if(eligibleApps.some(a=>a.id===+params.get('app')))begin(+params.get('app'));
 else home();
+
+
+// Keep the return address in this tab only. The ballot resumes from the server.
+function openEditor(copyCurrent){
+ const q=new URLSearchParams();
+ if(copyCurrent){
+  const c=selection;
+  q.set('round',boot.id);q.set('app',currentApp().slug);
+  q.set('style',c.style==='nuqta'&&prefs.dark?'nuqtaDark':c.style);
+  q.set('slot',c.ref?'n':c.idea+'-'+c.variant)
+ }
+ try{
+  const id=uid(),key='editor-return-'+boot.userId+'-'+boot.id+'-'+id;
+  const prior=new URL(location.href);prior.searchParams.set('round',boot.id);
+  prior.searchParams.set('resumeEditor',id);
+  if(route==='vote')prior.searchParams.set('app',activeId);
+  sessionStorage.setItem(key,JSON.stringify({term,filter,homeY,y:scrollY}));
+  history.replaceState(null,'',prior)
+ }catch{}
+ location.assign('/editor/?'+q)
+}
+function returnFromEditor(){
+ if(!params.has('resumeEditor'))return;
+ try{
+  const key='editor-return-'+boot.userId+'-'+boot.id+'-'+params.get('resumeEditor');
+  const context=JSON.parse(sessionStorage.getItem(key));
+  if(!context)return;
+  sessionStorage.removeItem(key);
+  ({term,filter,homeY}=context);
+  if(route==='home')home();
+  requestAnimationFrame(()=>scrollTo(0,context.y));
+  params.delete('resumeEditor');history.replaceState(null,'','/?'+params)
+ }catch{}
+}
+returnFromEditor();

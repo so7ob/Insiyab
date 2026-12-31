@@ -70,6 +70,7 @@ function voteCards(){
   return `<article class="box concept ${i===c.idea?'current':''}" data-idea="${i}">
   <button data-do="idea" data-val="${i}" class="ideaHead" aria-pressed="${i===c.idea}"><span class="code">${num(String(i).padStart(2,'0'))}</span><strong>${title}</strong><span class="scoreHint" data-score="idea-${i}">${smallScore('idea','idea-'+i)}</span></button>
   <p>${desc}</p><div class="pair">${currentApp().ideas[j].slice(2).map((_,v)=>{
+   if(!styleAllows(currentApp(),c.style,i,v))return '';
    if(i===1&&v===0&&hideOfficial(currentApp()))return '';
    const choice=option(activeId,c.style,i,v,c.palette,c.colors),key=tags(choice).icon;
    const flag=currentApp().customApp&&choice.ref?'الرمز الأساسي':choice.ref==='odoo'?(odooExtra(activeId)?'بأسلوب أودو':'أودو الجديد'):choice.ref?'أصل النمط':'';
@@ -86,21 +87,30 @@ function preview(){
  const a=currentApp(),c=selection,token=c.ref?'':a.ideas[c.idea-1][2+c.variant][1];
  const note=c.ref?sourceHint(activeId,c.style):'الرسم '+num(displayNumber(c))+' من '+num(totalIcons(a))+
   (a.extras?.[token]?' · '+sourceHint(activeId,c.style,token):'');
- $('preview').innerHTML=`<button data-do="zoom" class="heroMark" aria-label="معاينة الرمز بحجم كبير">${mark(selection,'style="width:'+sz+'px;height:'+sz+'px"')}</button>
+ $('preview').innerHTML=`<button data-do="zoom" class="heroMark" aria-label="معاينة الرمز بحجم كبير">${mark(selection,'style="width:'+sz+'px;height:'+sz+'px"',null,draft.viewVote?.view)}</button>
  <div class="sizes">${[24,32,48,70,120].map(n=>`<button data-do="size" data-val="${n}" aria-pressed="${n===sz}">${n===120?'كبير':n}</button>`).join('')}</div>
+ ${boot.editor?'<button class="text" data-do="editIcon">تحرير نسخة</button>':''}
+ ${(boot.savedViews||boot.angleVoting)&&hasScene(c)?'<button class="text" data-do="view">ضبط الزاوية</button>':''}
  <div class="sourceNote">${note} <button class="text" data-do="locate">موضعه ${ui('down')}</button></div>`;
  paint($('preview'))
 }
 function ratePanel(){
  const d=describe(draft),labels={idea:'مدى ملاءمة المعنى للتطبيق',icon:'وضوح الرسم وتعبيره عن الفكرة',style:'جمال المعالجة البصرية',palette:'انسجام الألوان'};
- const active=applicable(selection);
+ const active=applicable(selection),names={...dims,angle:'زاوية المجسّم'};
+ if(angleEligible(selection)){
+  active.push('angle');labels.angle='ما مدى وضوح الرمز من هذه الزاوية؟';
+  d.angle=draft.viewVote?directionLabel(draft.viewVote.view):labels.angle;
+  d.scores.angle=draft.viewVote?.stars
+ }
  $('stars').innerHTML=active.map(k=>{
-  return `<div class="rate"><div class="rateLabel" title="${labels[k]}"><b>${dims[k]}</b><span>${d[k]}</span></div><div class="stars" role="group" aria-label="${labels[k]}">${[1,2,3,4,5].map(n=>`<button class="star ${n<=d.scores[k]?'on':''}" data-do="star" data-key="${k}" data-val="${n}" aria-pressed="${d.scores[k]===n}" aria-label="${dims[k]}، ${num(n)} من ٥" title="${num(n)} من ٥">${star}</button>`).join('')}</div></div>`
+  return `<div class="rate"><div class="rateLabel" title="${labels[k]}"><b>${names[k]}</b><span>${d[k]}</span></div><div class="stars" role="group" aria-label="${labels[k]}">${[1,2,3,4,5].map(n=>`<button class="star ${n<=d.scores[k]?'on':''}" data-do="star" data-key="${k}" data-val="${n}" aria-pressed="${d.scores[k]===n}" aria-label="${names[k]}، ${num(n)} من ٥" title="${num(n)} من ٥">${star}</button>`).join('')}</div></div>`
  }).join('');
- $('mobile').innerHTML=`<button class="mobileSelect" data-do="sheet">${mark(selection)}<span>${d.icon}<small>تقييم ${num(active.filter(k=>d.scores[k]).length)} من ${num(active.length)}</small></span></button><button class="primary" data-do="sheet">${ui('vote')}التقييم والحفظ</button>`;
+ if(draft.viewVote&&angleEligible(selection)&&isOpen)$('stars').insertAdjacentHTML('beforeend','<button class="text" data-do="clearAngle">إزالة اختيار الاتجاه</button>');
+ $('mobile').innerHTML=`<button class="mobileSelect" data-do="sheet">${mark(selection,'',null,draft.viewVote?.view)}<span>${d.icon}<small>تقييم ${num(active.filter(k=>d.scores[k]).length)} من ${num(active.length)}</small></span></button><button class="primary" data-do="sheet">${ui('vote')}التقييم والحفظ</button>`;
  paint($('mobile'))
 }
 function rate(k,n,el){
+ if(k==='angle')return rateAngle(n);
  const key=tags(selection)[k],map=draft.ratings[k];
  if(map[key]===n)delete map[key];else map[key]=n;
  if(k==='icon'){if(map[key])draft.samples[key]=copy(selection);else delete draft.samples[key]}
@@ -124,7 +134,7 @@ function paintVote(reset=false){
 function updateLook(c){choose(c)}
 function choose(c,reset=true){
  if(isOpen&&saved(activeId))explicitPick=true;
- selection=draft.choice=c;changed();paintVote(reset);
+ switchAngle(c);selection=draft.choice=c;changed();paintVote(reset);
 }
 function changeColor(i,h){
  if(!/^#[\da-f]{6}$/i.test(h))return;
@@ -139,7 +149,7 @@ function openSheet(){
 }
 function openZoom(){
  const c=selection,d=describe(draft);
- show('zoom',app(activeId)+' · '+designName(c),`<div class="largeMark">${mark(c)}</div>
+ show('zoom',app(activeId)+' · '+designName(c),`<div class="largeMark">${mark(c,'',null,draft.viewVote?.view)}</div>
  <p class="center">${d.idea} &nbsp;·&nbsp; ${d.style} &nbsp;·&nbsp; ${palName(c)}</p>
  ${(c.ref==='naht'||c.artworkId&&c.style==='naht')&&hasOrbit(currentApp())?`<p class="center small zoomLogic">${c.artworkId?designName(c):currentApp().idea}</p><div class="center"><button class="text" data-do="orbit">${ui('cube')}تدوير المجسّم</button></div>`:''}
  <div class="zoomRow">${[24,32,48,70].map(n=>`<div>${mark(c,'width="'+n+'" height="'+n+'"')}<bdi>${n}px</bdi></div>`).join('')}</div>
@@ -197,7 +207,7 @@ function pick(i,v,explicit=false){
  if(same)return;
  const c=selection,n=option(activeId,c.style,i,v,c.palette,c.colors);
  if(c.artworkId||n.style!==c.style||c.colors.join()!=n.colors.join()){autoPalette=n.palette==='default';choose(n);return}
- selection=draft.choice=n;
+ switchAngle(n);selection=draft.choice=n;
  changed();
  for(const card of query('.concept')){
   const current=+card.dataset.idea===i;

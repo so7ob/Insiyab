@@ -1,4 +1,5 @@
 """Private named sets store rendering inputs only, never a ballot or a writable media URL."""
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -42,6 +43,8 @@ def freeze(catalog, choice, versions):
     # Only include the chosen image and its painting parameters. This record is
     # sufficient even when its originating application or style is no longer listed.
     app = {k: a[k] for k in ("id", "slug", "ar")}
+    if choice["ref"] == "naht" and "naht" not in a.get("customImages", []) and a.get("orbit"):
+        app.update(orbit=a["orbit"], view=a["view"])
     if choice["ref"]:
         label = a["native"][key][2]
         for field in ("images", "repaint", "tones", "size"):
@@ -52,7 +55,7 @@ def freeze(catalog, choice, versions):
     extra = None if choice["ref"] else a.get("extras", {}).get(token)
     if extra:
         extra = extra.get("byStyle", {}).get(key, extra)
-        extra = {k: extra[k] for k in ("url", "dark", "colors") if k in extra}
+        extra = {k: extra[k] for k in ("url", "dark", "colors", "identity", "model", "view", "iconRevision", "onlyStyle") if k in extra}
     return {
         "app": app, "choice": choice, "name": label, "engine": style["engine"],
         "style": style["name"], "edition": (versions or {}).get(key),
@@ -82,6 +85,8 @@ def from_round(request, data):
         require(vote is not None)
         c = clean_choice(rr, app, vote["choice"])
         art = freeze(rr.catalog, c, rr.style_versions)
+        if vote.get("viewVote"):
+            art["view"] = vote["viewVote"]["view"]
         frozen[art["app"]["slug"]] = art
     require(len(frozen) == len(items))
     return frozen
@@ -90,6 +95,8 @@ def from_round(request, data):
 def from_library(data):
     workspace(True)
     library = published()
+    from .editor.review import expand
+    expand(library.catalog)
     if data["version"] != library.pk:
         raise Conflict
     choice = data["choice"]
@@ -126,9 +133,12 @@ def detail(request, pk):
         raise Http404
     group = get_object_or_404(mine(request.user), pk=pk)
     library = published()
+    from .editor.review import expand
+    expand(library.catalog)
     from .artwork.library import retire_raff
     retire_raff(library.catalog)
     boot = {
+        "savedViews": settings.INS_SAVED_VIEWS,
         "userId": request.user.pk, "id": library.pk, "name": request.user.get_username(),
         "status": "library", "mine": [], "shortlist": {}, "group": serialize(group),
         "items": [item.art for item in group.icons.all()],
@@ -176,6 +186,12 @@ def write(request, data):
         get_object_or_404(group.icons, slug=data["slug"]).delete()
     else:
         require(op == "create" and not pk or op == "rename" and pk)
+    if "view" in data:
+        from .naht import normalize, scene
+        require(settings.INS_SAVED_VIEWS and op in ("recolor", "library"))
+        art = next(iter(incoming.values()))
+        scene(art["choice"], frozen=art)
+        art["view"] = normalize(data["view"])
     group.revision += 1
     group.save()
     if incoming:
@@ -198,5 +214,5 @@ def save(request):
         return views.error("تغيّرت المجموعة أو الرموز منذ فتح الصفحة. أعد تحميلها قبل الحفظ.", 409)
     except IntegrityError:
         return views.error("لديك مجموعة بهذا الاسم. اختر اسمًا آخر.", 409)
-    except (ValueError, KeyError, IndexError, TypeError, RecursionError, ValidationError):
+    except (ValueError, KeyError, IndexError, TypeError, RecursionError, ValidationError, OSError):
         return views.error("راجع اسم المجموعة والرموز المتاحة قبل الحفظ.")

@@ -123,3 +123,7 @@ EMAIL_TIMEOUT = 12
 
 # Up to 20 shared icons + alternate files, subject to the 36 MiB studio limit.
 DATA_UPLOAD_MAX_NUMBER_FILES = 200
+
+INS_SAVED_VIEWS = flag("SAVED_VIEWS")
+INS_ANGLE_VOTING = flag("ANGLE_VOTING")
+INS_ICON_EDITOR = flag("ICON_EDITOR")
