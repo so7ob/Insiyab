@@ -30,7 +30,7 @@ function home(reveal=false,keep=false){
  <div class="launchActions">${n&&!personalPreviewActive?`<div class="switch" role="group" aria-label="عرض الرموز المحفوظة"><button data-do="mine" aria-pressed="${!prefs.original}">اختياري</button><button data-do="original" aria-pressed="${prefs.original}" title="رموز النمط المعروض">الأصلي</button></div>`:''}${personalPreviewActive?`<button class="primary saveSet" data-do="saveSelection">حفظ اختياري</button>`:''}${comparisonButton()}${classic?orderButton():''}</div>
  </div>
  <div class="apps ${!classic&&prefs.tiles?'boxed':'bare'}" data-family="${prefs.theme}" id="launchGrid"></div>
- <div class="foot"><button class="text" data-do="help">طريقة التصويت</button><button class="text" data-do="credits">مصادر الرموز</button><span>انسياب &nbsp; · &nbsp; ٤٫٣</span></div></div>`;
+ <div class="foot"><button class="text" data-do="help">طريقة التصويت</button><button class="text" data-do="credits">مصادر الرموز</button><span>انسياب &nbsp; · &nbsp; ٤٫٤</span></div></div>`;
  const familiesBar=main.querySelector('.familyList');
  if(familiesBar&&familyScroll!=null)familiesBar.scrollLeft=familyScroll;
  $('status').value=filter;grid();resumeButton();
