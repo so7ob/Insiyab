@@ -35,7 +35,9 @@ const unfinished=id=>store.get(id)?.draft;
 const lastEdited=()=>[...store.values()].filter(r=>r.draft||r.submitted).sort((a,b)=>b.modified.localeCompare(a.modified))[0];
 // Hide the reserved Odoo slot without renumbering options or rating keys.
 const hasOfficial=visibleStyles.includes('odoo');
-const hideOfficial=a=>!hasOfficial&&!a.customApp;
+const hideOfficial=a=>!hasOfficial&&!a.customApp&&!a.artwork?.[selection?.style||prefs.theme];
+const applicable=c=>c.kind==='native'?fields.filter(k=>k!=='idea'):fields;
+const ideaName=c=>c.kind==='native'?'أيقونة النمط':appData(c.appId).ideas[c.idea-1][0];
 const totalIcons=a=>a.ideas.reduce((n,i)=>n+i.length-2,0)-Number(hideOfficial(a));
 const displayNumber=c=>designId(c)-Number(hideOfficial(appData(c.appId)));
 const storageKey='insiyab-display:'+boot.userId;
@@ -59,14 +61,15 @@ const isNative=(id,s,i,v)=>{const [u,k]=nativeSlot(id,s);return u===i&&k===v};
 const styleNames=Object.fromEntries(visibleStyles.map(k=>[k,styles[k][0]]));
 const stonePairs={ember:['#EF5128','#FCB54A'],mint:['#056563','#56D6A5'],ocean:['#095B92','#64DAD7']};
 const odooExtra=id=>id===64||id===66;
-const hasOrbit=a=>!!(a&&!a.customApp&&a.orbit&&a.images.naht&&Array.isArray(a.view)&&visibleStyles.includes('naht'));
-const firstVariant=(a,s,i)=>i===1&&s!=='odoo'&&!a.customApp?1:0;
+const hasOrbit=a=>!!(a?.artwork?.naht||a&&!a.customApp&&a.orbit&&a.images.naht&&Array.isArray(a.view)&&visibleStyles.includes('naht'));
+const firstVariant=(a,s,i)=>i===1&&s!=='odoo'&&!a.customApp&&!a.artwork?.[s]?1:0;
 function sourceHint(id,s,token=''){
  const a=appData(id);
  if(token){
   const item=a.extras?.[token];
   return item?.byStyle?.[s]?'رمز مرفوع لهذا النمط':item?'رمز مرفوع':'بديل'
  }
+ if(a.artwork?.[s])return 'أيقونة النمط · '+styleNames[s];
  if(a.customApp)return 'رمز التطبيق المخصّص';
  if(a.customImages?.includes(s))return 'رمز مخصّص لهذا النمط';
  return s==='odoo'?(odooExtra(id)?'تصميم مكمّل بأسلوب أودو الحديث':id<=63?'من ملف أودو ٢٠ المرفق':'من موارد أودو العامة'):s==='classic'?oldOrder.includes(id)||id>=68&&id<=71?'رمز أودو القديم':'تصميم مكمّل بأسلوب أودو القديم':s==='naht'?'مجسّم نَحْت V2.0 المعتمد':'رمز النمط الأصلي';
@@ -84,7 +87,16 @@ function paletteVals(s,p,id=activeId,native=true,extra=null){
  const list=colors[p].slice(1);if(n>3)list.push(...[.66,1.33,.46].map((gain,i)=>'#'+[1,3,5].map(j=>Math.min(255,Math.round(parseInt(list[i].slice(j,j+2),16)*gain)).toString(16).padStart(2,'0')).join('').toUpperCase()));
  return list.slice(0,n)
 }
+function packOption(id,s,i,v,p,vals){
+ const a=appData(id),native=i===null,slot=native?'native':i+'-'+v;
+ const record=a.sheets[s][slot],extra=record.colors?record:null;
+ const base=paletteVals(s,p==='custom'?'default':p,id,true,extra);
+ const custom=vals||sessionColor;
+ return {appId:id,style:s,idea:i,variant:v,palette:p,kind:native?'native':'design',
+  artworkId:record.id,ref:native?s:'',colors:p==='custom'?base.map((h,j)=>custom[j]||h):base}
+}
 function option(id,s,i,v,p='default',vals=null){
+ if(appData(id).artwork?.[s]&&(i===null||i<=5&&v<4))return packOption(id,s,i,v,p,vals);
  if(v===0&&firstVariant(appData(id),s,i)===1){
   if(hasOfficial)return original(id,'odoo');
   v=1;
@@ -100,15 +112,17 @@ function withStyle(c,s,reset=false){
  if(c.ref)return original(c.appId,s,p);
  return option(c.appId,s,c.idea,c.variant,p)
 }
-function withPalette(c,p){return {...c,palette:p,colors:paletteVals(c.style,p,c.appId,c.ref,!c.ref&&extraFor(c.appId,c.idea,c.variant,c.style))}}
+function withPalette(c,p){
+ if(c.artworkId)return packOption(c.appId,c.style,c.idea,c.variant,p);
+ return {...c,palette:p,colors:paletteVals(c.style,p,c.appId,c.ref,!c.ref&&extraFor(c.appId,c.idea,c.variant,c.style))}}
 const newVote=id=>({schema:'insiyab.vote/4.0',id:voter.id,appId:id,updatedAt:stamp(),voter:voter.name,note:'',samples:{},choice:runoff?copy(boot.shortlist[id][0]):original(id,prefs.theme),ratings:{idea:{},icon:{},style:{},palette:{}}});
 const refName=s=>'أصل '+styleNames[s];
 const designName=c=>c.ref?nativeSlot(c.appId,c.style)[2]:appData(c.appId).ideas[c.idea-1][2+c.variant][0];
 const palName=c=>c.palette==='default'?'ألوان النمط':c.palette==='custom'?'ألوان مخصّصة':colors[c.palette][0];
-const tags=c=>({idea:'idea-'+c.idea,icon:c.ref?'ref-'+c.ref:'mark-'+c.idea+'-'+c.variant,style:c.style,palette:'hex-'+c.colors.join(',')});
+const tags=c=>({idea:c.kind==='native'?null:'idea-'+c.idea,icon:c.artworkId||(c.ref?'ref-'+c.ref:'mark-'+c.idea+'-'+c.variant),style:c.style,palette:'hex-'+c.colors.join(',')});
 function describe(r){
  const c=r.choice,k=tags(c),scores=Object.fromEntries(fields.map(f=>[f,r.ratings[f][k[f]]||0]));
- return {app:app(r.appId),idea:appData(r.appId).ideas[c.idea-1][0],icon:designName(c),style:styleNames[c.style],palette:palName(c),scores}
+ return {app:app(r.appId),idea:ideaName(c),icon:designName(c),style:styleNames[c.style],palette:palName(c),scores}
 }
 function persist(){
  try{localStorage.setItem(storageKey,JSON.stringify(prefs));localStorage.setItem('insiyab-mode',prefs.dark?'dark':'light')}catch{$('storageMsg').hidden=false}
