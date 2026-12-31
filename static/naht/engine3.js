@@ -103,7 +103,7 @@ function readGLB(ab){
   if(lacquer)family=+lacquer[2];
   const color=mat.extras?.base||pbr.baseColorFactor||[.7,.7,.7,1],em=mat.emissiveFactor||[0,0,0],rough=pbr.roughnessFactor??.58;
   const {min:lo=[-1,-1],max:hi=[1,1]}=part.bounds;
-  ranges.push({start:count*12,end:count*12+vert.length*4,ii:idx,ij:idx+(ind?ind.length:vert.length/3),lid:part.lid,info:{name:part.name,node:part.node,primitive:part.primitive,materialId:part.materialId,material:mat.name||'Material',color:baseColor(color),rough:clamp(rough,0,1),metallic:clamp(pbr.metallicFactor??0,0,1)}});
+  ranges.push({matrix:m,start:count*12,end:count*12+vert.length*4,ii:idx,ij:idx+(ind?ind.length:vert.length/3),lid:part.lid,info:{name:part.name,node:part.node,primitive:part.primitive,materialId:part.materialId,material:mat.name||'Material',color:baseColor(color),rough:clamp(rough,0,1),metallic:clamp(pbr.metallicFactor??0,0,1)}});
   const dz=(hi[2]-lo[2])||1;const dx=(hi[0]-lo[0])||1,dy=(hi[1]-lo[1])||1;
   const [a,b,c,,d,e,f,,g,h,i]=m;
   const N=[e*i-f*h,f*g-d*i,d*h-e*g,h*c-i*b,i*a-g*c,g*b-h*a,b*f-c*e,c*d-a*f,a*e-b*d];
@@ -172,7 +172,7 @@ function readGLB(ab){
  const pads=new Float32Array(32);
  for(let i=0;i<Math.min(patches.length,8);i++)pads.set(patches[i],4*i);
  const tint=terminal?[.42,.15,.063]:[[.38,.13,.04],[.014,.21,.15],[.014,.125,.25]][family];
- return {ranges,unit:Math.max(x1-x0,y1-y0,z1-z0)/radius/100,pivot:[(1.47-cx-center[0])/radius,(1.577-cy-center[1])/radius],lidStart,original:data.slice(),data,indices,tint,terminal,pads,floor:[(minX+maxX)/2,floorY,(minZ+maxZ)/2],extent:[Math.max(.1,(maxX-minX)/2),Math.max(.1,(maxZ-minZ)/2)],rx:(maxU-minU)/2/radius,ry:(maxV-minV)/2/radius}
+ return {ranges,radius,offset:[cx+center[0],cy+center[1],cz+center[2]],unit:Math.max(x1-x0,y1-y0,z1-z0)/radius/100,pivot:[(1.47-cx-center[0])/radius,(1.577-cy-center[1])/radius],lidStart,original:data.slice(),data,indices,tint,terminal,pads,floor:[(minX+maxX)/2,floorY,(minZ+maxZ)/2],extent:[Math.max(.1,(maxX-minX)/2),Math.max(.1,(maxZ-minZ)/2)],rx:(maxU-minU)/2/radius,ry:(maxV-minV)/2/radius}
 }
 
  const vertex=`
