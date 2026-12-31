@@ -175,3 +175,29 @@ class StyleEdition(models.Model):
             models.UniqueConstraint(fields=["key"], condition=~Q(state="published"),
                                     name="one_unpublished_edition"),
         ]
+
+
+class Collection(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="icon_collections")
+    name = models.CharField(max_length=70)
+    revision = models.PositiveBigIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "name"], name="unique_collection_name")
+        ]
+
+
+class CollectionIcon(models.Model):
+    group = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name="icons")
+    slug = models.CharField(max_length=160)
+    art = models.JSONField()
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["group", "slug"], name="one_icon_per_application")
+        ]

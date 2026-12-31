@@ -1,7 +1,10 @@
 from django.urls import path
-from . import views, offline
+from . import views, offline, collections
 
 urlpatterns = [
+    path("collections/", collections.listing, name="collections"),
+    path("collections/<int:pk>/", collections.detail, name="collection"),
+    path("collections/save/", collections.save, name="save_collection"),
     path("offline/", offline.offline, name="offline"),
     path("", views.launcher, name="home"),
     path("design/<int:rid>/", views.design_from, name="design_from"),
