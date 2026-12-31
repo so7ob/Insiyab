@@ -22,6 +22,20 @@ class Conflict(Exception):
 def freeze(catalog, choice, versions):
     a = application(catalog, choice["appId"])
     key, i, v = choice["style"], choice["idea"], choice["variant"]
+    if "artworkId" in choice:
+        from .domain import drawings
+        slot = "native" if choice["kind"] == "native" else f"{i}-{v}"
+        style = catalog["styles"][key]
+        app = {k: a[k] for k in ("id", "slug", "ar")}
+        app["images"] = {}
+        for field in ("tones", "images"):
+            app[field] = {k: value for k, value in a[field].items() if k in (key, key+"Dark")}
+        return {
+            "app": app, "choice": choice, "engine": style["engine"], "style": style["name"],
+            "edition": (versions or {}).get(key), "slot": slot, "pack": a["artwork"][key],
+            "record": drawings(None, a, key)[slot],
+            "name": a["native"][key][2] if slot == "native" else a["ideas"][i-1][v+2][0],
+        }
     row = a["ideas"][i - 1]
     label, token = row[v + 2]
     style = catalog["styles"][key]
@@ -79,6 +93,7 @@ def from_library(data):
     if data["version"] != library.pk:
         raise Conflict
     choice = data["choice"]
+    require(choice["style"] != "raff")
     checked = clean_choice(library, choice["appId"], choice)
     art = freeze(library.catalog, checked, library.style_versions)
     return {art["app"]["slug"]: art}
@@ -111,6 +126,8 @@ def detail(request, pk):
         raise Http404
     group = get_object_or_404(mine(request.user), pk=pk)
     library = published()
+    from .artwork.library import retire_raff
+    retire_raff(library.catalog)
     boot = {
         "userId": request.user.pk, "id": library.pk, "name": request.user.get_username(),
         "status": "library", "mine": [], "shortlist": {}, "group": serialize(group),

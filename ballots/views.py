@@ -13,6 +13,7 @@ from .preview import preview_sources
 from django.views.decorators.http import require_POST, require_GET
 from .models import Round, Ballot, Event, Approval
 from .design import source_info, voting_copy
+from .artwork.library import expand, retire_raff, verify_catalog
 from .domain import application, clean_vote, clean_choice
 from .tally import ratings, runoff
 from .export import download
@@ -76,7 +77,7 @@ def visible_catalog(catalog):
             continue
         del catalog["styles"][key]
         for app in catalog["apps"]:
-            for mapping in ("images", "native", "tones", "repaint", "size"):
+            for mapping in ("artwork", "images", "native", "tones", "repaint", "size"):
                 app.get(mapping, {}).pop(key, None)
                 app.get(mapping, {}).pop(key + "Dark", None)
             for meta_item in app.get("extras", {}).values():
@@ -87,7 +88,7 @@ def visible_catalog(catalog):
                 app.pop("orbit", None)
     for app in catalog["apps"]:
         app.pop("baseArtwork", None)
-    return catalog
+    return expand(catalog)
 
 
 @login_required
@@ -336,6 +337,17 @@ def change_round(request):
             if op == "settings" and rr.design_source:
                 raise ValueError
             select_styles(rr, d.getlist("styles"))
+        if op in ("copy", "new", "runoff"):
+            if op == "runoff":
+                rr.shortlist = {app: kept for app, choices in rr.shortlist.items()
+                                if (kept := [c for c in choices if c["style"] != "raff"])}
+                if not rr.shortlist:
+                    raise ValueError
+            retire_raff(rr.catalog)
+            if rr.style_versions:
+                rr.style_versions.pop("raff", None)
+            if not any(st["enabled"] for st in rr.catalog["styles"].values()):
+                raise ValueError
         rr.show_when_closed = (
             d.get("show_when_closed") == "1"
             if "show_when_closed" in d
@@ -354,6 +366,7 @@ def change_round(request):
         rr = parent
         if not any(st["enabled"] for st in rr.catalog["styles"].values()):
             return "اختر نمطًا واحدًا على الأقل قبل فتح التصويت."
+        verify_catalog(rr.catalog, {k for k, s in rr.catalog["styles"].items() if s["enabled"]})
         rr.status = "open"
         rr.opened_at = timezone.now()
         rr.save()
@@ -395,7 +408,7 @@ def design_from(request, rid):
     draft = Round.objects.create(
         parent=source,
         title=name,
-        catalog=source.catalog,
+        catalog=retire_raff(source.catalog),
         minimum=source.minimum,
         visibility=source.visibility,
         show_when_closed=source.show_when_closed,

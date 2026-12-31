@@ -436,7 +436,8 @@ def _context(rr, key=None, app=None):
         "key": key,
         "style": st,
         "app": app,
-        "can_upload": key not in PROTECTED or bool(app and app.get("customApp")),
+        "can_upload": (key not in PROTECTED or bool(app and app.get("customApp")))
+                      and not (app and key in app.get("artwork", {})),
         "builtin": key in ENGINES,
         "can_delete_style": key.startswith("s_") and key not in ENGINES,
         "can_reset": app is not None
@@ -487,21 +488,29 @@ def _change_style(rr, key, data, creating):
         return
     old_colors = style.get("colors")
     style["colors"] = data["colors"]
+    from .domain import initial as original_catalog
+    bases = original_catalog()["apps"] if creating else ()
     for app in rr.catalog["apps"]:
         repaints = app.setdefault("repaint", {})
         if creating:
             number, variant, title = app["native"][source]
+            if source in app.get("artwork", {}):
+                # Custom styles retain their own pre-pack drawing engine.
+                base = bases[app["id"] - 1]
+                number, variant, title = base["native"][source]
+            else:
+                base = app
             if (number, variant) == (1, 0) and not app.get("customApp"):
                 variant = 1
             app["native"][key] = [number, variant, title]
             for suffix in ("", "Dark"):
                 old, new = source + suffix, key + suffix
-                if old not in app["images"]:
+                if old not in base["images"]:
                     continue
-                app["images"][new] = app["images"][old]
+                app["images"][new] = base["images"][old]
                 app["size"][new] = app["size"].get(old, 1.15)
                 repaints[new] = list(
-                    repaints.get(old) or app["tones"].get(old) or app["tones"][source]
+                    repaints.get(old) or base["tones"].get(old) or base["tones"][source]
                 )
                 app["tones"][new] = list(data["colors"])
         elif old_colors != data["colors"] and key not in app.get("customImages", []):
@@ -629,20 +638,29 @@ def app_editor(request, rr, key, aid):
     if form.is_valid():
         _change_native(rr, app, key, form.cleaned_data)
         return _commit(request, rr, "حُفظ أصل التطبيق في النمط المحدّد.", "studio_app", key, aid)
-    ctx.update(form=form, rows=[])
+    from .artwork.library import url
+    pack = app.get("artwork", {}).get(key)
+    ctx.update(form=form, rows=[], pack=pack)
     for no, row in enumerate(app["ideas"], 1):
         variants = []
         for index, (label, token) in enumerate(row[2:]):
             extra = app.get("extras", {}).get(token)
             version = extra.get("byStyle", {}).get(key) if extra else None
             extra = version or extra
+            bundled = pack and no <= 5 and index < 4
+            if bundled:
+                slot = f"{no}-{index}"
+                extra = {"url": url(pack, key, slot)}
+                if key == "nuqta":
+                    extra["dark"] = url(pack, key, slot, "dark")
             variants.append(
                 {
                     "label": label,
                     "token": token,
                     "index": index,
                     "is_native": (no, index) == (i, v),
-                    "fixed": token in ("@official", "@app"),
+                    "fixed": not bundled and token in ("@official", "@app"),
+                    "bundled": bundled,
                     "version": bool(version),
                     "deletable": bool(extra and token.startswith("user_")),
                     "src": extra.get("url") if extra else "",
@@ -781,7 +799,7 @@ def ordered_styles(styles):
 def select_styles(rr, keys):
     styles = rr.catalog["styles"]
     chosen = set(keys)
-    if not chosen or not chosen.issubset(styles) or rr.status != "draft" or rr.shortlist:
+    if "raff" in chosen or not chosen or not chosen.issubset(styles) or rr.status != "draft" or rr.shortlist:
         raise ValueError("اختر نمطًا واحدًا على الأقل من أنماط المسودة.")
     for k, st in styles.items():
         st["enabled"] = k in chosen

@@ -154,7 +154,7 @@ from django.db.migrations.executor import MigrationExecutor
 executor = MigrationExecutor(connection)
 plan = executor.migration_plan(executor.loader.graph.leaf_nodes())
 allowed = {"0002_round_show_when_closed", "0003_design_system",
-           "0004_style_editions", "0005_account_collections"}
+           "0004_style_editions", "0005_account_collections", "0006_artwork_packs"}
 if any(reverse or migration.app_label != "ballots" or migration.name not in allowed
        for migration, reverse in plan):
     raise SystemExit("توجد ترحيلات معلّقة خارج نطاق هذا التحديث. لم تُوقَف الخدمة.")

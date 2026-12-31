@@ -62,3 +62,48 @@ def studio_media(request, bucket, file):
         "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:"
     )
     return response
+
+
+@require_safe
+def artwork_media(request, sha, style, slot, role):
+    """Reauthorize even cached responses. Neither a URL nor a hash grants access."""
+    from django.utils.cache import patch_cache_control, patch_vary_headers
+    from django.utils.http import quote_etag
+    from django.utils.cache import get_conditional_response
+    from ballots.artwork.archive import ROLES, STYLES, digest
+    from ballots.artwork.library import path_for
+    from ballots.models import ArtworkPack, CollectionIcon, DesignVersion
+    from ballots.views import rounds
+
+    user = request.user
+    if (not user.is_authenticated or not user.is_active or not re.fullmatch("[0-9a-f]{64}", sha)
+            or style not in STYLES or role not in ROLES or not re.fullmatch("native|[1-5]-[0-3]", slot)):
+        return HttpResponseNotFound()
+    if not user.is_superuser:
+        scope = {"catalog__apps__contains": [{"artwork": {style: sha}}],
+                 f"catalog__styles__{style}__enabled": True}
+        latest = DesignVersion.objects.filter(published=True).values("pk")[:1]
+        if not (rounds(user).filter(**scope).exists()
+                or DesignVersion.objects.filter(pk__in=latest, **scope).exists()
+                or CollectionIcon.objects.filter(group__user=user, art__pack=sha,
+                                                  art__slot=slot, art__choice__style=style).exists()):
+            return HttpResponseNotFound()
+    field = f"records__{style}__{slot}__{role}"
+    ref = ArtworkPack.objects.filter(pk=sha).values_list(field, flat=True).first()
+    if not ref:
+        return HttpResponseNotFound()
+    try:
+        path = path_for(ref)
+        data = path.read_bytes()
+        if digest(data) != ref["sha256"]:
+            return HttpResponseNotFound()
+    except (OSError, RuntimeError, ValueError):
+        return HttpResponseNotFound()
+    etag = quote_etag(ref["sha256"])
+    response = HttpResponse(data, content_type=ref["mime"])
+    response["ETag"] = etag
+    response["Content-Security-Policy"] = "sandbox; default-src 'none'"
+    response["X-Content-Type-Options"] = "nosniff"
+    patch_cache_control(response, private=True, no_cache=True, must_revalidate=True)
+    patch_vary_headers(response, ("Cookie",))
+    return get_conditional_response(request, etag=etag, response=response)
