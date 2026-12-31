@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# In-place application upgrade for an existing managed Insiyab V4.0 or V4.1 installation.
-# If needed applies the additive ballots.0002 migration after the backup. Never runs install.sh,
+# In-place application upgrade for an existing managed Insiyab V4.0, V4.1 or V4.2 installation.
+# Applies the reviewed additive ballots migrations after the backup. Never runs install.sh,
 # package managers, seeders or proxy configuration. Rollback only switches the app.
 set -Eeuo pipefail
 umask 022
@@ -44,8 +44,14 @@ for line in manifest.decode('utf-8').splitlines():
 required = {'update.sh', 'manage.py', 'ops.sh', 'scripts/common.sh', 'requirements.txt',
             'config/wsgi.py', 'catalog/initial.json', 'ballots/studio.py', 'ballots/preview.py',
             'static/app/personal.js', 'static/app/neutral.svg', 'templates/launcher.html'}
-if not required <= names or not any(n.startswith('ballots/migrations/0002_') and
-                                    n.endswith('.py') for n in names):
+required.update({'ballots/design.py', 'ballots/editions.py', 'ballots/collections.py',
+                 'ballots/ideas.py', 'templates/collections/detail.html',
+                 'static/app/collection_editor.js', 'static/app/collections.js'})
+required.update('ballots/migrations/' + migration + '.py' for migration in (
+    '0002_round_show_when_closed', '0003_design_system', '0004_style_editions',
+    '0005_account_collections',
+))
+if not required <= names:
     sys.exit('الحزمة غير مكتملة.')
 if dst:
     (dst / 'SHA256SUMS').write_bytes(manifest)
@@ -69,6 +75,20 @@ cmp -s "$OLD/requirements.txt" "$BASE/requirements.txt" ||
 systemctl is-active --quiet insiyab || die 'خدمة انسياب غير نشطة. عالج مشكلة التشغيل قبل التحديث.'
 msg 'فحص التطبيق الحالي والاتصال بقاعدة البيانات'
 check_site
+# Reserve space for staging, collected assets, two copies of a dump and the archive.
+db_bytes=$(pg_tool psql -XAt -c 'SELECT pg_database_size(current_database())')
+[[ $db_bytes =~ ^[0-9]+$ ]] || die 'تعذّر تقدير حجم قاعدة البيانات.'
+app_bytes=$(du -sb "$BASE" "$OLD/venv" "$BASE/static" | awk '{s+=$1} END {printf "%.0f",s}')
+media_bytes=$(du -sb "$STATE/media" | cut -f1)
+backup_bytes=$((db_bytes * 2 + media_bytes + 67108864))
+vault_dir=$VAULT
+[[ -d $vault_dir ]] || vault_dir=/var/backups
+if [[ $(stat -c %d "$ROOT") == $(stat -c %d "$vault_dir") ]]; then
+    app_bytes=$((app_bytes + backup_bytes))
+fi
+(( $(df -B1 --output=avail "$ROOT" | tail -1) >= app_bytes + 67108864 &&
+   $(df -B1 --output=avail "$vault_dir" | tail -1) >= backup_bytes )) ||
+    die 'لا توجد مساحة كافية للإصدار والنسخة الاحتياطية. لم تُوقَف الخدمة.'
 if [[ ${1:-} == --check ]]; then
     msg 'نجح فحص الحزمة والتثبيت الحالي دون تبديل الإصدار.'
     exit 0
@@ -79,7 +99,7 @@ if cmp -s "$OLD/SHA256SUMS" "$BASE/SHA256SUMS" &&
     exit 0
 fi
 
-APP_RELEASE=$(mktemp -d "$ROOT/releases/4.2-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
+APP_RELEASE=$(mktemp -d "$ROOT/releases/4.3-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
 chmod 0755 "$APP_RELEASE"
 NEXT="$ROOT/.next-${APP_RELEASE##*/}"
 switch_to() {
@@ -131,7 +151,9 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 executor = MigrationExecutor(connection)
 plan = executor.migration_plan(executor.loader.graph.leaf_nodes())
-if any(reverse or migration.app_label != "ballots" or not migration.name.startswith("0002_")
+allowed = {"0002_round_show_when_closed", "0003_design_system",
+           "0004_style_editions", "0005_account_collections"}
+if any(reverse or migration.app_label != "ballots" or migration.name not in allowed
        for migration, reverse in plan):
     raise SystemExit("توجد ترحيلات معلّقة خارج نطاق هذا التحديث. لم تُوقَف الخدمة.")
 '
@@ -151,4 +173,4 @@ systemctl start insiyab
 check_site
 systemctl is-active --quiet insiyab
 trap - EXIT INT TERM HUP
-msg "اكتمل تحديث انسياب إلى V4.2. الإصدار السابق محفوظ في $OLD"
+msg "اكتمل تحديث انسياب إلى V4.3. الإصدار السابق محفوظ في $OLD"
