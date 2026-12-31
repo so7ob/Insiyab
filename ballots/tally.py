@@ -63,10 +63,11 @@ def ratings(rr, staff=False):
         if all(grades.values()):
             score(comp, mean(grades.values()))
         for f in FIELDS:
-            rec = part[f].setdefault(chosen[f], entry(chosen[f]))
-            rec["votes"] += 1
-            if not rec["choice"]:
-                rec["choice"] = c
+            if chosen[f] is not None:
+                rec = part[f].setdefault(chosen[f], entry(chosen[f]))
+                rec["votes"] += 1
+                if not rec["choice"]:
+                    rec["choice"] = c
             for key, stars in vote["ratings"][f].items():
                 rec = part[f].setdefault(key, entry(key))
                 if not rec["choice"] and f == "icon":

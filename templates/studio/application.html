@@ -2,7 +2,7 @@
 {% load static %}
 {% block scripts %}
 <script defer src="{% static 'app/resources.js' %}"></script>
-{% if app.id == 14 %}
+{% if pack %}{% elif app.id == 14 %}
 <script defer src="{% static 'app/geometry.js' %}"></script>
 <script defer src="{% static 'app/alternative.js' %}"></script>
 <script defer src="{% static 'app/forms.js' %}"></script>
@@ -30,9 +30,15 @@
 <nav class="st-tabs" aria-label="اختيار النمط">
   {% for s,title in style_list %}<a href="{% url 'studio_app' rr.pk s app.id %}" {% if s == key %}aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
 </nav>
-<div class="st-two st-app-workspace">
-  <section class="card st-panel">
-    <h2>الرمز الأساسي · {{ style.name }}</h2>
+{% if pack %}
+<nav class="st-tabs" aria-label="نوع الرسم" data-art-tabs>
+  <button type="button" class="btn" aria-pressed="false" data-panel="native">أيقونة النمط</button>
+  <button type="button" class="btn primary" aria-pressed="true" data-panel="design">الأفكار والرموز</button>
+</nav>
+{% endif %}
+<div class="{% if not pack %}st-two {% endif %}st-app-workspace">
+  <section class="card st-panel" data-pane="native" {% if pack %}hidden{% endif %}>
+    <h2>أيقونة النمط · {{ style.name }}</h2>
     <div class="st-focus" data-native-preview>{% include 'studio/art.html' %}<strong>{{ art.label }}</strong></div>
     {% if draft %}
     {% if can_upload and edition_locked %}<p>افتح إصدارًا للنمط قبل تعديل رمزه.</p>{% elif can_upload %}
@@ -46,14 +52,15 @@
       <div class="st-row st-actions"><button class="btn primary">حفظ الرمز الأساسي</button>{% if can_reset %}<a class="btn st-remove" href="{% url 'studio_native_reset' rr.pk key app.id %}">إزالة التخصيص</a>{% endif %}</div>
     </form>
     {% else %}
+    {% if pack %}<a class="btn" href="{% url 'design_packs' %}?pack={{ pack }}&amp;style={{ key }}">بيانات الحزمة وتحديثها</a>{% endif %}
     <p>هذا الأصل محفوظ ضمن مكتبة {{ style.name }}. يمكنك رفع بديل خاص بك في نسخة مشتقّة من النمط، أو إضافة رمز جديد لإحدى الأفكار.</p>
     <a class="btn primary" href="{% url 'studio_style_new' rr.pk %}?source={{ style.engine }}">إنشاء نمط مشتق</a>
     {% endif %}
     {% endif %}
   </section>
-  <section class="st-ideas" data-app="{{ app.id }}" data-style="{{ key }}">
+  <section class="st-ideas" data-pane="design" data-app="{{ app.id }}" data-style="{{ key }}">
     <div class="st-head">
-      <div><h2>الأفكار ورموزها</h2><p>تُشارك الأفكار والخيارات بين الأنماط.</p></div>
+      <div><h2>الأفكار والرموز</h2><p>تُشارك الأفكار والخيارات بين الأنماط.</p></div>
       {% if draft %}<div class="st-row"><a class="btn primary" href="{% url 'studio_batch' rr.pk key app.id %}">＋ إضافة رموز لكل الأنماط</a><a class="btn" href="{% url 'studio_idea_new' rr.pk key app.id %}">＋ فكرة جديدة</a></div>{% endif %}
     </div>
     {% for row in rows %}
@@ -77,7 +84,7 @@
           {% if v.is_native %}<small class="st-tag st-active">الأساسي</small>{% endif %}
           {% if draft and not v.fixed %}
           <div class="st-row st-end st-option-actions">
-            <a href="{% url 'studio_icon_edit' rr.pk key app.id row.number v.index %}">{% if v.src %}تحرير المشترك{% else %}تسمية{% endif %}</a>
+            <a href="{% url 'studio_icon_edit' rr.pk key app.id row.number v.index %}">{% if v.src and not v.bundled %}تحرير المشترك{% else %}تسمية{% endif %}</a>
             {% if v.deletable %}
               <a href="{% url 'studio_icon_version' rr.pk key app.id row.number v.index %}">{% if v.version %}تحرير نسخة النمط{% else %}تخصيص للنمط{% endif %}</a>
               <a class="st-remove" href="{% url 'studio_icon_delete' rr.pk key app.id v.token %}" aria-label="حذف الرمز {{ v.label }}">{% include 'studio/trash.html' %}حذف</a>

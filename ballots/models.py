@@ -201,3 +201,28 @@ class CollectionIcon(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["group", "slug"], name="one_icon_per_application")
         ]
+
+
+class ArtworkPack(models.Model):
+    """Immutable, verified manifest. Catalogs pin the SHA separately for every style."""
+    sha = models.CharField(primary_key=True, max_length=64)
+    slug = models.SlugField(max_length=160)
+    revision = models.CharField(max_length=16)
+    metadata = models.JSONField()
+    records = models.JSONField()
+    licenses = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["slug", "revision"], name="one_artwork_manifest")
+        ]
+
+
+class ArtworkImport(models.Model):
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+    report = models.JSONField()
+
+    class Meta:
+        ordering = ["-pk"]

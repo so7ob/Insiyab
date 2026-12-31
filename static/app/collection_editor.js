@@ -41,9 +41,10 @@
   if(a){
    $('setStyles').innerHTML=visibleStyles.map(key=>`<option value="${key}" ${key===editing.style?'selected':''}>${styleNames[key]}</option>`).join('');
    if(!keep){
-    $('setIdeas').innerHTML=a.ideas.map((r,i)=>`<option value="${i+1}" ${editing.idea===i+1?'selected':''}>${r[0]}</option>`).join('');
+    const packed=a.artwork?.[editing.style];
+    $('setIdeas').innerHTML=(packed?'<option value="0">أيقونة النمط</option>':'')+a.ideas.map((r,i)=>`<option value="${i+1}" ${editing.idea===i+1?'selected':''}>${r[0]}</option>`).join('');
     const i=editing.idea;
-    $('setIcons').innerHTML=a.ideas[i-1].slice(2).map(([label],v)=>{
+    $('setIcons').innerHTML=i===null?`<span>${designName(editing)}</span>`:a.ideas[i-1].slice(2).map(([label],v)=>{
      if(v<firstVariant(a,editing.style,i))return '';
      const c=option(a.id,editing.style,i,v);
      return `<button type="button" aria-pressed="${v===editing.variant}" data-variant="${v}">${mark(c)}<small>${label}</small></button>`
@@ -68,10 +69,10 @@
   keep=null;editing=original(a.id,visibleStyles.includes(editing.style)?editing.style:prefs.theme);
   renderForm()
  };
- $('setStyles').onchange=e=>{editing=original(editing.appId,e.target.value);renderForm()};
+ $('setStyles').onchange=e=>{editing=withStyle(editing,e.target.value,true);renderForm()};
  $('setIdeas').onchange=e=>{
   const i=+e.target.value;
-  editing=option(editing.appId,editing.style,i,firstVariant(index.get(selected),editing.style,i));
+  editing=!i?original(editing.appId,editing.style):option(editing.appId,editing.style,i,firstVariant(index.get(selected),editing.style,i));
   renderForm()
  };
  $('setIcons').onclick=e=>{
@@ -113,7 +114,7 @@
  $('setForm').onsubmit=e=>{e.preventDefault();save(false)};
  $('setSearch').oninput=render;
  grid.addEventListener('error',e=>{
-  if(e.target.tagName==='IMG'&&!e.target.src.endsWith('/neutral.svg'))e.target.src='/static/app/neutral.svg'
+  if(!e.target.dataset.artwork&&e.target.tagName==='IMG'&&!e.target.src.endsWith('/neutral.svg'))e.target.src='/static/app/neutral.svg'
  },true);
  new MutationObserver(()=>{prefs.dark=document.documentElement.dataset.mode==='dark';render()})
    .observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});

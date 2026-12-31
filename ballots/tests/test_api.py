@@ -435,7 +435,11 @@ class VotingAPI(TestCase):
         self.change("copy", title="نسخة مستقلة", minimum=3, visibility="after")
         copied = Round.objects.get(parent=self.election)
         self.assertEqual(copied.status, "draft")
-        self.assertEqual(copied.catalog, self.election.catalog)
+        from copy import deepcopy
+        from ballots.artwork.library import retire_raff
+        self.assertIn("raff", self.election.catalog["styles"])
+        self.assertNotIn("raff", copied.catalog["styles"])
+        self.assertEqual(copied.catalog, retire_raff(deepcopy(self.election.catalog)))
         self.assertEqual(copied.votes.count(), 0)
         self.change("open", rid=copied.pk)
         copied.refresh_from_db()

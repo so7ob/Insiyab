@@ -37,6 +37,9 @@ def download(rr, filetype, user=None, app=None):
         "الألوان",
         "الملاحظة",
     ]
+    packed = any(a.get("artwork") for a in cat["apps"])
+    if packed:
+        head.extend(["النوع", "هوية الرسم", "إصدار النمط"])
     table = [head]
     raw = []
     detail = [["التطبيق", "المعرف", "البند", "الخيار", "عدد النجوم", "مختار"]]
@@ -63,8 +66,11 @@ def download(rr, filetype, user=None, app=None):
             continue
         cells = [n, a, uid, name, at.isoformat()]
         for f in FIELDS:
-            cells.extend([names[f], stars[f]])
+            cells.extend([names[f], stars.get(f)])
         table.append([*cells, " / ".join(v["choice"]["colors"]), v["note"]])
+        if packed:
+            c = v["choice"]
+            table[-1].extend([c.get("kind"), c.get("artworkId"), (rr.style_versions or {}).get(c["style"])])
         if filetype == "xlsx":
             for field, key in tags(v["choice"]).items():
                 for k, score in v["ratings"][field].items():

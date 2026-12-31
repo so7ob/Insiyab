@@ -21,7 +21,7 @@ function compareIcon(id){
  // falling back to the family of the first candidate before voting.
  const style=runoff?(choice||boot.shortlist[id][0]).style:prefs.theme;
  const base=original(id,style);
- const same=choice&&choice.style===base.style&&choice.idea===base.idea&&choice.variant===base.variant
+ const same=choice&&choice.artworkId===base.artworkId&&choice.style===base.style&&choice.idea===base.idea&&choice.variant===base.variant
      &&(choice.palette==='default'||choice.colors.join()===base.colors.join());
  const side=(c,primary)=>{
   const label=primary?'الرمز الأصلي':'اختياري المحفوظ';

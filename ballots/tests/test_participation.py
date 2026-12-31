@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from ballots.artwork.library import retire_raff
 from ballots.domain import initial
 from ballots.models import Ballot, Round
 from ballots.tests.test_api import ballot, native
@@ -44,8 +45,9 @@ class ParticipationTests(TestCase):
 
     def test_reject_empty_unknown_stale_and_unauthorized_selection(self):
         stamp = self.rr.updated_at
-        self.assertContains(self.client.get(self.setup_url), 'name="styles"', count=8)
+        self.assertContains(self.client.get(self.setup_url), 'name="styles"', count=7)
         self.assertEqual(self.edit().status_code, 400)
+        self.assertEqual(self.edit("raff").status_code, 400)
         self.assertEqual(self.edit("hello", "odoo").status_code, 400)
         self.assertEqual(self.edit("raff", revision="stale").status_code, 409)
         self.client.force_login(self.staff)
@@ -79,7 +81,7 @@ class ParticipationTests(TestCase):
             visibility="live",
             minimum=1,
             choose_styles="1",
-            styles=["raff", "v1"],
+            styles=["classic", "v1"],
             show_when_closed="0",
         )
         manage = reverse("manage")
@@ -89,12 +91,13 @@ class ParticipationTests(TestCase):
         self.assertNotEqual(rr.pk, self.rr.pk)
         self.assertFalse(rr.show_when_closed)
         self.assertEqual(
-            {k for k, s in rr.catalog["styles"].items() if s["enabled"]}, {"raff", "v1"}
+            {k for k, s in rr.catalog["styles"].items() if s["enabled"]}, {"classic", "v1"}
         )
         self.manage("settings", **common)
         self.rr.refresh_from_db()
         self.assertFalse(self.rr.show_when_closed)
-        self.assertEqual(rr.catalog, self.rr.catalog)
+        self.assertNotIn("raff", rr.catalog["styles"])
+        self.assertEqual(rr.catalog, retire_raff(self.rr.catalog))
         self.manage("copy", **{**common, "styles": ["naht"]})
         cloned = Round.objects.first()
         self.assertEqual(cloned.parent_id, self.rr.pk)
@@ -103,7 +106,8 @@ class ParticipationTests(TestCase):
         self.rr.refresh_from_db()
         self.manage("settings", **{**common, "styles": ["naht"]})
         self.rr.refresh_from_db()
-        self.assertEqual(rr.catalog, self.rr.catalog)
+        self.assertNotIn("raff", rr.catalog["styles"])
+        self.assertEqual(rr.catalog, retire_raff(self.rr.catalog))
 
     def test_closed_visibility_hides_links_exports_and_results_but_keeps_votes(self):
         self.manage("open")

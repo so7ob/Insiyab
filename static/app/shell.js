@@ -30,7 +30,7 @@ function home(reveal=false,keep=false){
  <div class="launchActions">${n&&!personalPreviewActive?`<div class="switch" role="group" aria-label="عرض الرموز المحفوظة"><button data-do="mine" aria-pressed="${!prefs.original}">اختياري</button><button data-do="original" aria-pressed="${prefs.original}" title="رموز النمط المعروض">الأصلي</button></div>`:''}${personalPreviewActive?`<button class="primary saveSet" data-do="saveSelection">حفظ اختياري</button>`:''}${comparisonButton()}${classic?orderButton():''}</div>
  </div>
  <div class="apps ${!classic&&prefs.tiles?'boxed':'bare'}" data-family="${prefs.theme}" id="launchGrid"></div>
- <div class="foot"><button class="text" data-do="help">طريقة التصويت</button><button class="text" data-do="credits">مصادر الرموز</button><span>انسياب &nbsp; · &nbsp; ٤٫٣</span></div></div>`;
+ <div class="foot"><button class="text" data-do="help">طريقة التصويت</button><button class="text" data-do="credits">مصادر الرموز</button><span>انسياب &nbsp; · &nbsp; ٤٫٤</span></div></div>`;
  const familiesBar=main.querySelector('.familyList');
  if(familiesBar&&familyScroll!=null)familiesBar.scrollLeft=familyScroll;
  $('status').value=filter;grid();resumeButton();
@@ -65,7 +65,7 @@ function grid(){
 function help(){
  show('help','طريقة التصويت',`<ol class="guide">
  <li><b>اختر نمطًا وتطبيقًا</b><p>بدّل بين الأنماط فوق الشبكة. افتح أي تطبيق لتقييمه. إذا توفّر مجسّم للتطبيق، يمكنك تدويره من بطاقة التصويت.</p></li>
- <li><b>اختر الفكرة والرسم</b><p>تحت كل فكرة تظهر الرسوم المتاحة. ${hasOfficial?'في تطبيقات أودو يفتح الرمز الأول أصل أودو الجديد. ':''}في التطبيقات المضافة يعرض الرمز الأول أصل النمط الذي اخترته.</p></li>
+ <li><b>اختر الفكرة والرسم</b><p>تحت كل فكرة تظهر الرسوم المتاحة. ${apps.some(a=>a.artwork)?'تجد الأصل في «أيقونة النمط» وبدائله العشرين في «الأفكار والرموز». ':hasOfficial?'في تطبيقات أودو يفتح الرمز الأول أصل أودو الجديد. ':''}في التطبيقات المضافة يعرض الرمز الأول أصل النمط الذي اخترته.</p></li>
  <li><b>اضبط المظهر</b><p>اضغط على عنوان شريط النمط أو الألوان لعرض الخيارات بحجم أكبر. عند تبديل النمط من رمزه الأصلي ينتقل التحديد إلى أصل النمط الجديد. يمكنك تغيير الألوان أو كتابة قيمها يدويًا.</p></li>
  <li><b>قيّم واحفظ</b><p>قيّم كل بند بنجمة إلى خمس. اضغط على النجمة نفسها لإلغاء الدرجة. تُحفظ تقييمات البدائل أيضًا، وتبقى البنود المتروكة دون درجة. سيظهر اختيارك بعد الحفظ في الشاشة الرئيسية.</p></li>
  <li><b>معاينة رموزك فقط</b><p>بعد اختيار رمز، اضغط تبويب «اختياري» بجوار الأنماط. تبقى التطبيقات الأخرى ظاهرة بالرمادي. اضغط التبويب مجددًا للعودة. تظل المقارنة مرتبطة بآخر تصويت محفوظ.</p></li>

@@ -29,6 +29,11 @@ def validate_links(catalog):
                 raise ValueError
             for key in catalog["styles"]:
                 idea, variant, name = app["native"][key]
+                if key in app.get("artwork", {}):
+                    if (idea is not None or variant is not None or not name.strip() or
+                            len(rows) < 5 or any(len(row) < 6 for row in rows[:5])):
+                        raise ValueError
+                    continue
                 if (type(idea) is not int or type(variant) is not int or
                         not 1 <= idea <= len(rows) or not 0 <= variant < len(rows[idea-1])-2
                         or not name.strip()):
@@ -57,7 +62,7 @@ def directory(request):
             styles = [s["name"] for k, s in work.catalog["styles"].items()
                       if app["native"][k][:2] == [i, v]]
             variants.append(dict(label=label, index=v, styles=styles,
-                                 fixed=token in ("@official", "@app")))
+                                 fixed=token in ("@official", "@app") and key not in app.get("artwork", {})))
         rows.append(dict(heading=row[0], description=row[1], number=i, icons=variants))
     ctx.update(rows=rows, selected_app=app, applications=apps, styles=work.catalog["styles"].items(),
                count=sum(len(r["icons"]) for r in rows), key=key)

@@ -43,7 +43,20 @@ function recolor(a,sty,src,colors,dark,source,frozenEngine){
  })();
  return remember(tintCache,cacheKey,task,80)
 }
+function packURL(c,role='preview',frozen=null){
+ const sha=frozen?.pack||appData(c.appId).artwork[c.style];
+ const slot=c.kind==='native'?'native':c.idea+'-'+c.variant;
+ return '/media/artwork/'+sha+'/'+c.style+'/'+slot+'/'+role
+}
 function art(c,small=false,frozen=null){
+ if(c.artworkId){
+   const a=frozen?.app||appData(c.appId),night=prefs.dark&&c.style==='nuqta';
+   const record=frozen?.record||a.sheets[c.style][c.kind==='native'?'native':c.idea+'-'+c.variant];
+   if(record.id!==c.artworkId)throw Error('مرجع الرسم غير مطابق');
+   const src=packURL(c,night?'dark':'preview',frozen);
+   const from=record.colors||a.tones[sourceKey(a,c.style)];
+   return [src,c.palette==='default'?null:()=>recolor(a,c.style,src,c.colors,night,from,c.style)]
+ }
  const night=prefs.dark,a=frozen?.app||appData(c.appId),k=c.style,s=frozen?.engine||engine(k),palette=c.colors,key=[a.slug,frozen?.token||designId(c),s,k,...palette].join('.');
  if(c.ref){
     const group=sourceKey(a,k),full=a.images[group];
@@ -70,6 +83,7 @@ let paintSeq=0;
 const jobs=new Map();
 function mark(c,props='',frozen=null){
  let [src,work]=art(c,props.includes('familyIcon')||props.includes('data-thumb'),frozen);
+ if(c.artworkId)props+=' data-artwork="'+E(c.artworkId)+'"'+(props.includes('familyIcon')?' loading="lazy"':'');
  if(work){let k=++paintSeq;jobs.set(k,work);props+=' data-render="'+k+'"'}
  return '<img draggable="false" alt="" src="'+src+'" '+props+'>'
 }
@@ -79,7 +93,7 @@ function paint(root=document){
   if(!jobs.has(key))continue;
   const job=jobs.get(key);jobs.delete(key);
   const p=job().then(u=>{if(im.isConnected){im.src=u;return im.decode()}}).catch(()=>{
-   if(im.isConnected){if(im.closest('#launchGrid'))im.src='/static/app/neutral.svg';notify('تعذّر تحديث لون الصورة. أعد اختيار اللوحة.')}
+   if(im.isConnected){if(!im.dataset.artwork&&im.closest('#launchGrid'))im.src='/static/app/neutral.svg';notify('تعذّر تحديث لون الصورة. أعد اختيار اللوحة.')}
   }).finally(()=>{im.removeAttribute('data-render');waiting.delete(p)});
   waiting.add(p)
  }

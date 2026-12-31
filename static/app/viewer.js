@@ -1,3 +1,32 @@
+// Packed glTF files carry their own gradient strips. Keep UVs and layers independent
+// of the procedural lighting used by the older compressed scenes.
+async function embeddedPaint(ab,colors){
+ const dv=new DataView(ab);
+ if(dv.getUint32(0,true)!==0x46546c67||dv.getUint32(8,true)!==ab.byteLength)throw Error('GLB');
+ const n=dv.getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,20,n)));
+ if(!doc.images?.length)return null;
+ const atlas=document.createElement('canvas');
+ atlas.width=256;atlas.height=doc.images.length*4;
+ const ctx=atlas.getContext('2d',{willReadFrequently:!!colors});
+ for(const [i,image] of doc.images.entries()){
+  const part=doc.bufferViews[image.bufferView],start=28+n+(part.byteOffset||0);
+  const data=new Uint8Array(ab,start,part.byteLength);
+  const bitmap=await createImageBitmap(new Blob([data],{type:image.mimeType}));
+  ctx.drawImage(bitmap,0,i*4,256,4);bitmap.close();
+  if(!colors||/metal|chrome/i.test(image.name))continue;
+  const hex=colors[/second|edge/.test(image.name)?1:0]||colors[0];
+  const rgb=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));
+  const pixels=ctx.getImageData(0,4*i,256,4),p=pixels.data;
+  const peak=Math.max(1,...rgb);
+  for(let j=0;j<p.length;j+=4){
+   const shade=Math.max(p[j],p[j+1],p[j+2])/255;
+   const glint=Math.min(p[j],p[j+1],p[j+2])/255;
+   for(let k=0;k<3;k++)p[j+k]=rgb[k]*shade+glint*(peak-rgb[k])
+  }
+  ctx.putImageData(pixels,0,i*4)
+ }
+ return atlas
+}
 ;function wishViewer(canvas,base64String,opts={}){
  const cv=canvas,deg=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const phi=(opts.azimuth??31.7)*deg,theta=(opts.elevation??34.3)*deg;
@@ -60,7 +89,10 @@ function readGLB(ab){
    if(p.mode!=null&&p.mode!==4)continue;
    const vert=access(p.attributes.POSITION),norm=p.attributes.NORMAL==null?null:access(p.attributes.NORMAL),indices=p.indices==null?null:access(p.indices);
    const mat=(doc.materials||[])[p.material]||{},pbr=mat.pbrMetallicRoughness||{};
-   primitives.push({lid:(node.name||'').startsWith('Lid.'),m,vert,norm,indices,mat,pbr,bounds:doc.accessors[p.attributes.POSITION]});nv+=vert.length/3;ni+=indices?indices.length:vert.length/3
+   const tex=opts.atlas&&pbr.baseColorTexture;
+   const uv=tex&&access(p.attributes.TEXCOORD_0);
+   const layer=tex?doc.textures[tex.index].source:-1;
+   primitives.push({uv,layer,lid:(node.name||'').startsWith('Lid.'),m,vert,norm,indices,mat,pbr,bounds:doc.accessors[p.attributes.POSITION]});nv+=vert.length/3;ni+=indices?indices.length:vert.length/3
   }
   for(const ch of node.children||[])visit(ch,m)
  }
@@ -71,6 +103,7 @@ function readGLB(ab){
  const terminal=primitives.some(p=>p.mat.name==='Bezel');
  const keyMaterial=primitives.find(p=>/^base(\.|$)/.test(p.mat.name))?.pbr?.baseColorFactor;
  let family=keyMaterial&&keyMaterial[0]<keyMaterial[1]?(keyMaterial[2]>keyMaterial[1]*1.25?2:1):0;
+ const coords=new Float32Array(nv*2);coords.fill(-1);
  const data=new Float32Array(nv*12),indices=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
  let lidStart=-1,count=0,idx=0,x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
  for(const part of primitives){
@@ -97,6 +130,10 @@ function readGLB(ab){
    if(norm){
     const u=norm[k],v=norm[k+1],w=norm[k+2],A=N[0]*u+N[3]*v+N[6]*w,B=N[1]*u+N[4]*v+N[7]*w,C=N[2]*u+N[5]*v+N[8]*w,s=sign/(Math.hypot(A,B,C)||1);
     data[j+3]=A*s;data[j+4]=B*s;data[j+5]=C*s;
+   }
+   if(part.uv){
+    coords[j/6]=(clamp(part.uv[k/3*2],0,1)*255+.5)/256;
+    coords[j/6+1]=(part.layer*4+.5+3*clamp(part.uv[k/3*2+1],0,1))/opts.atlas.height
    }
    data[j+6]=color[0]+em[0];data[j+7]=color[1]+em[1];data[j+8]=color[2]+em[2];
    data[j+9]=rough;data[j+10]=terminal?(glass?1:dark?4:paper?2:cap?3:0):lacquer?6+family:special?10:paint?9:5;
@@ -145,19 +182,21 @@ function readGLB(ab){
  const pads=new Float32Array(32);
  for(let i=0;i<Math.min(patches.length,8);i++)pads.set(patches[i],4*i);
  const tint=terminal?[.42,.15,.063]:[[.38,.13,.04],[.014,.21,.15],[.014,.125,.25]][family];
- return {pivot:[(1.47-cx-center[0])/radius,(1.577-cy-center[1])/radius],lidStart,original:lidStart>=0?data.slice():null,data,indices,tint,terminal,pads,floor:[(minX+maxX)/2,floorY,(minZ+maxZ)/2],extent:[Math.max(.1,(maxX-minX)/2),Math.max(.1,(maxZ-minZ)/2)],rx:(maxU-minU)/2/radius,ry:(maxV-minV)/2/radius}
+ return {coords,pivot:[(1.47-cx-center[0])/radius,(1.577-cy-center[1])/radius],lidStart,original:lidStart>=0?data.slice():null,data,indices,tint,terminal,pads,floor:[(minX+maxX)/2,floorY,(minZ+maxZ)/2],extent:[Math.max(.1,(maxX-minX)/2),Math.max(.1,(maxZ-minZ)/2)],rx:(maxU-minU)/2/radius,ry:(maxV-minV)/2/radius}
 }
 
  const vertex=`
 attribute vec3 pos, norm, color, material;
+attribute vec2 texCoord;
 uniform mat3 view;
 uniform vec2 scale;
 varying vec3 vN, vC, vM;
+varying vec2 vUV;
 void main(){
   vec3 q=view*pos;
   gl_Position=vec4(q.xy*scale,-.76*q.z,1.);
   vN=view*norm;
-  vC=color;
+  vC=color;vUV=texCoord;
   vM=material;
 }`;
  const depth=`
@@ -168,11 +207,12 @@ void main(){
 }`;
  const surface=`
 precision highp float;
-uniform sampler2D field;
+uniform sampler2D field, atlas;
 uniform vec2 viewport,scale;
 uniform bool contact;
 uniform float lean;
 varying vec3 vN, vC, vM;
+varying vec2 vUV;
 float occ(vec3 normal) {
  vec2 uv=gl_FragCoord.xy/viewport;
  vec2 dir=vec2(.842,.539);
@@ -203,6 +243,7 @@ void main(){
  float fres=pow(max(0.,1.-N.z),3.5);
  float shade=contact?occ(N):0.;
  vec3 albedo=clamp(vC,vec3(.001),vec3(1.));
+ if(vUV.x>=0.)albedo=pow(texture2D(atlas,vUV).rgb,vec3(2.2));
  vec3 light=vec3(.51,.438,.395)+N.y*.11+vec3(1.,.985,.94)*k*.661+vec3(.242,.222,.18)*f;
  float power=mix(121.,11.,rough);
  float specK=pow(max(0.,dot(N,normalize(L+V))),power);
@@ -212,7 +253,7 @@ void main(){
  if(vM.y>4.5){
   light=vec3(.52,.455,.40)+N.y*.129+vec3(1.,.97,.92)*k*.75+vec3(.133,.147,.163)*f;
   vec3 neutral=vec3(.90,.94,1.);
-  if(vM.y>9.5){light*=.82;coat*=2.75;}else if(vM.y>8.5){albedo=albedo*(1.09-.24*smoothstep(.30,1.,vM.z))+.012*(1.-smoothstep(.05,.60,vM.z));coat*=.92;}else if(vM.y>5.5){
+  if(vUV.x>=0.){coat*=vM.x<.25?1.21:.92;}else if(vM.y>9.5){light*=.82;coat*=2.75;}else if(vM.y>8.5){albedo=albedo*(1.09-.24*smoothstep(.30,1.,vM.z))+.012*(1.-smoothstep(.05,.60,vM.z));coat*=.92;}else if(vM.y>5.5){
    vec3 highlight=vM.y<6.5?vec3(1.,.65,.39):vM.y<7.5?vec3(.42,1.,.88):vec3(.49,.9,1.);
    float d=vM.z-.33-lean*.11;
    float mask=1.-smoothstep(.157,.175,d);
@@ -287,11 +328,11 @@ void main(){
   };
   const p=g.createProgram(),a=shader(g.VERTEX_SHADER,vs),b=shader(g.FRAGMENT_SHADER,fs);
   g.attachShader(p,a);g.attachShader(p,b);
-  ['pos','norm','color','material'].forEach((s,i)=>g.bindAttribLocation(p,i,s));
+  ['pos','norm','color','material','texCoord'].forEach((s,i)=>g.bindAttribLocation(p,i,s));
   g.linkProgram(p);g.deleteShader(a);g.deleteShader(b);
   if(!g.getProgramParameter(p,g.LINK_STATUS)){const info=g.getProgramInfoLog(p);g.deleteProgram(p);throw Error(info)}
   const prog={p};
-  for(const name of ['view','scale','extent','foot','strength','tint','contact','field','viewport','lean'])prog[name]=g.getUniformLocation(p,name);
+  for(const name of ['view','scale','extent','foot','strength','tint','contact','field','atlas','viewport','lean'])prog[name]=g.getUniformLocation(p,name);
   prog.pads=g.getUniformLocation(p,"pads[0]");
   return prog;
  }
@@ -313,6 +354,18 @@ void main(){
   }else{
    g.bufferData(g.ARRAY_BUFFER,scene.data,g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,scene.indices,g.STATIC_DRAW)
   }
+  s.uv=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,s.uv);
+  let coords=scene.coords;
+  if(s.flat){
+   coords=new Float32Array(s.count*2);
+   for(let i=0;i<s.count;i++)coords.set(scene.coords.subarray(scene.indices[i]*2,scene.indices[i]*2+2),i*2)
+  }
+  g.bufferData(g.ARRAY_BUFFER,coords,g.STATIC_DRAW);
+  s.atlas=g.createTexture();g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,s.atlas);
+  for(const wrap of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,wrap,g.CLAMP_TO_EDGE);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
+  if(opts.atlas)g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,opts.atlas);
+  else g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.CULL_FACE);g.disable(g.BLEND);g.disable(g.DITHER);
   g.enableVertexAttribArray(0);
   g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
@@ -363,7 +416,7 @@ void main(){
     if(pitch<=0)return;
     g.disable(g.DEPTH_TEST);g.enable(g.BLEND);
     g.bindBuffer(g.ARRAY_BUFFER,s.quad);
-    for(let i=1;i<4;i++)g.disableVertexAttribArray(i);
+    for(let i=1;i<5;i++)g.disableVertexAttribArray(i);
     g.vertexAttribPointer(0,2,g.FLOAT,false,8,0);
     g.uniform4fv(prog.pads,scene.pads);g.uniform3fv(prog.tint,scene.tint);g.uniform3fv(prog.foot,scene.floor);g.uniform2fv(prog.extent,scene.extent);
     g.uniform1f(prog.strength,clamp(pitch*4,0,1)*(dark?1.65:scene.terminal?1:.80));
@@ -372,8 +425,10 @@ void main(){
    }
    g.bindBuffer(g.ARRAY_BUFFER,s.vb);
    for(let i=0;i<4;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,48,12*i)}
+   g.bindBuffer(g.ARRAY_BUFFER,s.uv);g.enableVertexAttribArray(4);
+   g.vertexAttribPointer(4,2,g.FLOAT,false,8,0);
    if(pre){g.clearColor(1,0,0,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)}
-   else{g.uniform1f(prog.lean,.34*Math.sin(yaw-phi)+.14*Math.sin(pitch-theta));g.uniform1i(prog.contact,Number(shadows));g.uniform1i(prog.field,0);g.uniform2f(prog.viewport,w,h)}
+   else{g.uniform1f(prog.lean,.34*Math.sin(yaw-phi)+.14*Math.sin(pitch-theta));g.uniform1i(prog.contact,Number(shadows));g.uniform1i(prog.field,0);g.uniform1i(prog.atlas,1);g.uniform2f(prog.viewport,w,h)}
    if(s.flat)g.drawArrays(g.TRIANGLES,0,s.count);
    else g.drawElements(g.TRIANGLES,s.count,s.type,0);
   }
@@ -409,9 +464,10 @@ void main(){
   if(!g.isContextLost()){
    g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindRenderbuffer(g.RENDERBUFFER,null);g.bindTexture(g.TEXTURE_2D,null);
    g.bindBuffer(g.ARRAY_BUFFER,null);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,null);
-   for(let i=0;i<4;i++)g.disableVertexAttribArray(i);
-   for(const t of [s.vb,s.ib,s.quad])if(t)g.deleteBuffer(t);
+   for(let i=0;i<5;i++)g.disableVertexAttribArray(i);
+   for(const t of [s.vb,s.ib,s.quad,s.uv])if(t)g.deleteBuffer(t);
    for(const t of [s.depth,s.color,s.floor])if(t)g.deleteProgram(t.p);
+   if(s.atlas)g.deleteTexture(s.atlas);
    if(s.tex)g.deleteTexture(s.tex);
    if(s.z)g.deleteRenderbuffer(s.z);
    if(s.target)g.deleteFramebuffer(s.target);

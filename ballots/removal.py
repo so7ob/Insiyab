@@ -16,7 +16,7 @@ from .domain import initial
 from .models import CollectionIcon, Round, DesignWorkspace, DesignVersion, StyleEdition
 from .studio import ENGINES, PROTECTED, _app, _art, _commit, _context, _manager, _style
 
-ART_MAPS = ("images", "size", "tones", "repaint")
+ART_MAPS = ("artwork", "images", "size", "tones", "repaint")
 UPLOAD = re.compile(r"studio/[1-9][0-9]*/[0-9a-f]{32}\.(?:png|svg)")
 
 
@@ -313,6 +313,8 @@ def icon_delete(request, rr, key, aid, token):
         del row[pos + 2]
     del app["extras"][token]
     for k, ref in app["native"].items():
+        if k in app.get("artwork", {}):
+            continue
         if k in affected:
             engine = rr.catalog["styles"][k]["engine"]
             ref[:2] = _default_slot(original, engine, k)[:2] if original else [1, 0]

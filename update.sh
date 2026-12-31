@@ -49,9 +49,12 @@ required.update({'templates/navigation.html', 'templates/navigation_assets.html'
 required.update({'ballots/design.py', 'ballots/editions.py', 'ballots/collections.py',
                  'ballots/ideas.py', 'templates/collections/detail.html',
                  'static/app/collection_editor.js', 'static/app/collections.js'})
+required.update({'ballots/artwork/archive.py', 'ballots/artwork/importer.py',
+                 'ballots/artwork/library.py', 'ballots/management/commands/import_artwork_packs.py',
+                 'templates/studio/packs.html', 'templates/studio/pack.html', 'static/studio/packs.js'})
 required.update('ballots/migrations/' + migration + '.py' for migration in (
     '0002_round_show_when_closed', '0003_design_system', '0004_style_editions',
-    '0005_account_collections',
+    '0005_account_collections', '0006_artwork_packs',
 ))
 if not required <= names:
     sys.exit('الحزمة غير مكتملة.')
@@ -101,7 +104,7 @@ if cmp -s "$OLD/SHA256SUMS" "$BASE/SHA256SUMS" &&
     exit 0
 fi
 
-APP_RELEASE=$(mktemp -d "$ROOT/releases/4.3.1-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
+APP_RELEASE=$(mktemp -d "$ROOT/releases/4.4.0-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
 chmod 0755 "$APP_RELEASE"
 NEXT="$ROOT/.next-${APP_RELEASE##*/}"
 switch_to() {
@@ -154,7 +157,7 @@ from django.db.migrations.executor import MigrationExecutor
 executor = MigrationExecutor(connection)
 plan = executor.migration_plan(executor.loader.graph.leaf_nodes())
 allowed = {"0002_round_show_when_closed", "0003_design_system",
-           "0004_style_editions", "0005_account_collections"}
+           "0004_style_editions", "0005_account_collections", "0006_artwork_packs"}
 if any(reverse or migration.app_label != "ballots" or migration.name not in allowed
        for migration, reverse in plan):
     raise SystemExit("توجد ترحيلات معلّقة خارج نطاق هذا التحديث. لم تُوقَف الخدمة.")
@@ -175,4 +178,4 @@ systemctl start insiyab
 check_site
 systemctl is-active --quiet insiyab
 trap - EXIT INT TERM HUP
-msg "اكتمل تحديث انسياب إلى V4.3.1. الإصدار السابق محفوظ في $OLD"
+msg "اكتمل تحديث انسياب إلى V4.4.0. الإصدار السابق محفوظ في $OLD"

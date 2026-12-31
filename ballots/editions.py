@@ -14,7 +14,9 @@ from . import studio
 from .ideas import validate_links
 from .models import DesignEvent, DesignVersion, StyleEdition
 
-FIELDS = ("images", "size", "tones", "repaint", "native")
+from .artwork.library import verify_catalog, retire_raff
+
+FIELDS = ("artwork", "images", "size", "tones", "repaint", "native")
 
 
 def isolate(catalog, key):
@@ -22,6 +24,8 @@ def isolate(catalog, key):
     snapshot = deepcopy(catalog)
     snapshot["styles"] = {key: snapshot["styles"][key]}
     for app in snapshot["apps"]:
+        if key != "naht":
+            app.pop("orbit", None)
         for field in FIELDS:
             if field in app:
                 app[field] = {k: v for k, v in app[field].items() if k in (key, key + "Dark")}
@@ -95,8 +99,8 @@ def overlay(target, source, key):
             if key in src.get("customImages", []):
                 dest.setdefault("customImages", []).append(key)
             i, v, label = src["native"][key]
-            token = src["ideas"][i-1][2+v][1]
-            if dest["ideas"] != src["ideas"]:
+            if key not in src.get("artwork", {}) and dest["ideas"] != src["ideas"]:
+                token = src["ideas"][i-1][2+v][1]
                 slot = next(((idx, pos) for idx, row in enumerate(dest["ideas"], 1)
                              for pos, option in enumerate(row[2:]) if option[1] == token), None)
                 if not slot:
@@ -140,11 +144,15 @@ def publish_style(edition, actor):
     key = edition.key
     if {a["slug"] for a in target["apps"]} != {a["slug"] for a in edition.catalog["apps"]}:
         raise ValueError("انشر التطبيقات المشتركة أولًا ثم راجع الإصدار.")
+    verify_catalog(edition.catalog)
     overlay(target, edition.catalog, key)
+    if key != "raff" and any(a.get("artwork") for a in target["apps"]):
+        retire_raff(target)
     validate_links(target)
     if not any(s["enabled"] for s in target["styles"].values()):
         raise ValueError("يجب أن يبقى نمط واحد على الأقل متاحًا.")
-    numbers = {**(previous.style_versions or {}), key: edition.number}
+    numbers = {k: n for k, n in (previous.style_versions or {}).items() if k in target["styles"]}
+    numbers[key] = edition.number
     DesignVersion.objects.create(
         catalog=target, style_versions=numbers, published=True, actor=actor,
         description=f"نشر {target['styles'][key]['name']} · الإصدار {edition.number}",
@@ -192,6 +200,7 @@ def history(request, key):
             action = "إنشاء إصدار"
         elif op == "approve" and head and head.state == "draft":
             validate_links(head.catalog)
+            verify_catalog(head.catalog)
             head.state, head.approved_by, head.approved_at = "approved", request.user, timezone.now()
             head.save()
             action = "اعتماد"
