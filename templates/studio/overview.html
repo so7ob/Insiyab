@@ -1,0 +1,53 @@
+{% extends 'studio/base.html' %}
+{% block studio_body %}
+{% if section == 'styles' %}
+<header class="st-head">
+  <div><h2>الأنماط <span class="st-tag">{{ entries|length }}</span></h2><p>اختر نمطًا لتحريره أو استعرض رموزه عبر التطبيقات.</p></div>
+  <div class="st-row"><a class="btn" href="{% url 'studio_participation' rr.pk %}">إتاحة الأنماط</a>
+    <a class="btn primary" href="{% url 'studio_style_new' rr.pk %}">＋ إنشاء نمط</a></div>
+</header>
+<div class="design-cards">
+  {% for k,s,preview,edition in entries %}
+  <article class="card st-panel">
+    <div class="st-row">{% include 'studio/art.html' with art=preview engine=s.engine %}
+      <h2>{{ s.name }}</h2>{% if not s.enabled %}<span class="st-tag">مخفي</span>{% endif %}</div>
+    <div class="st-row">{% if edition %}<span class="st-tag st-active">الإصدار {{ edition.number }} · {{ edition.get_state_display }}</span>{% endif %}
+      <a href="{% url 'edition_history' k %}">سجل الإصدارات</a></div>
+    <p>{{ s.description }}</p>
+    <div class="st-row">
+      {% if edition.state == 'draft' %}<a class="btn" href="{% url 'studio_style_edit' rr.pk k %}">تحرير</a>
+      {% elif edition.state == 'approved' %}<a class="btn primary" href="{% url 'edition_history' k %}">مراجعة ونشر</a>
+      {% else %}<form method="post" action="{% url 'edition_history' k %}">{% include 'studio/hidden.html' %}<button class="btn primary" name="operation" value="start">إنشاء إصدار</button></form>{% endif %}
+      <a class="btn" href="{% url 'studio_style' rr.pk k %}">الأيقونات</a>
+      {% if not s.colors %}<a class="btn" href="{% url 'studio_style_new' rr.pk %}?source={{ s.engine }}">اشتقاق نمط</a>{% endif %}
+    </div>
+    {% if s.colors %}
+    <details><summary>نسخ النمط</summary>
+      <form class="st-row" method="post" action="{% url 'design_copy' rr.pk k %}">
+      {% include 'studio/hidden.html' %}<input name="name" aria-label="اسم النسخة" required maxlength="70" placeholder="اسم النسخة"><button class="btn">نسخ</button>
+      </form></details>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<header class="st-head">
+  <div><h2>التطبيقات <span class="st-tag">{{ applications|length }}</span></h2><p>اختر تطبيقًا لتعديل بياناته وصورته الأساسية.</p></div>
+  <a class="btn primary" href="{% url 'studio_application_new' rr.pk %}">＋ إضافة تطبيق</a>
+</header>
+<div class="card st-panel">
+  <div class="st-row st-search">
+    <input type="search" aria-label="بحث عن تطبيق" placeholder="ابحث عن تطبيق أو مجموعة" id="st-search">
+    <small dir="ltr" id="st-count" class="st-end" aria-live="polite"></small>
+  </div>
+  <div class="st-apps">
+    {% for a,preview in applications %}
+    <a class="st-tile" data-search="{{ a.ar }} {{ a.en }} {{ a.full }} {{ a.group }}" href="{% url 'design_application' rr.pk a.id %}">
+      {% include 'studio/art.html' with art=preview lazy=True %}
+      <strong>{{ a.ar }}</strong><small>{{ a.group }}</small>
+    </a>
+    {% endfor %}
+  </div>
+  <p hidden id="st-none">لا يوجد تطبيق بهذا الاسم.</p>
+</div>
+{% endif %}
+{% endblock %}

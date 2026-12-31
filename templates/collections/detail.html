@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ group.name }} · مجموعاتي{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/styles/collections.css?v=43">{% endblock %}
+{% block content %}
+<section class="sets" id="main">
+  <a href="/collections/">→ مجموعاتي</a>
+  <header class="page-head">
+    <div><h1>{{ group.name }}</h1><p><b id="setCount"></b> · اختر تطبيقًا لإضافة رمز أو تعديله.</p></div>
+    <input type="search" placeholder="ابحث عن تطبيق" id="setSearch" aria-label="بحث عن تطبيق">
+  </header>
+  <div class="set-grid" id="setGrid"></div>
+</section>
+<dialog id="modal" class="set-dialog" aria-labelledby="modalTitle">
+ <form id="setForm">{% csrf_token %}
+  <fieldset>
+    <div class="set-tools"><h2 id="modalTitle"></h2><button id="setClose" type="button" aria-label="إغلاق">✕</button></div>
+    <div id="setCurrent"></div>
+    <div id="setEditor">
+      <div id="setPreview"></div>
+      <div id="setCustom"><button type="button" class="btn" id="setChange">استبدال من المكتبة المنشورة</button></div>
+      <div id="setOptions">
+        <div class="set-tools">
+          <label>النمط<select id="setStyles"></select></label>
+          <label>الفكرة<select id="setIdeas"></select></label>
+        </div>
+        <div id="setIcons"></div>
+        <label>لوحة الألوان<select id="setPalettes"></select></label>
+      </div>
+      <div id="setColors"></div>
+    </div>
+    <p role="alert" id="setError"></p>
+    <div class="set-tools">
+      <button class="btn primary" id="setCommit">حفظ الرمز</button>
+      <button class="set-danger" type="button" id="setRemove">حذف الرمز</button>
+    </div>
+  </fieldset>
+ </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+{{ boot|json_script:"boot" }}
+{% endblock %}
+{% block scripts %}
+{% include 'artwork_scripts.html' %}
+<script src="/static/app/collections.js?v=43"></script>
+<script src="/static/app/collection_editor.js?v=43"></script>
+{% endblock %}

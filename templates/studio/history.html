@@ -1,0 +1,48 @@
+{% extends "studio/base.html" %}
+{% block studio_body %}
+<div class="card st-panel">
+  <header class="st-head">
+    <div><h2>{{ style.name }} · إصدارات النمط</h2>
+      <p>تتراكم التعديلات في الإصدار المفتوح حتى اعتماده. يتيح النشر هذا النمط وحده للمستخدمين.</p>
+    </div>
+    <form method="post" class="st-row">
+      {% include 'studio/hidden.html' %}
+      {% if not head or head.state == 'published' %}
+        <button class="btn primary" name="operation" value="start">إنشاء إصدار جديد</button>
+      {% elif head.state == 'draft' %}
+        <a class="btn" href="{% url 'studio_style_edit' rr.pk key %}">إعدادات النمط</a>
+        <a class="btn" href="{% url 'studio_style' rr.pk key %}">تعديل الأيقونات</a>
+        {% if selected.pk == head.pk %}<button class="btn primary" name="operation" value="approve">اعتماد الإصدار {{ head.number }}</button>{% endif %}
+      {% elif selected.pk == head.pk %}
+        <button class="btn" name="operation" value="revise">إعادة للتحرير</button>
+        <button class="btn primary" name="operation" value="publish" onclick="return confirm('نشر هذا الإصدار وحده للمستخدمين؟')">نشر الإصدار {{ head.number }}</button>
+      {% endif %}
+    </form>
+  </header>
+  {% for item in series %}
+  <div class="version-row st-row">
+    <a class="btn {% if selected.pk == item.pk %}primary{% endif %}" href="?version={{ item.number }}">إصدار {{ item.number }}</a>
+    <strong>{{ item.get_state_display }}</strong>
+    <small>{{ item.updated_at|date:"Y-m-d H:i" }} · {{ item.author.username|default:"النظام" }}</small>
+    {% if item.approved_by %}<small>اعتمد {{ item.approved_by.username }}</small>{% endif %}
+    {% if item.published_by %}<small>نشر {{ item.published_by.username }}</small>{% endif %}
+    {% if head.state == 'published' and head.pk != item.pk %}
+      <form method="post" class="st-end">{% include 'studio/hidden.html' %}
+        <input type="hidden" name="base" value="{{ item.number }}">
+        <button class="btn" name="operation" value="start">إنشاء إصدار من هذه النسخة</button>
+      </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% if selected %}
+<section class="card st-panel">
+  <h2>معاينة الإصدار {{ selected.number }}</h2>
+  <div class="st-apps">
+    {% for a,preview in previews %}
+    <div class="st-tile">{% include 'studio/art.html' with art=preview lazy=True %}<strong>{{ a.ar }}</strong></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

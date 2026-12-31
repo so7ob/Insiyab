@@ -13,6 +13,22 @@ ART_FILE = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}\.(png|svg)")
 TYPES = {"png": "image/png", "svg": "image/svg+xml"}
 
 
+def library_access(user, url):
+    from ballots.design import published
+    from ballots.models import CollectionIcon
+    from ballots.views import rounds, visible_catalog
+    from ballots.preview import preview_sources
+    import json
+
+    def permitted(record):
+        return (url in json.dumps(preview_sources(record)) or
+                url in json.dumps(visible_catalog(record.catalog)))
+
+    if CollectionIcon.objects.filter(group__user=user, art__icontains=url).exists() or permitted(published()):
+        return True
+    return any(permitted(r) for r in rounds(user).filter(catalog__icontains=url))
+
+
 @never_cache
 @require_safe
 def studio_media(request, bucket, file):
@@ -25,6 +41,9 @@ def studio_media(request, bucket, file):
         or not 0 < bucket < 2**63
     ):
         return HttpResponseNotFound()
+    if bucket == 9223372036854775807 and not request.user.is_superuser:
+        if not library_access(request.user, request.path):
+            return HttpResponseNotFound()
     try:
         root = Path(settings.MEDIA_ROOT).resolve(strict=True)
         image = root / "studio" / str(bucket) / file

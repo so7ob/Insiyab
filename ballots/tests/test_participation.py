@@ -136,8 +136,9 @@ class ParticipationTests(TestCase):
         self.client.force_login(self.admin)
         self.manage("archive_visibility", show_when_closed="1")
         self.client.force_login(self.user)
-        for url in urls:
+        for url in urls[:2]:
             self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(self.client.get(urls[2]).status_code, 403)
         self.assertEqual(Ballot.objects.get().submitted, vote)
 
     def test_no_last_style_removal_or_disable(self):

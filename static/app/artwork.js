@@ -5,8 +5,8 @@ function remember(bucket,key,url,limit=420){
 }
 function sourceKey(a,k,night=prefs.dark){return night&&a.images[k+'Dark']?k+'Dark':k}
 function familySrc(a,k=prefs.theme,night=prefs.dark){return a.images[sourceKey(a,k,night)]}
-function recolor(a,sty,src,colors,dark,source){
- const group=sourceKey(a,sty,dark),baseStyle=sty==='extra'?sty:engine(sty);
+function recolor(a,sty,src,colors,dark,source,frozenEngine){
+ const group=sourceKey(a,sty,dark),baseStyle=frozenEngine||(sty==='extra'?sty:engine(sty));
  const cacheKey=[a.id,group,src,(source||[]).join(','),...colors].join('.');
  if(tintCache.has(cacheKey))return tintCache.get(cacheKey);
  let task=(async()=>{
@@ -43,21 +43,21 @@ function recolor(a,sty,src,colors,dark,source){
  })();
  return remember(tintCache,cacheKey,task,80)
 }
-function art(c,small=false){
- const night=prefs.dark,a=apps[c.appId-1],k=c.style,s=engine(k),palette=c.colors,key=[a.id,designId(c),k,...palette].join('.');
+function art(c,small=false,frozen=null){
+ const night=prefs.dark,a=frozen?.app||appData(c.appId),k=c.style,s=frozen?.engine||engine(k),palette=c.colors,key=[a.slug,frozen?.token||designId(c),s,k,...palette].join('.');
  if(c.ref){
     const group=sourceKey(a,k),full=a.images[group];
     const src=small&&/^\/static\/art\/(naht|raff)\//.test(full)?'/static/thumb/'+s+'/'+a.slug+'.webp':full;
     if(c.palette==='default'&&!a.repaint?.[group])return [src];
-    return [src,()=>recolor(a,k,src,palette,night)];
+    return [src,()=>recolor(a,k,src,palette,night,null,s)];
  }
- const token=a.ideas[c.idea-1][2+c.variant][1],shape=token.replace('!',''),extra=extraFor(a.id,c.idea,c.variant,k);
+ const token=frozen?.token||a.ideas[c.idea-1][2+c.variant][1],shape=token.replace('!',''),extra=frozen?frozen.extra:extraFor(a.id,c.idea,c.variant,k);
  if(extra){
    const src=(prefs.dark&&extra.dark)||extra.url;
    return [src,c.palette==='default'?null:()=>recolor(a,'extra',src,palette,night,extra.colors)]
  }
  if(finishCache.has(key))return [finishCache.get(key)];
- const idx=a.id===14?Number(shape.replace('pos','')):designId(c);
+ const idx=a.id===14?Number(shape.replace('pos','')):(frozen?.index||designId(c));
  const pigment=[palette[0],palette[1]||(s==='classic'?'#FFFFFF':palette[0]),palette[2]||palette[0]];
  if(a.id===14){
   if(s==='naht')return [nahtModels[idx],c.palette==='default'&&k===s?null:()=>NahtPaint.url(idx,pigment.slice(0,2))];
@@ -68,8 +68,8 @@ function art(c,small=false){
 }
 let paintSeq=0;
 const jobs=new Map();
-function mark(c,props=''){
- let [src,work]=art(c,props.includes('familyIcon')||props.includes('data-thumb'));
+function mark(c,props='',frozen=null){
+ let [src,work]=art(c,props.includes('familyIcon')||props.includes('data-thumb'),frozen);
  if(work){let k=++paintSeq;jobs.set(k,work);props+=' data-render="'+k+'"'}
  return '<img draggable="false" alt="" src="'+src+'" '+props+'>'
 }

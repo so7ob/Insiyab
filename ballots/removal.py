@@ -13,7 +13,7 @@ from django.shortcuts import render
 from django.urls import reverse
 
 from .domain import initial
-from .models import Round
+from .models import CollectionIcon, Round, DesignWorkspace, DesignVersion, StyleEdition
 from .studio import ENGINES, PROTECTED, _app, _art, _commit, _context, _manager, _style
 
 ART_MAPS = ("images", "size", "tones", "repaint")
@@ -38,12 +38,19 @@ def _clean_unused(urls):
     }
     if not candidates:
         return
-    for catalog in Round.objects.values_list("catalog", flat=True).iterator(chunk_size=4):
+    catalogs = (cat for model in (DesignWorkspace, DesignVersion, StyleEdition, Round)
+                for cat in model.objects.values_list("catalog", flat=True).iterator(chunk_size=4))
+    for catalog in catalogs:
         for app in catalog["apps"]:
             candidates.difference_update(app.get("images", {}).values())
             candidates.difference_update(_urls(app.get("baseArtwork", {})))
             for extra in app.get("extras", {}).values():
                 candidates.difference_update(_urls(extra))
+        if not candidates:
+            return
+    for art in CollectionIcon.objects.values_list("art", flat=True).iterator():
+        candidates.difference_update(art["app"]["images"].values())
+        candidates.difference_update(_urls(art.get("extra") or {}))
         if not candidates:
             return
     root = Path(settings.MEDIA_ROOT).resolve()
@@ -144,6 +151,9 @@ def style_delete(request, rr, key):
             removed.extend(_urls(versions.pop(key, {})))
             if not versions:
                 extra.pop("byStyle", None)
+    if rr.pk == "work":
+        # A confirmed removal discards only that style's unpublished draft.
+        StyleEdition.objects.filter(key=key).exclude(state="published").delete()
     del rr.catalog["styles"][key]
     return _finish(
         request,

@@ -1,10 +1,11 @@
 (() => {
   for (const group of document.querySelectorAll("[data-participation]")) {
-    const controls = [...group.querySelectorAll('[name="styles"]')];
+    const apps = group.hasAttribute("data-apps");
+    const controls = [...group.querySelectorAll('input[type=checkbox]')];
     const count = group.querySelector("[data-style-count]");
     const update = () => {
       const n = controls.filter(c=>c.checked).length;
-      count.textContent = n ? "الأنماط المختارة " + n + " من " + controls.length : "اختر نمطًا واحدًا على الأقل";
+      count.textContent = n ? (apps ? "التطبيقات المختارة " : "الأنماط المختارة ") + n + " من " + controls.length : apps ? "اختر تطبيقًا واحدًا على الأقل" : "اختر نمطًا واحدًا على الأقل";
       count.classList.toggle("error", !n);
       controls[0]?.setCustomValidity(n ? "" : count.textContent);
     };

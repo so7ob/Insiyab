@@ -12,7 +12,8 @@ from django.utils.crypto import salted_hmac
 from .preview import preview_sources
 from django.views.decorators.http import require_POST, require_GET
 from .models import Round, Ballot, Event, Approval
-from .domain import initial, clean_vote, clean_choice
+from .design import source_info, voting_copy
+from .domain import application, clean_vote, clean_choice
 from .tally import ratings, runoff
 from .export import download
 
@@ -64,6 +65,27 @@ def get_round(request, rid, write=False):
     return get_object_or_404(qs, pk=rid)
 
 
+def visible_catalog(catalog):
+    """Strip inaccessible designs from an in-memory copy before serializing."""
+    for key, meta in list(catalog["styles"].items()):
+        if meta["enabled"]:
+            continue
+        del catalog["styles"][key]
+        for app in catalog["apps"]:
+            for mapping in ("images", "native", "tones", "repaint", "size"):
+                app.get(mapping, {}).pop(key, None)
+                app.get(mapping, {}).pop(key + "Dark", None)
+            for meta_item in app.get("extras", {}).values():
+                meta_item.get("byStyle", {}).pop(key, None)
+            if key in app.get("customImages", []):
+                app["customImages"].remove(key)
+            if key == "naht":
+                app.pop("orbit", None)
+    for app in catalog["apps"]:
+        app.pop("baseArtwork", None)
+    return catalog
+
+
 @login_required
 @require_GET
 def launcher(request):
@@ -80,22 +102,7 @@ def launcher(request):
         return render(request, "empty.html")
     mine = [record(row) for row in rr.votes.filter(user=user).order_by("-modified")]
     neutral = preview_sources(rr)
-    for key, meta in list(rr.catalog["styles"].items()):
-        if meta["enabled"]:
-            continue
-        del rr.catalog["styles"][key]
-        for app in rr.catalog["apps"]:
-            for mapping in ("images", "native", "tones", "repaint", "size"):
-                app.get(mapping, {}).pop(key, None)
-                app.get(mapping, {}).pop(key + "Dark", None)
-            for meta_item in app.get("extras", {}).values():
-                meta_item.get("byStyle", {}).pop(key, None)
-            if key in app.get("customImages", []):
-                app["customImages"].remove(key)
-            if key == "naht":
-                app.pop("orbit", None)
-    for app in rr.catalog["apps"]:
-        app.pop("baseArtwork", None)
+    visible_catalog(rr.catalog)
     boot = dict(
         id=rr.pk,
         title=rr.title,
@@ -112,6 +119,7 @@ def launcher(request):
         name=user.get_full_name() or user.username,
         catalog=rr.catalog,
         shortlist=rr.shortlist,
+        editions={k: n for k, n in (rr.style_versions or {}).items() if k in rr.catalog["styles"]},
         mine=mine,
     )
     return render(
@@ -169,11 +177,10 @@ def export(request, rid, scope, fmt):
     rr = get_round(request, rid)
     if scope not in ("mine", "all") or fmt not in ("xlsx", "json", "csv"):
         raise Http404
-    if scope == "all" and not request.user.is_staff:
-        raise PermissionDenied
+    require_admin(request)
     app = request.GET.get("app", "")
     if app and (
-        len(app) > 5 or not app.isdecimal() or not 1 <= int(app) <= len(rr.catalog["apps"])
+        len(app) > 5 or not app.isdecimal() or not any(a["id"] == int(app) for a in rr.catalog["apps"])
     ):
         raise Http404
     return download(rr, fmt, request.user if scope == "mine" else None, int(app) if app else None)
@@ -202,7 +209,7 @@ def approve(request, rid, app):
     Event.objects.create(
         actor=request.user,
         election=rr,
-        action="اعتماد رمز " + rr.catalog["apps"][app - 1]["full"] + " · " + c["style"],
+        action="اعتماد رمز " + application(rr.catalog, app)["full"] + " · " + c["style"],
     )
     return JsonResponse(dict(approved=c))
 
@@ -243,10 +250,17 @@ def manage(request):
                 "تعذّر تنفيذ الإجراء. تحقّق من بيانات الجولة وحالتها. يمكن فتح جولة واحدة فقط.",
             )
         return redirect("manage")
+    source = "work" if request.GET.get("source") == "work" else "published"
+    catalog, revision, source_title, numbers = source_info(source)
+    for code, style in catalog["styles"].items():
+        style["edition"] = numbers.get(code)
     items = list(Round.objects.defer("catalog").annotate(style_data=F("catalog__styles")))
     for rr in items:
         rr.entries = ordered_styles(rr.style_data or {})
-        rr.participating = [st["name"] for _, st in rr.entries if st["enabled"]]
+        rr.participating = [
+            st["name"] + (f" (إصدار {rr.style_versions[k]})" if k in (rr.style_versions or {}) else "")
+            for k, st in rr.entries if st["enabled"]
+        ]
         rr.count = rr.votes.exclude(submitted=None).count() + rr.imports.count()
         rr.drafts = rr.votes.exclude(draft=None).count()
     return render(
@@ -258,7 +272,9 @@ def manage(request):
                 :40
             ],
             visibilities=Round.Visibility.choices,
-            default_styles=ordered_styles(initial()["styles"]),
+            default_styles=ordered_styles(catalog["styles"]),
+            applications=catalog["apps"], source=source, source_revision=revision,
+            source_title=source_title,
         ),
     )
 
@@ -289,7 +305,11 @@ def change_round(request):
             rr = parent
             msg = "تم تحديث إعدادات الجولة."
         else:
-            rr = Round(catalog=initial() if op == "new" else parent.catalog, parent=parent)
+            if op == "new":
+                rr = voting_copy(d)
+            else:
+                rr = Round(catalog=parent.catalog, parent=parent,
+                           design_source=f"نسخة من الجولة {parent.pk}", style_versions=parent.style_versions)
             msg = "تم إنشاء مسودة جديدة. يمكنك معاينتها قبل فتح التصويت."
             if op == "runoff":
                 if (
@@ -304,6 +324,8 @@ def change_round(request):
         if rr is None:
             raise ValueError
         if "choose_styles" in d or "styles" in d:
+            if op == "settings" and rr.design_source:
+                raise ValueError
             select_styles(rr, d.getlist("styles"))
         rr.show_when_closed = (
             d.get("show_when_closed") == "1"
@@ -326,7 +348,7 @@ def change_round(request):
         rr.status = "open"
         rr.opened_at = timezone.now()
         rr.save()
-        msg = "فُتح التصويت وثُبّتت تصاميم الجولة."
+        msg = "فُتح التصويت على نسخة الجولة المحفوظة."
     elif op == "close" and parent and parent.status == "open":
         rr = parent
         if "show_when_closed" in d:
@@ -353,6 +375,8 @@ def design_from(request, rid):
     """Take a fresh snapshot before creating a style without touching a live ballot."""
     require_admin(request)
     source = get_round(request, rid, True)
+    if source.design_source:
+        return redirect("design")
     if source.status == "draft" and not source.shortlist:
         return redirect("studio_style_new", rid=source.pk)
     name = request.POST.get("title", "").strip()

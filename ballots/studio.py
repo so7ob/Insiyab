@@ -1,4 +1,4 @@
-"""Round-local icon studio. Identifiers/slot order never change after publication."""
+"""Design system and legacy draft editor. Identifiers/slot order never change after publication."""
 
 import io
 import math
@@ -22,7 +22,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from .models import Event, Round
+from .models import DesignEvent, Event, Round
 
 ENGINES = ("odoo", "classic", "nuqta", "raff", "tadakhul", "v1", "v3", "naht")
 PROTECTED = {"odoo", "naht"}
@@ -178,7 +178,12 @@ def clean_art(upload):
         raise ValidationError("تعذّرت قراءة الصورة. ارفع PNG أو WebP أو JPEG أو SVG بسيطًا.") from exc
 
 
+def bucket(rid):
+    return 9223372036854775807 if rid == "work" else rid
+
+
 def _save(art, rid):
+    rid = bucket(rid)
     data, ext = art
     path = default_storage.save(f"studio/{rid}/{uuid.uuid4().hex}.{ext}", ContentFile(data))
     return default_storage.url(path)
@@ -320,11 +325,15 @@ def _manager(view):
     def wrapped(request, rid, *args, **kwargs):
         if not request.user.is_superuser:
             raise PermissionDenied
+        from .design import workspace
+        if rid != "work" and (type(rid) is not int or not 0 < rid < 2**63):
+            raise Http404
         if request.method == "GET":
-            return view(request, get_object_or_404(Round, pk=rid), *args, **kwargs)
+            rr = workspace() if rid == "work" else get_object_or_404(Round, pk=rid)
+            return view(request, rr, *args, **kwargs)
         with transaction.atomic():
-            rr = get_object_or_404(Round.objects.select_for_update(), pk=rid)
-            if rr.status != "draft" or rr.shortlist:
+            rr = workspace(True) if rid == "work" else get_object_or_404(Round.objects.select_for_update(), pk=rid)
+            if rr.design_source or rr.status != "draft" or rr.shortlist:
                 return render(
                     request,
                     "studio/conflict.html",
@@ -338,12 +347,25 @@ def _manager(view):
                     {"rr": rr, "conflict": True},
                     status=409,
                 )
+            if rr.pk == "work":
+                from .editions import permitted_edit
+                if not permitted_edit(view.__name__, request, kwargs.get("key"), kwargs.get("specific")):
+                    return render(request, "studio/conflict.html", {
+                        "rr": rr, "needs_edition": kwargs.get("key"), "conflict": True,
+                    }, status=409)
             return view(request, rr, *args, **kwargs)
 
     return login_required(require_http_methods(["GET", "POST"])(wrapped))
 
 
 def _commit(request, rr, text, view, *args):
+    from .ideas import validate_links
+    if rr.pk == "work":
+        try:
+            validate_links(rr.catalog)
+        except ValueError as error:
+            transaction.set_rollback(True)
+            return HttpResponse(str(error), status=400)
     rr.save(update_fields=["catalog", "updated_at"])
     detail = []
     if view in ("studio_app", "studio_style"):
@@ -352,9 +374,13 @@ def _commit(request, rr, text, view, *args):
         detail.append(_app(rr, args[1])["ar"])
     if request.POST.get("name") and view != "studio_style":
         detail.append(request.POST["name"].strip())
-    Event.objects.create(
-        election=rr, actor=request.user, action=(text + " " + " · ".join(detail))[:240]
-    )
+    action = (text + " " + " · ".join(detail))[:240]
+    if rr.pk == "work":
+        from .editions import record_edits
+        record_edits(rr)
+        DesignEvent.objects.create(actor=request.user, action=action)
+    else:
+        Event.objects.create(election=rr, actor=request.user, action=action)
     messages.success(request, text)
     return redirect(view, rr.pk, *args)
 
@@ -397,9 +423,15 @@ def _context(rr, key=None, app=None):
     if not key:
         key = "naht" if "naht" in styles else next(iter(styles))
     st = _style(rr, key)
+    edition = None
+    if rr.pk == "work":
+        from .models import StyleEdition
+        edition = StyleEdition.objects.filter(key=key).defer("catalog").first()
     return {
+        "edition": edition,
+        "edition_locked": rr.pk == "work" and (not edition or edition.state != "draft"),
         "rr": rr,
-        "draft": rr.status == "draft" and not rr.shortlist,
+        "draft": rr.status == "draft" and not rr.shortlist and not rr.design_source,
         "revision": rr.updated_at.isoformat(),
         "key": key,
         "style": st,
@@ -499,9 +531,14 @@ def style_form(request, rr, key=None):
         "colors": " ".join(existing.get("colors") or ["#684AC7", "#39D3BB", "#F6B451"]),
     }
     form = _fields(request, StyleForm, initial, key=key, styles=rr.catalog["styles"])
+    if rr.pk == "work":
+        form.fields["enabled"].label = "إتاحة النمط عند نشر المكتبة"
     if form.is_valid():
         selected_key = key or "s_" + uuid.uuid4().hex[:12]
         _change_style(rr, selected_key, form.cleaned_data, creation)
+        if creation and rr.pk == "work":
+            from .editions import start
+            start(rr, selected_key, request.user, 1)
         message = (
             "أُنشئ النمط وطُبّقت ألوانه على جميع التطبيقات." if creation else "حُفظت إعدادات النمط."
         )
@@ -616,8 +653,10 @@ def app_editor(request, rr, key, aid):
         ctx["rows"].append({"heading": row[0], "desc": row[1], "number": no, "variants": variants})
     ctx["uploads"] = len(app.get("extras", {}))
     ctx["style_list"] = [(s, st["name"]) for s, st in ordered_styles(rr.catalog["styles"])]
-    ctx["prev"] = next((a for a in rr.catalog["apps"] if a["id"] == aid - 1), None)
-    ctx["next"] = next((a for a in rr.catalog["apps"] if a["id"] == aid + 1), None)
+    apps = rr.catalog["apps"]
+    index = apps.index(app)
+    ctx["prev"] = apps[index - 1] if index else None
+    ctx["next"] = apps[index + 1] if index + 1 < len(apps) else None
     return render(request, "studio/application.html", ctx)
 
 

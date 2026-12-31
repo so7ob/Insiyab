@@ -120,3 +120,8 @@ img[data-render]{visibility:hidden}
   .familyTools:has(.personalSlot) .familyList:not(:has(.familyBtn:nth-child(9))){grid-template-columns:repeat(auto-fit,minmax(max(52px,22%),1fr))}
   .familyTools:has(.personalSlot) .familyList .familyBtn{gap:0}
 }
+.saveSelection label{display:grid;gap:5px;margin-bottom:15px;font-weight:650}
+.saveSelection select,.saveSelection input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--wash);color:var(--ink)}
+.saveSelection #setProblem{color:var(--bad,#c73545)}
+.saveSet{min-height:38px;padding:7px 12px;font-size:.84rem;white-space:nowrap}
+@media(max-width:760px){.topNote:has(.saveSet) .launchActions{grid-column:1/-1;grid-row:auto;flex-wrap:wrap}.mast nav{overflow-x:auto;max-width:100%}}

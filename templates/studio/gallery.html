@@ -29,7 +29,7 @@
       <p>{{ style.description }}</p>
     </div>
     {% if draft and can_delete_style %}<a class="btn st-remove" href="{% url 'studio_style_delete' rr.pk key %}">{% include 'studio/trash.html' %}حذف النمط</a>{% endif %}
-    <a class="btn" href="{% url 'studio_style_edit' rr.pk key %}">{% if draft %}تحرير النمط{% else %}تفاصيل النمط{% endif %}</a>
+    <a class="btn" href="{% url 'studio_style_edit' rr.pk key %}">{% if draft and not edition_locked %}تحرير النمط{% else %}تفاصيل النمط{% endif %}</a>
   </div>
   <div class="st-row st-search">
     <input type="search" aria-label="بحث عن تطبيق" placeholder="ابحث بالعربية أو الإنجليزية" id="st-search" autocomplete="off">

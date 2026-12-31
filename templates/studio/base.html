@@ -1,10 +1,16 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}استوديو الرموز · {{ rr.title }}{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'studio/style.css' %}?v=41">{% endblock %}
-{% block scripts %}{{ block.super }}<script src="{% static 'studio/studio.js' %}?v=41" defer></script>{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'studio/style.css' %}?v=43">{% endblock %}
+{% block scripts %}{{ block.super }}<script src="{% static 'studio/studio.js' %}?v=43" defer></script>{% endblock %}
 {% block content %}
 <section class="st" dir="rtl">
+  {% if rr.library %}{% include 'studio/navigation.html' %}
+  {% if key and not creation and not section and '/work/' in request.path %}
+  <div class="st-row st-breadcrumb"><strong>{{ style.name }}</strong>
+  {% if edition %}<span class="st-tag st-active">إصدار {{ edition.number }} · {{ edition.get_state_display }}</span>{% endif %}
+  <a class="btn" href="{% url 'edition_history' key %}">{% if edition_locked %}إصدارات النمط وفتح التحرير{% else %}مراجعة الإصدار واعتماده{% endif %}</a></div>
+  {% endif %}{% else %}
   <nav class="st-row st-breadcrumb" aria-label="مسار الاستوديو">
     <a href="/manage/">إدارة الجولات</a>
     <span>‹</span>
@@ -13,8 +19,8 @@
     {% if app %}<span>‹</span><a href="{% url 'studio_app' rr.pk key app.id %}">{{ app.ar }}</a>{% endif %}
     <span class="st-tag{% if draft %} st-active{% endif %}">{% if draft %}مسودة{% else %}للقراءة فقط{% endif %}</span>
     <a class="st-end st-preview-link" href="/?round={{ rr.pk }}" target="_blank" rel="noopener">معاينة الجولة ↖</a>
-  </nav>
-  {% if not draft and not conflict %}<div class="st-alert">
+  </nav>{% endif %}
+  {% if not draft and not conflict and not rr.library %}<div class="st-alert">
     {% if rr.shortlist %}خيارات جولة الحسم ثابتة وفق نتائج الجولة السابقة.{% else %}تُحفظ الاختيارات كما ظهرت للمصوّتين. لتعديل الرموز، أنشئ مسودة جديدة من إدارة الجولات.{% endif %}
   </div>{% endif %}
   {% block studio_body %}{% endblock %}

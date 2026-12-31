@@ -5,61 +5,40 @@
 <link rel="stylesheet" href="/static/styles/style.css">
 <link rel="stylesheet" href="/static/styles/final.css">
 <link rel="stylesheet" href="/static/styles/server.css">
-<link rel="stylesheet" href="/static/styles/headers.css?v=42"><script defer src="/static/app/headers.js?v=42"></script>
-<link rel="stylesheet" href="/static/styles/comparison.css?v=42">
+<link rel="stylesheet" href="/static/styles/headers.css?v=43"><script defer src="/static/app/headers.js?v=43"></script>
+<link rel="stylesheet" href="/static/styles/comparison.css?v=43">
 </head><body>
 <noscript>فعّل JavaScript لعرض الرموز والتصويت.</noscript>
 <header><div class="wrap mast"><div class="brand">{% include "logo.html" %}<strong>انسياب</strong></div>
 <nav aria-label="التنقل"><button data-do="home" data-id="home"><i data-u="grid"></i>التطبيقات</button>
+<button data-do="collections">مجموعاتي</button>
 <button data-do="summary" data-id="mine">تقييماتي</button>
 <button data-do="results" data-id="results"><i data-u="chart"></i>النتائج</button>
 {% if boot.canSee %}<button data-do="winners" data-id="winners">الفائزون</button>{% endif %}</nav>
 <div class="actions">
 <button id="tilesBtn" class="scheme tileSwitch" role="switch" data-do="tiles" aria-checked="true" aria-label="خلفية" hidden><span class="toggle"></span>خلفية</button>
 <button class="scheme" id="modeBtn" data-do="mode"></button><button class="iconBtn" data-do="help" aria-label="طريقة الاستخدام" title="طريقة الاستخدام"><i data-u="help"></i></button>
-<button class="primary" data-do="send" aria-label="إرسال النتائج"><i data-u="share"></i><span>مشاركة</span><b id="num"></b></button>
 <button class="accountButton" data-do="profile" title="الحساب والإدارة" aria-label="الحساب والإدارة">{% if user.portrait %}<img src="/accounts/avatar/" alt="">{% else %}{{user.get_short_name|default:user.username|slice:":1"}}{% endif %}</button></div></div></header>
 <section class="roundbar"><div class="wrap"><select id="roundSelect" title="اختيار الجولة" aria-label="اختيار الجولة">{% for r in rounds %}<option value="{{r.pk}}" {% if rr.pk == r.pk %}selected{% endif %}>{{r.title}} · {{r.get_status_display}}</option>{% endfor %}</select>
 {% if rr.shortlist %}<b>تصفية</b>{% endif %}<span id="resume"></span>
 {% if user.is_superuser %}
 {% include "adaptive_menu.html" with menu_title="الإدارة" %}
 <div data-section-links class="admin-actions">
-{% if rr.status == "draft" and not rr.shortlist %}<a href="/studio/{{rr.pk}}/">استوديو التصميم</a><a class="menu-only" href="/studio/{{rr.pk}}/styles/">الأنماط المشاركة</a><a class="menu-only" href="/studio/{{rr.pk}}/applications/new/">إضافة تطبيق</a>{% endif %}
-{% if rr.status == "draft" and not rr.shortlist %}<a class="new-style" href="/studio/{{rr.pk}}/new/">＋ إنشاء نمط</a>{% else %}<button class="new-style text" data-do="newStyle">＋ إنشاء نمط</button>{% endif %}
-<a class="admin-link" href="/manage/">الجولات والتصميم</a><a class="user-link" href="/accounts/users/">المستخدمون</a><a class="menu-only" href="/accounts/invitations/">الدعوات</a></div>{% endif %}
+<a class="new-style" href="/design-system/">نظام التصميم</a>
+<a class="admin-link" href="/manage/">الجولات</a><a class="user-link" href="/accounts/users/">المستخدمون</a><a class="menu-only" href="/accounts/invitations/">الدعوات</a></div>{% endif %}
 </div></section>
 <div id="storageMsg" class="info" hidden>تعذّر تذكّر إعدادات العرض في هذا المتصفح.</div>
 {% if rr.status == 'draft' %}<div class="info">معاينة خاصة بالمدير. يفتح الحفظ عند بدء التصويت.</div>{% elif rr.status == 'closed' %}<div class="info">أُغلقت هذه الجولة. اختياراتك للقراءة فقط.</div>{% endif %}
 <main id="main"></main><dialog id="modal" aria-labelledby="modalTitle"></dialog><div id="toast" role="status" aria-live="polite" hidden></div>
 <input type="file" id="files" hidden multiple accept=".json,.txt,application/json,text/plain">
 <form id="signout" method="post" hidden action="/accounts/logout/">{% csrf_token %}</form>
-{% if user.is_superuser %}
-<template id="style-form"><p class="small">تُنسخ التطبيقات والرموز ولوحات الألوان إلى مسودة مستقلة. تبقى نتائج الجولة الحالية كما هي.</p>
-<form method="post" class="quickDesign" action="/design/{{rr.pk}}/">{% csrf_token %}
-<label>اسم المسودة الجديدة<input type="text" required name="title" maxlength="120" value="{{rr.title|truncatechars:100}} · تطوير الرموز"></label>
-<button class="primary" type="submit">إنشاء مسودة وفتح مصمّم النمط</button></form><a href="/manage/" class="text offlineLink">متابعة مسودة موجودة</a>
-</template>
-{% endif %}
 {{ boot|json_script:"boot" }}
-<script src="/static/app/decoder.js"></script>
-<script src="/static/app/viewer.js"></script>
-<script src="/static/app/resources.js"></script>
-<script src="/static/app/geometry.js"></script>
-<script src="/static/app/alternative.js"></script>
-<script src="/static/app/forms.js"></script>
-<script src="/static/app/fresh.js"></script>
-<script src="/static/app/render.js"></script>
-<script src="/static/app/data.js"></script>
-<script src="/static/app/modelpaint.js"></script>
-<script src="/static/app/naht-paint.js"></script>
-<script src="/static/app/ink.js"></script>
-<script src="/static/app/relief.js"></script>
-<script src="/static/app/artwork.js?v=42"></script>
-<script src="/static/app/session.js?v=42"></script>
-<script src="/static/app/personal.js?v=42"></script>
-<script src="/static/app/shell.js?v=42"></script>
-<script src="/static/app/ballot.js?v=42"></script>
-<script src="/static/app/results.js?v=42"></script>
-<script src="/static/app/comparison.js?v=42"></script>
-<script src="/static/app/controller.js?v=42"></script>
+{% include 'artwork_scripts.html' %}
+<script src="/static/app/collections.js?v=43"></script>
+<script src="/static/app/personal.js?v=43"></script>
+<script src="/static/app/shell.js?v=43"></script>
+<script src="/static/app/ballot.js?v=43"></script>
+<script src="/static/app/results.js?v=43"></script>
+<script src="/static/app/comparison.js?v=43"></script>
+<script src="/static/app/controller.js?v=43"></script>
 </body></html>

@@ -160,6 +160,30 @@ class PreviewBrowser(StaticLiveServerTestCase):
         self.act("personalPreview")
         self.assertEqual(self.tile(3).locator(".neutralIcon").count(), 0)
 
+    def test_classic_controls(self):
+        p = self.page
+        self.assertEqual(p.locator('[data-do=send], #num, [data-do=oldOrder]').count(), 0)
+        self.act("theme", "classic")
+        order = p.locator('[data-do=compareMode] + [data-do=oldOrder]')
+        self.assertEqual(order.inner_text().strip(), "")
+        self.assertEqual(p.locator(".legacyLine").count(), 0)
+        order.focus()
+        p.keyboard.press("Enter")
+        self.assertEqual(order.get_attribute("aria-pressed"), "true")
+        p.reload()
+        self.assertEqual(order.get_attribute("aria-pressed"), "true")
+        for width in VIEWPORTS:
+            p.set_viewport_size({"width": width, "height": 844})
+            self.assertTrue(p.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+            self.assertTrue(order.is_visible())
+            folder = os.getenv("INS_RELEASE_OUTPUT")
+            if folder and width in (390, 1366):
+                p.screenshot(path=Path(folder, f"classic-{width}.png"), animations="disabled")
+        order.click()
+        self.assertEqual(order.get_attribute("aria-pressed"), "false")
+        self.act("theme", "odoo")
+        self.assertFalse(order.count())
+
     def snapshots(self, stage, total):
         p = self.page
         folder = os.getenv("INS_PREVIEW_OUTPUT")
@@ -285,8 +309,10 @@ class PreviewBrowser(StaticLiveServerTestCase):
         p = self.page = self.new_page(self.user, touch=True)
 
         def snapshot():
-            paths = ["results/", "export/mine/json/", "export/mine/csv/"]
-            responses = [self.client.get(f"/rounds/{self.rr.pk}/{path}") for path in paths]
+            manager = Client()
+            manager.force_login(self.admin)
+            paths = ["results/", "export/all/json/", "export/all/csv/"]
+            responses = [manager.get(f"/rounds/{self.rr.pk}/{path}") for path in paths]
             self.assertEqual([r.status_code for r in responses], [200]*3)
             return list(Ballot.objects.values()), list(Event.objects.values()), [r.content for r in responses]
 
@@ -487,3 +513,113 @@ class PreviewBrowser(StaticLiveServerTestCase):
         # navigation link to move out of the closed dialog and become usable.
         admin.locator(".roundbar [data-section-links] .admin-link").wait_for(state="visible")
         self.assertTrue(admin.locator("#mobileMenuButton").is_hidden())
+
+    def capture_release(self, page, name):
+        folder = os.getenv("INS_RELEASE_OUTPUT")
+        for width in (320, 390, 768, 1366, 1920):
+            page.set_viewport_size({"width": width, "height": 844})
+            page.evaluate("document.fonts.ready")
+            page.wait_for_timeout(130)
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
+                            f"{name}, {width}")
+            if folder and width in (390, 1366):
+                page.screenshot(path=Path(folder, f"{name}-{width}.png"), animations="disabled")
+
+    def test_design_and_sparse_round(self):
+        p = self.new_page(self.admin)
+        p.goto(self.live_server_url + "/design-system/")
+        p.locator(".st-tile").first.wait_for()
+        self.capture_release(p, "applications")
+        p.get_by_role("link", name="الأنماط", exact=True).first.click()
+        p.locator(".design-cards").wait_for()
+        self.capture_release(p, "styles")
+        p.goto(self.live_server_url + "/manage/?source=work")
+        form = p.locator("form.settings").first
+        form.locator('[name=title]').fill("اختبار التطبيقات")
+        form.locator('[data-apps] [data-all=no]').click()
+        for value in ["8", "34"]:
+            form.locator(f'[name=apps][value="{value}"]').check()
+        form.locator('[value=new]').click()
+        p.wait_for_url(self.live_server_url + "/manage/")
+        rr = Round.objects.get(title="اختبار التطبيقات")
+        p.goto(self.live_server_url + f"/?round={rr.pk}")
+        p.locator(GRID).first.wait_for()
+        self.assertEqual(p.locator(GRID).count(), 2)
+        p.locator('[data-do=theme][data-val=classic]').click()
+        p.locator('[data-do=oldOrder]').click()
+        self.assertEqual(p.locator(GRID).count(), 2)
+        p.locator(GRID).first.click()
+        p.locator(".intro").wait_for()
+
+    def test_version_publication(self):
+        page = self.new_page(self.admin)
+        page.goto(self.live_server_url + "/design-system/styles/")
+        page.locator('form[action*="/styles/nuqta/versions/"] button').click()
+        page.get_by_role("link", name="إعدادات النمط").first.click()
+        page.locator('[name=name]').fill("نقوش")
+        page.locator("#st-style button.primary").first.click()
+        page.locator('a[href="/design-system/styles/nuqta/versions/"]').first.click()
+        page.locator('[value=approve]').click()
+        page.locator('[value=publish]').wait_for()
+        self.capture_release(page, "edition")
+        page.once("dialog", lambda d: d.accept())
+        page.locator('[value=publish]').click()
+        page.locator('[value=start]').first.wait_for()
+        from ballots.design import published
+        self.assertEqual(published().style_versions["nuqta"], 2)
+        self.assertEqual(published().catalog["styles"]["nuqta"]["name"], "نقوش")
+
+    def test_idea_tab(self):
+        p = self.new_page(self.admin)
+        p.goto(self.live_server_url + "/design-system/")
+        p.locator('.design-tabs a[href*="ideas"]').click()
+        p.locator('select[name=app]').select_option("14")
+        p.locator(".idea-filters button").click()
+        p.wait_for_url("**/ideas/?app=14*")
+        self.assertEqual(p.locator(".idea-card").count(), 5)
+        self.capture_release(p, "ideas")
+        p.locator("#st-search").fill("xyzzy")
+        p.locator("#st-none").wait_for()
+        p.locator("#st-search").fill("")
+        p.locator(".idea-card").first.locator('a[href*="/batch/"]').click()
+        self.assertEqual(p.locator('[name=idea]').input_value(), "1")
+
+    def test_persistent_groups(self):
+        from ballots.models import Collection, CollectionIcon
+        for n, style in [(9, "v1"), (14, "naht"), (8, "nuqta")]:
+            self.submitted(n, style)
+        p = self.page
+        p.reload()
+        self.act("personalPreview")
+        self.act("saveSelection")
+        p.locator('#saveSelection input[name=title]').fill("الهوية الأولى")
+        p.locator('#saveSelection [type=submit]').click()
+        p.locator('a[href^="/collections/"]').first.click()
+        p.locator("#setGrid button").first.wait_for()
+        self.assertEqual(p.locator(".set-muted").count(), 71)
+        self.assertEqual(CollectionIcon.objects.count(), 3)
+        self.capture_release(p, "collection")
+        p.locator("#setGrid button").nth(2).click()
+        p.locator("#setStyles").select_option("classic")
+        p.locator("#setColors [data-hex]").first.fill("#112233")
+        p.locator("#setCommit").click()
+        p.locator("#modal").wait_for(state="hidden")
+        self.assertEqual(CollectionIcon.objects.count(), 4)
+        p.reload()
+        p.locator("#setGrid button").nth(2).click()
+        self.assertEqual(p.locator("#setColors [data-hex]").first.input_value(), "#112233")
+        p.once("dialog", lambda d: d.accept())
+        p.locator("#setRemove").click()
+        p.locator("#modal").wait_for(state="hidden")
+        self.assertEqual(CollectionIcon.objects.count(), 3)
+        self.assertEqual(Ballot.objects.count(), 3)
+        p.goto(self.live_server_url + "/collections/")
+        p.locator('[data-collection=rename]').click()
+        p.locator('[name=name]').fill("المبيعات")
+        p.locator('[type=submit]').last.click()
+        p.get_by_role("heading", name="المبيعات").wait_for()
+        p.locator('[data-collection=delete]').click()
+        p.locator('[type=submit]').last.click()
+        p.locator('.set-empty').wait_for()
+        self.assertEqual(Collection.objects.count(), 0)
+        self.assertEqual(Ballot.objects.count(), 3)
