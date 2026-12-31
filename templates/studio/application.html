@@ -30,8 +30,14 @@
 <nav class="st-tabs" aria-label="اختيار النمط">
   {% for s,title in style_list %}<a href="{% url 'studio_app' rr.pk s app.id %}" {% if s == key %}aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
 </nav>
-<div class="st-two st-app-workspace">
-  <section class="card st-panel">
+{% if pack %}
+<nav class="st-tabs" aria-label="نوع الرسم" data-art-tabs>
+  <button type="button" class="btn" aria-pressed="false" data-panel="native">أيقونة النمط</button>
+  <button type="button" class="btn primary" aria-pressed="true" data-panel="design">الأفكار والرموز</button>
+</nav>
+{% endif %}
+<div class="{% if not pack %}st-two {% endif %}st-app-workspace">
+  <section class="card st-panel" data-pane="native" {% if pack %}hidden{% endif %}>
     <h2>أيقونة النمط · {{ style.name }}</h2>
     <div class="st-focus" data-native-preview>{% include 'studio/art.html' %}<strong>{{ art.label }}</strong></div>
     {% if draft %}
@@ -46,12 +52,13 @@
       <div class="st-row st-actions"><button class="btn primary">حفظ الرمز الأساسي</button>{% if can_reset %}<a class="btn st-remove" href="{% url 'studio_native_reset' rr.pk key app.id %}">إزالة التخصيص</a>{% endif %}</div>
     </form>
     {% else %}
+    {% if pack %}<a class="btn" href="{% url 'design_packs' %}?pack={{ pack }}&amp;style={{ key }}">بيانات الحزمة وتحديثها</a>{% endif %}
     <p>هذا الأصل محفوظ ضمن مكتبة {{ style.name }}. يمكنك رفع بديل خاص بك في نسخة مشتقّة من النمط، أو إضافة رمز جديد لإحدى الأفكار.</p>
     <a class="btn primary" href="{% url 'studio_style_new' rr.pk %}?source={{ style.engine }}">إنشاء نمط مشتق</a>
     {% endif %}
     {% endif %}
   </section>
-  <section class="st-ideas" data-app="{{ app.id }}" data-style="{{ key }}">
+  <section class="st-ideas" data-pane="design" data-app="{{ app.id }}" data-style="{{ key }}">
     <div class="st-head">
       <div><h2>الأفكار والرموز</h2><p>تُشارك الأفكار والخيارات بين الأنماط.</p></div>
       {% if draft %}<div class="st-row"><a class="btn primary" href="{% url 'studio_batch' rr.pk key app.id %}">＋ إضافة رموز لكل الأنماط</a><a class="btn" href="{% url 'studio_idea_new' rr.pk key app.id %}">＋ فكرة جديدة</a></div>{% endif %}

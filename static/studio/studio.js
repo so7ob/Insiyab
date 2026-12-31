@@ -323,6 +323,7 @@
     });
   }
   engine?.addEventListener("change", refresh);
+  document.documentElement.addEventListener("art-tab", refresh);
   const observer = new MutationObserver(refresh);
   observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-mode"]});
   refresh();
@@ -385,3 +386,16 @@
   }
 })();
 
+
+document.querySelector('[data-art-tabs]')?.addEventListener('click', event => {
+  const button = event.target.closest('[data-panel]');
+  if (!button) return;
+  for (const tab of event.currentTarget.querySelectorAll('button')) {
+    tab.setAttribute('aria-pressed', String(button === tab));
+    tab.classList.toggle('primary', button === tab);
+  }
+  for (const pane of document.querySelectorAll('.st-app-workspace [data-pane]')) {
+    pane.hidden = pane.dataset.pane !== button.dataset.panel;
+  }
+  document.documentElement.dispatchEvent(new Event('art-tab'));
+});

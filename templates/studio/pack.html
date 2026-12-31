@@ -1,0 +1,20 @@
+{% extends 'studio/base.html' %}
+{% block studio_body %}
+<div class="st-head"><div><h2>{{ pack.metadata.app.name }} · {{ selected }} · {{ pack.revision }}</h2>
+<p>٥ أفكار · ٢٠ بديلًا · أصل واحد{% if key == 'naht' %} · ٢١ مجسّمًا{% endif %} · {% if failures %}الملفات غير مكتملة{% else %}البصمات مطابقة{% endif %}</p></div>
+<a class="btn" href="{% url 'design_packs' %}">العودة إلى الحزم</a></div>
+<nav class="st-tabs" aria-label="النمط">{% for k,name in choices %}<a href="?pack={{ pack.sha }}&amp;style={{ k }}" {% if key == k %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+{% if failures %}<div class="st-alert">ملفات مفقودة أو غير مطابقة · {{ failures|join:" · " }}</div>{% endif %}
+<div class="pack-items">
+{% for row in rows %}
+<article class="card st-panel">
+  {% if row.missing %}<span>غير متاح</span>{% else %}<img loading="lazy" data-art data-url="{{ row.src }}" data-dark="{{ row.dark }}" src="{{ row.src }}" alt="{{ row.name }}">{% endif %}
+  <h3>{{ row.name }}</h3><p>{% if row.slot == 'native' %}أيقونة النمط{% else %}<bdi>{{ row.slot }}</bdi>{% endif %} · {{ row.item.revision }}{% if row.item.model %} · GLB{% endif %}</p>
+  <details><summary>بيانات الرسم</summary><bdi>{{ row.item.id }}</bdi><p>{{ row.item.geometryNote }} {{ row.item.layerLabels|join:" · " }}</p><code>{{ row.item.preview.sha256 }}</code></details>
+</article>
+{% endfor %}
+</div>
+<details class="card st-panel pack-upload"><summary>التراخيص والمصدر</summary>
+<code>{{ pack.sha }}</code>
+{% for file,text in pack.licenses.items %}<h3>{{ file }}</h3><pre dir="auto">{{ text }}</pre>{% endfor %}</details>
+{% endblock %}
