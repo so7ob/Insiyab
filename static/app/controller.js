@@ -32,7 +32,6 @@ document.addEventListener('click',e=>{
   case 'home':if(dialog==='archived')hide();canLeave(()=>home(route==='vote'));break;
   case 'results':canLeave(results);break;
 
-  case 'collections':canLeave(()=>location.assign('/collections/'));break;
   case 'saveSelection':savePersonalPreview();break;
   case 'personalPreview':
    if(route!=='home')break;
@@ -66,7 +65,6 @@ document.addEventListener('click',e=>{
   case 'save':commit();break;
   case 'summary':canLeave(summary);break;
   case 'winners':canLeave(winners);break;
-  case 'profile':canLeave(profile);break;
   case 'finalist':explicitPick=isOpen;choose(copy(boot.shortlist[activeId][+v]));break;
   case 'discard':
     if(!dirty&&!unfinished(activeId)){home(true);break}
@@ -113,9 +111,27 @@ window.addEventListener('beforeunload',e=>{if(route==='vote'&&dirty){e.preventDe
 query('[data-u]').forEach(el=>el.innerHTML=ui(el.dataset.u));
 scheme();
 const params=new URLSearchParams(location.search);
-const openPage={results,winners,mine:summary}[params.get('page')];
+const screens={results,winners,mine:summary};
+const openPage=screens[params.get('page')];
+// Normal links still support opening a new tab. In this tab, protect pending drafts.
+$('sidebar').addEventListener('click',event=>{
+ const link=event.target.closest('a');
+ if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ const view=link.dataset.view;
+ canLeave(()=>{
+  if(visibleStyles.length&&view==='home')home(route==='vote');
+  else if(visibleStyles.length&&Object.hasOwn(screens,view))screens[view]();
+  else location.assign(link.href)
+ })
+});
+$('signout').addEventListener('submit',event=>{
+ if(!submitting&&!(route==='vote'&&dirty))return;
+ event.preventDefault();
+ canLeave(()=>$('signout').requestSubmit())
+});
 if(!visibleStyles.length){
- query('header nav button,#tilesBtn').forEach(el=>el.hidden=true);
+ $('tilesBtn').hidden=true;
  main.innerHTML='<div class="wrap"><div class="box empty"><h2>لا توجد أنماط متاحة في هذه الجولة</h2><p>اختر جولة أخرى من القائمة أو فعّل نمطًا في استوديو التصميم.</p></div></div>';
 }else if(typeof openPage==='function'&&[results,winners,summary].includes(openPage))openPage();
 else if(eligibleApps.some(a=>a.id===+params.get('app')))begin(+params.get('app'));

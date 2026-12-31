@@ -1,35 +1,68 @@
 (() => {
-  const trigger = document.getElementById('mobileMenuButton');
+  const panel = document.getElementById('sidebar');
+  if (!panel) return;
+  const opener = document.getElementById('mobileMenuButton');
   const drawer = document.getElementById('sectionMenu');
-  const links = document.querySelector('[data-section-links]');
-  if (!links || !trigger || !drawer?.showModal) return;
-  const slot = document.createComment('section navigation');
-  links.before(slot);
-  const narrow = matchMedia('(max-width: 960px)');
+  const toggle = document.getElementById('sideToggle');
+  const mobile = matchMedia('(max-width: 1199px)');
+  const root = document.documentElement;
+  const key = 'insiyab-sidebar';
+  let compact = false;
+  try { compact = localStorage.getItem(key) === 'compact'; } catch {}
+
+  function updateWidth() {
+    const folded = !mobile.matches && compact;
+    root.classList.toggle('side-compact', folded);
+    toggle.setAttribute('aria-expanded', String(!folded));
+    toggle.title = folded ? 'توسيع القائمة' : 'طي القائمة';
+    toggle.setAttribute('aria-label', toggle.title);
+  }
   function layout() {
     if (drawer.open) drawer.close();
-    trigger.hidden = !narrow.matches;
-    if (narrow.matches) drawer.querySelector('[data-menu-panel]').append(links);
-    else slot.after(links);
+    const overlay = mobile.matches && !!drawer.showModal;
+    opener.hidden = !overlay;
+    if (overlay) drawer.append(panel);
+    else drawer.before(panel);
+    updateWidth();
   }
-  trigger.addEventListener('click', () => {
+  toggle.addEventListener('click', () => {
+    compact = !compact;
+    updateWidth();
+    try { localStorage.setItem(key, compact ? 'compact' : 'expanded'); } catch {}
+  });
+  opener.addEventListener('click', () => {
     drawer.showModal();
-    trigger.setAttribute('aria-expanded', 'true');
+    opener.setAttribute('aria-expanded', 'true');
+    drawer.querySelector('[data-close-menu]').focus({preventScroll: true});
+    panel.querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest'});
   });
-  drawer.addEventListener('close', () => trigger.setAttribute('aria-expanded', 'false'));
+  drawer.addEventListener('close', () => opener.setAttribute('aria-expanded', 'false'));
   drawer.addEventListener('click', event => {
-    // Close the drawer before a command opens the normal application dialog.
-    const rect = drawer.getBoundingClientRect();
-    if (event.target.closest('a,button') || (event.target === drawer &&
-        (event.clientX < rect.left || event.clientX > rect.right ||
-         event.clientY < rect.top || event.clientY > rect.bottom))) drawer.close();
+    if (event.target === drawer || event.target.closest('a,[data-close-menu],#signout button')) drawer.close();
   });
-  narrow.addEventListener('change', layout);
+  mobile.addEventListener('change', layout);
   layout();
+
+  // The launcher also redraws artwork and persists its theme in controller.js.
+  if (!document.body.classList.contains('launcher-page')) {
+    const mode = document.getElementById('modeBtn');
+    const describe = () => {
+      const dark = root.dataset.mode === 'dark';
+      mode.title = dark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن';
+      mode.setAttribute('aria-label', mode.title);
+      mode.setAttribute('aria-pressed', String(dark));
+    };
+    mode.addEventListener('click', () => {
+      root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
+      describe();
+      try { localStorage.setItem('insiyab-mode', root.dataset.mode); } catch {}
+    });
+    describe();
+  }
 })();
 
 document.addEventListener('submit',event=>{
-  if(!event.target.matches('form[action^="/accounts/logout/"]'))return;
+  if(event.defaultPrevented || !event.target.matches('form[action^="/accounts/logout/"]'))return;
   try{
     for(const key of Object.keys(sessionStorage)){
       if(key.startsWith('insiyab-preview:'))sessionStorage.removeItem(key)

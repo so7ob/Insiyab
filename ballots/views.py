@@ -56,6 +56,10 @@ def rounds(user):
     return qs
 
 
+def default_round(qs):
+    return qs.filter(status="open").first() or qs.filter(status="closed").first() or qs.first()
+
+
 def get_round(request, rid, write=False):
     if not 0 < rid < 2**63:
         raise Http404
@@ -97,7 +101,12 @@ def launcher(request):
             raise Http404()
         rr = get_round(request, int(rid))
     else:
-        rr = qs.filter(status="open").first() or qs.filter(status="closed").first() or qs.first()
+        rr = default_round(qs)
+    # Keep navigation back to a chosen round without changing how / selects a round.
+    if rid and request.session.get("sidebar_round") != rr.pk:
+        request.session["sidebar_round"] = rr.pk
+    elif not rid:
+        request.session.pop("sidebar_round", None)
     if not rr:
         return render(request, "empty.html")
     mine = [record(row) for row in rr.votes.filter(user=user).order_by("-modified")]
