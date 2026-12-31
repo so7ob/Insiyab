@@ -47,9 +47,7 @@ def start(work, key, actor, number):
                                        catalog=isolate(work.catalog, key))
 
 
-def record_edits(work, actor, new_key=None):
-    if new_key:
-        start(work, new_key, actor, 1)
+def record_edits(work):
     for edition in StyleEdition.objects.filter(state="draft"):
         if edition.key in work.catalog["styles"]:
             snapshot = isolate(work.catalog, edition.key)
@@ -123,16 +121,18 @@ def shared_release(work, previous):
                 _clear_art(app, key)
                 for extra in app.get("extras", {}).values():
                     extra.get("byStyle", {}).pop(key, None)
+    pending = set(StyleEdition.objects.exclude(state="published").values_list("key", flat=True))
     for key in list(target["styles"]):
         enabled = target["styles"][key]["enabled"]
         overlay(target, previous.catalog, key)
-        target["styles"][key]["enabled"] = enabled
+        if key not in pending:
+            target["styles"][key]["enabled"] = enabled
     if not any(s["enabled"] for s in target["styles"].values()):
         raise ValueError("اختر نمطًا منشورًا واحدًا على الأقل.")
     return target
 
 
-def publish_style(work, edition, actor):
+def publish_style(edition, actor):
     from .design import published
     previous = published()
     target = previous.catalog
@@ -198,7 +198,7 @@ def history(request, key):
             head.save()
             action = "إعادة للتحرير"
         elif op == "publish" and head and head.state == "approved":
-            publish_style(work, head, request.user)
+            publish_style(head, request.user)
             action = "نشر"
         else:
             return render(request, "studio/conflict.html", {"rr": work, "conflict": True}, status=409)

@@ -370,7 +370,7 @@ def _commit(request, rr, text, view, *args):
     action = (text + " " + " · ".join(detail))[:240]
     if rr.pk == "work":
         from .editions import record_edits
-        record_edits(rr, request.user)
+        record_edits(rr)
         DesignEvent.objects.create(actor=request.user, action=action)
     else:
         Event.objects.create(election=rr, actor=request.user, action=action)

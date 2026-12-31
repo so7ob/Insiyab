@@ -107,7 +107,7 @@ def versions(request):
         )
         action = f"نُشر الإصدار {version.pk} في المكتبة الشخصية."
     elif op in ("restore", "import"):
-        if StyleEdition.objects.exclude(state="published").exists():
+        if StyleEdition.objects.filter(key__in=work.catalog["styles"]).exclude(state="published").exists():
             messages.error(request, "حافظنا على الإصدارات المفتوحة. أكمل نشرها قبل استبدال المكتبة كاملة.")
             return redirect("design_versions")
         value = request.POST.get("item", "")
@@ -120,7 +120,9 @@ def versions(request):
         DesignVersion.objects.create(
             catalog=work.catalog, description="نسخة العمل قبل الاستعادة", actor=request.user
         )
+        # Imports cannot re-open or overwrite already published editions.
         work.catalog = item.catalog
+        editions.record_edits(work)
         label = "الإصدار" if op == "restore" else "الجولة"
         action = f"نُسخت تصاميم {label} {item.pk} إلى نسخة العمل. لم يتغير الإصدار المنشور."
     else:

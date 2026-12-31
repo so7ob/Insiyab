@@ -146,6 +146,9 @@ def style_delete(request, rr, key):
             removed.extend(_urls(versions.pop(key, {})))
             if not versions:
                 extra.pop("byStyle", None)
+    if rr.pk == "work":
+        # A confirmed removal discards only that style's unpublished draft.
+        StyleEdition.objects.filter(key=key).exclude(state="published").delete()
     del rr.catalog["styles"][key]
     return _finish(
         request,
