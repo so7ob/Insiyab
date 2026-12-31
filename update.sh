@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# In-place application upgrade for an existing managed Insiyab V4.0, V4.1 or V4.2 installation.
+# In-place application upgrade for an existing managed Insiyab V4.0 through V4.3 installation.
 # Applies the reviewed additive ballots migrations after the backup. Never runs install.sh,
 # package managers, seeders or proxy configuration. Rollback only switches the app.
 set -Eeuo pipefail
@@ -44,6 +44,8 @@ for line in manifest.decode('utf-8').splitlines():
 required = {'update.sh', 'manage.py', 'ops.sh', 'scripts/common.sh', 'requirements.txt',
             'config/wsgi.py', 'catalog/initial.json', 'ballots/studio.py', 'ballots/preview.py',
             'static/app/personal.js', 'static/app/neutral.svg', 'templates/launcher.html'}
+required.update({'templates/navigation.html', 'templates/navigation_assets.html',
+                 'ballots/templatetags/navigation.py', 'static/app/headers.js', 'static/styles/headers.css'})
 required.update({'ballots/design.py', 'ballots/editions.py', 'ballots/collections.py',
                  'ballots/ideas.py', 'templates/collections/detail.html',
                  'static/app/collection_editor.js', 'static/app/collections.js'})
@@ -99,7 +101,7 @@ if cmp -s "$OLD/SHA256SUMS" "$BASE/SHA256SUMS" &&
     exit 0
 fi
 
-APP_RELEASE=$(mktemp -d "$ROOT/releases/4.3-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
+APP_RELEASE=$(mktemp -d "$ROOT/releases/4.3.1-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
 chmod 0755 "$APP_RELEASE"
 NEXT="$ROOT/.next-${APP_RELEASE##*/}"
 switch_to() {
@@ -173,4 +175,4 @@ systemctl start insiyab
 check_site
 systemctl is-active --quiet insiyab
 trap - EXIT INT TERM HUP
-msg "اكتمل تحديث انسياب إلى V4.3. الإصدار السابق محفوظ في $OLD"
+msg "اكتمل تحديث انسياب إلى V4.3.1. الإصدار السابق محفوظ في $OLD"

@@ -1,12 +1,12 @@
-# دليل تثبيت وتشغيل انسياب 4.3 على Debian 12
+# دليل تثبيت وتشغيل انسياب 4.3.1 على Debian 12
 
-## تحديث تثبيت قائم من V4.2 أو V4.1 أو V4.0
+## تحديث تثبيت قائم من V4.3 أو V4.2 أو V4.1 أو V4.0
 
 طابق بصمة الأرشيف أولًا مع بصمة الإصدار. فكّ الحزمة في مكان مستقل على خادم Debian 12. يلزم تثبيت مُدار بخدمة عاملة عبر HTTPS. احجز فترة توقف قصيرة وتأكد من مساحة كافية للنسخة الاحتياطية والإصدار الجديد.
 
 ```bash
-unzip Insiyab-V4.3-Debian12.zip
-cd Insiyab-V4.3
+unzip Insiyab-V4.3.1-Debian12.zip
+cd Insiyab-V4.3.1
 sha256sum --check --strict --quiet SHA256SUMS &&
   sudo bash update.sh --check &&
   sudo bash update.sh &&

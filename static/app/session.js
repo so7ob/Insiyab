@@ -175,13 +175,6 @@ function resumeButton(){
  const last=lastEdited();
  $('resume').innerHTML=last&&route!=='vote'?`<button class="text" data-do="app" data-index="${last.appId}">${last.draft?'متابعة':'آخر اختيار'} · ${app(last.appId)}</button>`:''
 }
-function profile(){
- show('profile','حسابي',`<h3>${E(boot.name)}</h3><p class="small">${boot.admin?'مدير النظام':boot.staff?'مشرف النتائج':'مشارك'}</p>
- <div class="profileLinks"><a href="/accounts/profile/">بيانات الحساب وكلمة المرور</a>
- ${boot.admin?'<a href="/manage/">الجولات</a><a href="/design-system/">نظام التصميم</a><a href="/accounts/users/">المستخدمون</a><a href="/accounts/invitations/">إرسال دعوة</a>':''}
- <button class="ghost" type="submit" form="signout">تسجيل الخروج</button></div>`)
-}
-
 function notify(t){
  const n=$('toast'); if(n.parentElement!==(modal.open?modal:document.body))(modal.open?modal:document.body).append(n);
  clearTimeout(toastTimer);n.textContent=t;n.hidden=false;toastTimer=setTimeout(()=>n.hidden=true,3900)
@@ -198,7 +191,12 @@ function header(page){
  tilesBtn.setAttribute('aria-checked',String(!tilesBtn.hidden&&prefs.tiles));
  tilesBtn.title=prefs.tiles?'إخفاء خلفية الرموز':'إظهار خلفية الرموز';
  $('toast').hidden=true;
- for(const b of query('nav button')){const act=b.dataset.id===(page==='vote'?'home':page);b.classList.toggle('active',act);act?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
+ for(const link of query('[data-section-links] a')){
+  if(link.dataset.view===(page==='vote'?'home':page)){
+   link.setAttribute('aria-current','page');
+   $('sectionTitle').textContent=link.getAttribute('aria-label')
+  }else link.removeAttribute('aria-current')
+ }
  window.scrollTo(0,0)
 }
 function hide(){

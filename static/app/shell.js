@@ -5,7 +5,6 @@ const scheme=()=>{
  const b=$('modeBtn');
  b.setAttribute('aria-label',night?'التبديل إلى الوضع الفاتح':'التبديل إلى الوضع الداكن');
  b.title=b.getAttribute('aria-label');b.setAttribute('aria-pressed',night);
- b.innerHTML=ui(night?'sun':'moon')+`<span>${night?'فاتح':'داكن'}</span>`
 };
 Object.assign(paths,{find:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',cube:'M2.5 6.5L12 1.5L21.5 6.5V17.5L12 22.5L2.5 17.5ZM2.5 6.5L12 11.8L21.5 6.5M12 11.8V22',minus:'M5 12H19',next:'M14 5L7 12L14 19',flip:'M17 4L21 8L17 12M21 8H7A4 4 0 0 0 7 16H18M7 12L3 16L7 20'});
 const normalizeQuery=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0640\s\-\u200c]/g,'').replace(/ة/g,'ه').replace(/ى/g,'ي');
