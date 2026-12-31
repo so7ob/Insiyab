@@ -137,7 +137,6 @@ class PreviewBrowser(StaticLiveServerTestCase):
         self.tile(1).click()
         p.locator('[data-do=star][data-key=icon][data-val="4"]').click()
         p.locator("#extra summary").click()
-        p.locator("details:has(#note) summary").click()
         p.locator("#note").fill("ملاحظة")
         self.back()
         p.reload()
