@@ -72,7 +72,7 @@ fi
 
 msg 'تجهيز متطلبات Debian'
 export DEBIAN_FRONTEND=noninteractive
-packages=(ca-certificates python3 python3-venv libpq5 nginx openssl curl rsync)
+packages=(nodejs ca-certificates python3 python3-venv libpq5 nginx openssl curl rsync)
 if ! command -v pg_lsclusters >/dev/null || ! compgen -G '/usr/lib/postgresql/*/bin/postgres' >/dev/null; then packages+=(postgresql); fi
 if [[ -n $EMAIL ]]; then packages+=(certbot); fi
 apt-get update

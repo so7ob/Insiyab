@@ -451,12 +451,22 @@ void main(){
   schedule()
  }
  function schedule(){if(!dead&&!raf)raf=requestAnimationFrame(draw)}
- function zoom(factor=1){if(Number.isFinite(factor)&&factor>0)zfactor=clamp(zfactor*factor,.48,2.7);schedule();return zfactor}
- function rotate(dx=0,dy=0){if(!Number.isFinite(dx)||!Number.isFinite(dy))return;yaw=(yaw+dx*deg)%(Math.PI*2);pitch=clamp(pitch+dy*deg,-1.56,1.56);schedule()}
- function reset(){yaw=phi;pitch=theta;zfactor=1;schedule()}
+ let endTimer;
+ function getViewState(){return Naht.view(yaw/deg%360,pitch/deg,zfactor)}
+ function setViewState(v){
+  const t=Naht.view(v.azimuthDeg,v.elevationDeg,v.zoom);
+  yaw=t.azimuthDeg*deg;pitch=t.elevationDeg*deg;zfactor=t.zoom;motion()
+ }
+ function motion(){
+  schedule();opts.onViewChange?.(getViewState());
+  clearTimeout(endTimer);endTimer=setTimeout(()=>{if(!pointers.size)opts.onViewEnd?.(getViewState())},160)
+ }
+ function zoom(factor=1){if(Number.isFinite(factor)&&factor>0)zfactor=clamp(zfactor*factor,.48,2.7);motion();return zfactor}
+ function rotate(dx=0,dy=0){if(!Number.isFinite(dx)||!Number.isFinite(dy))return;yaw=(yaw+dx*deg)%(Math.PI*2);pitch=clamp(pitch+dy*deg,-1.56,1.56);motion()}
+ function reset(){yaw=phi;pitch=theta;zfactor=1;motion()}
  function destroy(){
   if(dead)return;dead=true;
-  if(raf)cancelAnimationFrame(raf);observer?.disconnect();controller.abort();
+  clearTimeout(endTimer);if(raf)cancelAnimationFrame(raf);observer?.disconnect();controller.abort();
   for(const id of pointers.keys())if(cv.hasPointerCapture(id))cv.releasePointerCapture(id);
   pointers.clear();
   [cv.style.cursor,cv.style.touchAction,cv.style.userSelect]=original;
@@ -516,6 +526,6 @@ void main(){
   listen(cv,'webglcontextlost',e=>{e.preventDefault();const report=opts.onError;destroy();report?.(Error('WebGL context lost'))});
   if(typeof ResizeObserver==='function'){observer=new ResizeObserver(schedule);observer.observe(cv)}else listen(window,'resize',schedule);
   draw();
-  return {angle,destroy,rotate,reset,zoom,getZoom:()=>zfactor,isDragging:()=>pointers.size>0,setDark(v){dark=!!v;schedule()}}
+  return {getViewState,setViewState,angle,destroy,rotate,reset,zoom,getZoom:()=>zfactor,isDragging:()=>pointers.size>0,setDark(v){dark=!!v;schedule()}}
  }catch(e){destroy();throw e}
 }

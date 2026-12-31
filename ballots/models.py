@@ -226,3 +226,20 @@ class ArtworkImport(models.Model):
 
     class Meta:
         ordering = ["-pk"]
+
+
+class SavedView(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    fingerprint = models.CharField(max_length=64)
+    source = models.JSONField()
+    name = models.CharField(max_length=70)
+    favorite = models.BooleanField(default=False)
+    view = models.JSONField()
+    modified = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "fingerprint", "name"], name="named_scene_view"),
+            models.UniqueConstraint(fields=["owner", "fingerprint"], condition=Q(favorite=True),
+                                    name="one_favorite_scene_view"),
+        ]
