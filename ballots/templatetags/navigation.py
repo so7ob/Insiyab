@@ -1,4 +1,5 @@
 """The launcher and server-rendered pages share one role-aware set of links."""
+from django.conf import settings
 from django import template
 from django.urls import reverse
 
@@ -40,6 +41,8 @@ def navigation(context, launcher=False):
     if current:
         home += f"?round={current.pk}"
     links = [("home", "التطبيقات", home), ("collections", "مجموعاتي", reverse("collections"))]
+    if settings.INS_ICON_EDITOR:
+        links.append(("editor", "محرّر الرموز", reverse("editor")))
     if current:
         links += [("mine", "تقييماتي", home + "&page=mine"),
                   ("results", "النتائج", home + "&page=results")]
@@ -54,3 +57,8 @@ def navigation(context, launcher=False):
     title = next((label for key, label, url in links if key == active), "حسابي")
     return {"user": user, "links": links, "active": active, "title": title,
             "launcher": launcher, "csrf_token": context["csrf_token"]}
+
+
+@register.simple_tag
+def icon_editor():
+    return settings.INS_ICON_EDITOR

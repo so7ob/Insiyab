@@ -66,6 +66,7 @@
   if(!b)return;
   selected=b.dataset.slug;
   const a=index.get(selected);keep=items.get(selected);
+  const link=$('copyIcon');if(link){link.hidden=!keep;link.href="/editor/?group="+link.dataset.group+"&app="+encodeURIComponent(selected)}
   editing=keep?copy(keep.choice):original(a.id,prefs.theme);
   $('setError').textContent='';
   renderForm();editor.showModal()

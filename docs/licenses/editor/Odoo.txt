@@ -1,0 +1,15 @@
+ Figcraft, launcher and legacy screenshots. Additional icons sourced from Odoo (LGPL-3.0 community, Odoo S.A.).
+public/68-master.png https://raw.githubusercontent.com/odoo/odoo/master/addons/website_sale/static/description/icon.png
+public/67-17.0.png https://raw.githubusercontent.com/odoo/odoo/17.0/addons/membership/static/description/icon.png
+public/68-16.0.png https://raw.githubusercontent.com/odoo/odoo/16.0/addons/website_sale/static/description/icon.png
+public/69-master.png https://raw.githubusercontent.com/odoo/odoo/master/addons/website_blog/static/description/icon.png
+public/69-16.0.png https://raw.githubusercontent.com/odoo/odoo/16.0/addons/website_blog/static/description/icon.png
+public/70-master.png https://raw.githubusercontent.com/odoo/odoo/master/addons/website_forum/static/description/icon.png
+public/71-master.png https://raw.githubusercontent.com/odoo/odoo/master/addons/account/static/description/icon.png
+public/70-16.0.png https://raw.githubusercontent.com/odoo/odoo/16.0/addons/website_forum/static/description/icon.png
+public/72-master.png https://raw.githubusercontent.com/odoo/odoo/master/addons/spreadsheet/static/description/icon.png
+public/71-16.0.png https://raw.githubusercontent.com/odoo/odoo/16.0/addons/account/static/description/icon.png
+public/73-www.odoo.com.png https://www.odoo.com/web_studio/static/description/icon.png
+public/74-master.png https://raw.githubusercontent.com/odoo/odoo/master/addons/pos_restaurant/static/description/icon.png
+https://download.odoocdn.com/icons/industry_fsm/static/description/icon.png
+https://github.com/odoo/odoo/blob/master/LICENSE

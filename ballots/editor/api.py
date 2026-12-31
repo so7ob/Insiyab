@@ -6,14 +6,14 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ObjectDoesNotExist, RequestDataTooBig
 from django.db import IntegrityError, transaction
 from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from ..models import EditorReceipt, IconProject, IconRevision
 from ..naht import fingerprint
-from .sources import authorize, data_url, open_source, options, resolve
+from .sources import authorize, catalog, data_url, open_source, options, resolve
 from .svg import check, sanitize
 
 
@@ -30,6 +30,28 @@ def positive(pk):
     if type(pk) is not int or not 0 < pk < 2**63:
         raise Http404
     return pk
+
+
+@never_cache
+@login_required
+@require_GET
+def page(request):
+    enabled()
+    locator = dict(scope="library")
+    query = request.GET
+    if "round" in query:
+        try:
+            locator = dict(scope="round", **{"round":positive(int(query["round"]))})
+        except ValueError:
+            raise Http404
+    elif "work" in query:
+        if not request.user.is_superuser:
+            raise Http404
+        locator = dict(scope="work")
+    context = catalog(request, locator)
+    context.update(initial={k: query[k] for k in ("app","slot","style","project","group") if k in query},
+                   profile=reverse("profile"), user=request.user.pk)
+    return render(request, "editor.html", {"editor":context})
 
 
 def document(source, value):
