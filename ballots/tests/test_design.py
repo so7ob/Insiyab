@@ -60,8 +60,9 @@ class LibraryTests(TestCase):
                                         content_type="application/json")
             self.assertEqual(response.status_code, 200 if app == 14 else 400)
         self.assertEqual(self.client.get(reverse("results", args=[r.pk])).json()["count"], 1)
+        self.client.force_login(self.admin)
         for fmt in ("csv", "xlsx", "json"):
-            self.assertEqual(self.client.get(reverse("export", args=[r.pk, "mine", fmt])
+            self.assertEqual(self.client.get(reverse("export", args=[r.pk, "all", fmt])
                                              + "?app=14").status_code, 200)
 
     def test_design_management(self):

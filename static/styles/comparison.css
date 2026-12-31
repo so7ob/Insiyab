@@ -58,3 +58,10 @@
   .launchActions{gap:3px}
   .topNote .launchActions .switch button{padding-inline:4px}
 }
+.orderButton{display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;height:38px;padding:0;border:1px solid #9296aa47;border-radius:10px;color:var(--ink);background:var(--wash)}
+.orderButton:hover{border-color:var(--accent)}
+.orderButton[aria-pressed=true]{background:var(--accent);color:#fff}
+@media(max-width:580px){
+ .topNote:has(.orderButton) .launchActions{grid-column:1/-1;grid-row:auto}
+ .orderButton{height:34px;flex-basis:34px}
+}
