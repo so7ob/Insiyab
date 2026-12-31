@@ -1,0 +1,41 @@
+{% extends 'studio/base.html' %}{% load static %}
+{% block scripts %}{{ block.super }}<script defer src="{% static 'studio/packs.js' %}"></script>{% endblock %}
+{% block studio_body %}
+<div class="st-head">
+  <div><h2>حزم الرموز</h2><p>تغطية نسخة العمل · {{ complete }} من {{ total }} · {{ packs|length }} حزمة محفوظة</p></div>
+  <a class="btn" href="?verify=1">فحص بصمات الملفات</a>
+</div>
+<details class="card st-panel pack-upload">
+  <summary>استيراد حزمة أو تحديث إصدار</summary>
+  <p>اختر ملف ZIP واحدًا حتى ٣٩ ميغابايت. تحقّق من المصدر قبل التطبيق. تظل التعديلات قيد التطوير حتى الاعتماد والنشر.</p>
+  {% for edition in drafts %}<a class="st-tag" href="{% url 'edition_history' edition.key %}">{{ edition.key }} · {{ edition.number }} · {{ edition.get_state_display }}</a> {% endfor %}
+  <form id="packForm" method="post" enctype="multipart/form-data">
+    {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+    <div class="st-row">
+      <label>الحزمة<input required type="file" name="archive" accept=".zip"></label>
+      <label>النمط<select name="style"><option value="">جميع الأنماط</option>{% for key,name in choices %}<option value="{{ key }}">{{ name }}</option>{% endfor %}</select></label>
+      <label>رقم المسودة المفتوحة<input name="draft" type="number" min="1" placeholder="للنمط المحدد فقط"></label>
+      <button class="btn" name="operation" value="preview">معاينة التغييرات</button>
+    </div>
+    <p role="status" id="packResult"></p><div class="st-row pack-samples" id="packSamples"></div>
+    <button hidden class="btn primary" id="packApply" name="operation" value="apply">تطبيق في نسخة العمل</button>
+  </form>
+</details>
+{% if issues %}<div class="st-alert"><strong>ملفات مفقودة أو متضررة</strong>
+{% for app,key,files in issues %}<p>{{ app }} · {{ key }} · <bdi>{{ files|join:" · " }}</bdi></p>{% endfor %}</div>{% endif %}
+<header class="st-head"><div><h2>التطبيقات والأنماط</h2><p>كل خانة مكتملة تضم أصلًا و٢٠ بديلًا. اضغط إصدار الرسوم للمعاينة. {% if full %}فُحصت بصمات الملفات.{% else %}فُحص وجود الملفات وحجمها.{% endif %}</p></div>
+<label class="pack-filter">البحث عن تطبيق<input type="search" id="packSearch" placeholder="اسم التطبيق"></label></header>
+<div class="card pack-scroll" tabindex="0" role="region" aria-label="تغطية الحزم">
+<table class="pack-matrix">
+<thead><tr><th>التطبيق</th>{% for key,name in choices %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+<tbody>{% for app,cells in matrix %}<tr data-pack-app="{{ app.ar }} {{ app.en }} {{ app.slug }}">
+<th scope="row">{{ app.ar }}</th>
+{% for key,pack,bad,versions in cells %}<td>{% if pack %}<a href="?pack={{ pack.sha }}&amp;style={{ key }}" class="st-tag {% if not bad %}st-active{% endif %}" aria-label="{{ app.ar }} · {{ key }} · {{ pack.revision }}">{% if bad %}ناقص{% else %}✓ {{ versions }}{% endif %}</a>{% elif bad %}مفقود{% else %}—{% endif %}</td>{% endfor %}
+</tr>{% endfor %}</tbody></table></div>
+<details class="card st-panel pack-upload"><summary>كل الإصدارات المستوردة</summary>
+<div class="st-row">{% for pack in packs %}<a class="st-tag" href="?pack={{ pack.sha }}"><bdi>{{ pack.slug }} · {{ pack.revision }}</bdi></a>{% empty %}لا توجد حزم بعد.{% endfor %}</div>
+</details>
+<details class="card st-panel pack-upload"><summary>سجل الاستيراد</summary>
+{% for run in history %}<p>{{ run.created_at }} · {{ run.actor|default:"أمر الإدارة" }} · {% if run.report.errors %}{{ run.report.errors|join:" · " }}{% else %}{{ run.report.packs|length }} حزمة · {% for key,n in run.report.editions.items %}{{ key }} ({{ n }}) {% empty %}لا تغيير{% endfor %}{% endif %}</p>{% endfor %}
+</details>
+{% endblock %}

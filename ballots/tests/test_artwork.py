@@ -159,3 +159,41 @@ class ArtworkTests(TestCase):
         self.assertEqual(self.client.get(address).status_code, 404)
         with self.assertRaises(ValueError):
             editions.publish_style(editions.heads()["nuqta"], self.admin)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class ManagementTests(TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(override_settings(MEDIA_ROOT=self.root))
+        self.url = reverse("design_packs")
+        self.data = {"revision": workspace().updated_at.isoformat(), "operation": "preview"}
+
+    def upload(self, revision="R01", **extra):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        file = SimpleUploadedFile("sample.zip", delivery(revision).getvalue())
+        return self.client.post(self.url, {**self.data, "archive": file, **extra})
+
+    def test_preview_bound_to_admin_archive_and_workspace(self):
+        self.client.force_login(User.objects.create(username="member"))
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertEqual(self.upload().status_code, 403)
+        self.client.force_login(User.objects.create(username="studio", is_superuser=True))
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        preview = self.upload().json()
+        self.assertEqual(len(preview["samples"]), 7)
+        self.assertFalse(ArtworkPack.objects.exists())
+        self.assertFalse(ArtworkImport.objects.exists())
+        fields = dict(operation="apply", preview=preview["preview"])
+        self.assertEqual(self.upload("R02", **fields).status_code, 400)
+        self.assertEqual(self.upload(style="naht", **fields).status_code, 400)
+        self.assertFalse(ArtworkPack.objects.exists())
+        self.assertEqual(self.upload(**fields).status_code, 200)
+        self.assertEqual(self.upload(**fields).status_code, 409)
+        pack = ArtworkPack.objects.get()
+        self.assertEqual(self.client.get(self.url, {"verify": 1}).context["complete"], 7)
+        page = self.client.get(self.url, {"pack": pack.pk, "style": "odoo"})
+        self.assertEqual(len(page.context["rows"]), 21)
+        self.assertContains(page, "أيقونة النمط")
+        path_for(pack.records["odoo"]["1-0"]["preview"]).unlink()
+        self.assertTrue(self.client.get(self.url).context["issues"])

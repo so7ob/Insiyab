@@ -9,6 +9,7 @@
   <a href="{% url 'design_styles' %}" {% if route == 'design_styles' or route == 'edition_history' or route == 'studio_participation' or 'studio_style_' in route %}aria-current="page"{% endif %}>الأنماط</a>
   <a href="{% url 'studio' rr.pk %}" {% if route == 'studio' or route == 'studio_style' or route == 'studio_app' or 'studio_icon' in route %}aria-current="page"{% endif %}>الأيقونات</a>
   <a href="{% url 'studio_palettes' rr.pk %}" {% if 'palette' in route %}aria-current="page"{% endif %}>الألوان</a>
+  <a href="{% url 'design_packs' %}" {% if route == 'design_packs' %}aria-current="page"{% endif %}>حزم الرموز</a>
   <a href="{% url 'design_versions' %}" {% if route == 'design_versions' %}aria-current="page"{% endif %}>المعاينة والنشر</a>
 </nav>
 {% endwith %}
