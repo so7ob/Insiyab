@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods
 
 from . import studio, editions
 from .domain import initial
+from .ideas import validate_links
 from .models import DesignWorkspace, DesignVersion, DesignEvent, Round, StyleEdition
 
 
@@ -69,6 +70,7 @@ def voting_copy(data):
         catalog["oldOrder"] = [n for n in catalog["oldOrder"] if str(n) in requested]
     if source == "work":
         title += " · " + revision
+    validate_links(catalog)
     return Round(catalog=catalog, design_source=title, style_versions=numbers)
 
 
@@ -97,6 +99,7 @@ def versions(request):
         previous = published()
         try:
             catalog = editions.shared_release(work, previous)
+            validate_links(catalog)
         except ValueError as error:
             messages.error(request, str(error))
             return redirect("design_versions")
@@ -117,6 +120,11 @@ def versions(request):
         item = get_object_or_404(model.objects.select_for_update(), pk=int(value))
         if op == "import" and request.POST.get("stamp") != item.updated_at.isoformat():
             return render(request, "studio/conflict.html", {"rr": work, "conflict": True}, status=409)
+        try:
+            validate_links(item.catalog)
+        except ValueError as error:
+            messages.error(request, str(error))
+            return redirect("design_versions")
         DesignVersion.objects.create(
             catalog=work.catalog, description="نسخة العمل قبل الاستعادة", actor=request.user
         )

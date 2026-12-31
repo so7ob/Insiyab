@@ -568,3 +568,18 @@ class PreviewBrowser(StaticLiveServerTestCase):
         from ballots.design import published
         self.assertEqual(published().style_versions["nuqta"], 2)
         self.assertEqual(published().catalog["styles"]["nuqta"]["name"], "نقوش")
+
+    def test_idea_tab(self):
+        p = self.new_page(self.admin)
+        p.goto(self.live_server_url + "/design-system/")
+        p.locator('.design-tabs a[href*="ideas"]').click()
+        p.locator('select[name=app]').select_option("14")
+        p.locator(".idea-filters button").click()
+        p.wait_for_url("**/ideas/?app=14*")
+        self.assertEqual(p.locator(".idea-card").count(), 5)
+        self.capture_release(p, "ideas")
+        p.locator("#st-search").fill("xyzzy")
+        p.locator("#st-none").wait_for()
+        p.locator("#st-search").fill("")
+        p.locator(".idea-card").first.locator('a[href*="/batch/"]').click()
+        self.assertEqual(p.locator('[name=idea]').input_value(), "1")
