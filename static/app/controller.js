@@ -32,6 +32,8 @@ document.addEventListener('click',e=>{
   case 'home':if(dialog==='archived')hide();canLeave(()=>home(route==='vote'));break;
   case 'results':canLeave(results);break;
 
+  case 'collections':canLeave(()=>location.assign('/collections/'));break;
+  case 'saveSelection':savePersonalPreview();break;
   case 'personalPreview':
    if(route!=='home')break;
    personalPreviewActive=!personalPreviewActive;rememberPreview();home(false,true);

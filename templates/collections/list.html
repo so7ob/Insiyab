@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}مجموعاتي{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/styles/collections.css?v=43">{% endblock %}
+{% block content %}
+<section class="sets">
+  <header class="page-head"><div><h1>مجموعاتي</h1><p>تشكيلات خاصة بحسابك، مستقلة عن أصوات الجولات.</p></div>
+    <button class="btn primary" data-collection="create">＋ مجموعة جديدة</button>
+  </header>
+  <div class="set-list">
+    {% for group in groups %}
+    <article class="card" data-id="{{ group.pk }}" data-revision="{{ group.revision }}">
+      <a class="set-link" href="{% url 'collection' group.pk %}">
+        <span class="set-symbol" aria-hidden="true">▦</span>
+        <h2>{{ group.name }}</h2><p>{{ group.total }} رمزًا · آخر تعديل {{ group.updated_at|date:"Y-m-d" }}</p>
+      </a>
+      <div class="set-tools"><a class="btn" href="{% url 'collection' group.pk %}">استعراض وتعديل</a>
+        <button data-collection="rename">تسمية</button><button class="set-danger" data-collection="delete">حذف</button></div>
+    </article>
+    {% empty %}
+    <div class="card set-empty"><span class="set-symbol" aria-hidden="true">▦</span>
+      <h2>أنشئ مجموعتك الأولى</h2><p>اختر رموزًا من المكتبة المنشورة، أو استخدم زر «حفظ اختياري» داخل معاينة الجولة.</p>
+    </div>
+    {% endfor %}
+  </div>
+  <dialog class="set-dialog" id="collectionForm" aria-labelledby="setTitle">
+    <form>{% csrf_token %}<h2 id="setTitle"></h2>
+      <label>اسم المجموعة<input required maxlength="70" name="name" autocomplete="off"></label>
+      <p role="alert"></p><div class="set-tools"><button class="btn primary" type="submit">حفظ</button>
+      <button class="btn" type="button" data-collection="close">إلغاء</button></div>
+    </form>
+  </dialog>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/app/collections.js?v=43"></script>{% endblock %}
