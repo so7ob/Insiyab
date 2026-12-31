@@ -44,7 +44,7 @@ function recolor(a,sty,src,colors,dark,source){
  return remember(tintCache,cacheKey,task,80)
 }
 function art(c,small=false){
- const night=prefs.dark,a=apps[c.appId-1],k=c.style,s=engine(k),palette=c.colors,key=[a.id,designId(c),k,...palette].join('.');
+ const night=prefs.dark,a=appData(c.appId),k=c.style,s=engine(k),palette=c.colors,key=[a.id,designId(c),k,...palette].join('.');
  if(c.ref){
     const group=sourceKey(a,k),full=a.images[group];
     const src=small&&/^\/static\/art\/(naht|raff)\//.test(full)?'/static/thumb/'+s+'/'+a.slug+'.webp':full;

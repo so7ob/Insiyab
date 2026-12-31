@@ -24,22 +24,14 @@
 {% if user.is_superuser %}
 {% include "adaptive_menu.html" with menu_title="الإدارة" %}
 <div data-section-links class="admin-actions">
-{% if rr.status == "draft" and not rr.shortlist %}<a href="/studio/{{rr.pk}}/">استوديو التصميم</a><a class="menu-only" href="/studio/{{rr.pk}}/styles/">الأنماط المشاركة</a><a class="menu-only" href="/studio/{{rr.pk}}/applications/new/">إضافة تطبيق</a>{% endif %}
-{% if rr.status == "draft" and not rr.shortlist %}<a class="new-style" href="/studio/{{rr.pk}}/new/">＋ إنشاء نمط</a>{% else %}<button class="new-style text" data-do="newStyle">＋ إنشاء نمط</button>{% endif %}
-<a class="admin-link" href="/manage/">الجولات والتصميم</a><a class="user-link" href="/accounts/users/">المستخدمون</a><a class="menu-only" href="/accounts/invitations/">الدعوات</a></div>{% endif %}
+<a class="new-style" href="/design-system/">نظام التصميم</a>
+<a class="admin-link" href="/manage/">الجولات</a><a class="user-link" href="/accounts/users/">المستخدمون</a><a class="menu-only" href="/accounts/invitations/">الدعوات</a></div>{% endif %}
 </div></section>
 <div id="storageMsg" class="info" hidden>تعذّر تذكّر إعدادات العرض في هذا المتصفح.</div>
 {% if rr.status == 'draft' %}<div class="info">معاينة خاصة بالمدير. يفتح الحفظ عند بدء التصويت.</div>{% elif rr.status == 'closed' %}<div class="info">أُغلقت هذه الجولة. اختياراتك للقراءة فقط.</div>{% endif %}
 <main id="main"></main><dialog id="modal" aria-labelledby="modalTitle"></dialog><div id="toast" role="status" aria-live="polite" hidden></div>
 <input type="file" id="files" hidden multiple accept=".json,.txt,application/json,text/plain">
 <form id="signout" method="post" hidden action="/accounts/logout/">{% csrf_token %}</form>
-{% if user.is_superuser %}
-<template id="style-form"><p class="small">تُنسخ التطبيقات والرموز ولوحات الألوان إلى مسودة مستقلة. تبقى نتائج الجولة الحالية كما هي.</p>
-<form method="post" class="quickDesign" action="/design/{{rr.pk}}/">{% csrf_token %}
-<label>اسم المسودة الجديدة<input type="text" required name="title" maxlength="120" value="{{rr.title|truncatechars:100}} · تطوير الرموز"></label>
-<button class="primary" type="submit">إنشاء مسودة وفتح مصمّم النمط</button></form><a href="/manage/" class="text offlineLink">متابعة مسودة موجودة</a>
-</template>
-{% endif %}
 {{ boot|json_script:"boot" }}
 <script src="/static/app/decoder.js"></script>
 <script src="/static/app/viewer.js"></script>

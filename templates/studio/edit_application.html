@@ -1,0 +1,23 @@
+{% extends 'studio/base.html' %}
+{% block studio_body %}
+<header class="st-head">
+  <h2>تعديل {{ edited.ar }}</h2>
+  <a class="btn" href="{% url 'studio_app' rr.pk key edited.id %}">تحرير الأيقونات</a>
+</header>
+<form class="card st-panel st-fields" method="post" enctype="multipart/form-data">
+  {% include 'studio/hidden.html' %}
+  {% include 'studio/field.html' with f=form.ar %}
+  {% include 'studio/field.html' with f=form.full %}
+  {% include 'studio/field.html' with f=form.en optional=True %}
+  {% include 'studio/field.html' with f=form.group optional=True %}
+  <datalist id="st-app-groups">{% for group in groups %}<option value="{{ group }}"></option>{% endfor %}</datalist>
+  {% if edited.customApp %}
+    <h3>الرمز الأساسي</h3>
+    <div class="st-row"><img src="{{ edited.baseArtwork.url }}" width="64" alt="{{ edited.baseArtwork.name }}">
+    <p>يُطبّق التغيير على الأنماط التي تستخدم الرمز الأساسي مع الاحتفاظ بتخصيصاتك.</p></div>
+    {% include 'studio/field.html' with f=form.name %}
+    {% include 'studio/upload.html' with light_optional=True %}
+  {% else %}<p>تظل صورة أودو المرجعية محفوظة. يمكنك تخصيص رموز الأنماط من «تحرير الأيقونات».</p>{% endif %}
+  <div class="st-row"><button class="btn primary">حفظ التعديلات</button><a class="btn" href="{% url 'design' %}">رجوع</a></div>
+</form>
+{% endblock %}

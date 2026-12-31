@@ -53,7 +53,7 @@
   </section>
   <section class="st-ideas" data-app="{{ app.id }}" data-style="{{ key }}">
     <div class="st-head">
-      <div><h2>أفكار التصويت ورموزها</h2><p>تُشارك الأفكار والخيارات بين الأنماط في هذه الجولة.</p></div>
+      <div><h2>الأفكار ورموزها</h2><p>تُشارك الأفكار والخيارات بين الأنماط.</p></div>
       {% if draft %}<div class="st-row"><a class="btn primary" href="{% url 'studio_batch' rr.pk key app.id %}">＋ إضافة رموز لكل الأنماط</a><a class="btn" href="{% url 'studio_idea_new' rr.pk key app.id %}">＋ فكرة جديدة</a></div>{% endif %}
     </div>
     {% for row in rows %}

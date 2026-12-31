@@ -15,5 +15,6 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("media/studio/<int:bucket>/<str:file>", studio_media, name="studio_media"),
     path("studio/", include("ballots.studio_urls")),
+    path("design-system/", include("ballots.design_urls")),
     path("", include("ballots.urls")),
 ]

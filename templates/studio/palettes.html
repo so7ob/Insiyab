@@ -6,7 +6,7 @@
 </header>
 <div class="st-two">
   <section class="card st-panel">
-    <div class="st-head"><h2>لوحات الجولة</h2><span class="st-tag">{{ palette_list|length }}</span></div>
+    <div class="st-head"><h2>لوحات الألوان</h2><span class="st-tag">{{ palette_list|length }}</span></div>
     <div class="st-palettes">
     {% for k,p in palette_list %}
       <a href="{% url 'studio_palette' rr.pk k %}#edit" {% if palette_key == k %}aria-current="page"{% endif %}>

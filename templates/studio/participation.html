@@ -5,7 +5,7 @@
 {% block studio_body %}
 <form class="card st-panel st-fields" method="post">
   {% include 'studio/hidden.html' %}
-  <div><h1>أنماط الجولة</h1><p>اختر الأنماط التي ستظهر للمصوّتين في «{{ rr.title }}». سيبقى كل نمط غير مشارك في الاستوديو لتتمكن من اختياره لاحقًا.</p></div>
+  <div><h1>إتاحة الأنماط</h1><p>اختر الأنماط المتاحة عند عرض «{{ rr.title }}». تبقى الأنماط الأخرى في الاستوديو.</p></div>
   {% if draft %}
   {% if problem %}<strong role="alert" class="error">{{ problem }}</strong>{% endif %}
   {% include 'participation.html' %}
