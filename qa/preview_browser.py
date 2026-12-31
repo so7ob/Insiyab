@@ -29,7 +29,9 @@ class PreviewBrowser(StaticLiveServerTestCase):
 
     @classmethod
     def setUpClass(cls):
-        super().setUpClass()
+        # Route private media through the authenticated Django views.
+        with override_settings(MEDIA_URL="/test-media/"):
+            super().setUpClass()
         # Sync Playwright owns an event loop on this single, sequential test thread.
         cls.enterClassContext(patch.dict(os.environ, DJANGO_ALLOW_ASYNC_UNSAFE="true"))
         pw = sync_playwright().start()
@@ -122,6 +124,50 @@ class PreviewBrowser(StaticLiveServerTestCase):
             const r=el.getBoundingClientRect(), g=el.parentElement.getBoundingClientRect();
             return [el.dataset.index,r.x-g.x,r.y-g.y,r.width,r.height]
         })""")
+
+    def test_independent_art_and_model_fallback(self):
+        from ballots.artwork.importer import process, scan
+        from ballots.design import workspace
+        from ballots.tests.test_artwork_archive import delivery
+
+        workspace()
+        process(*scan([delivery()]), apply=True)
+        cat = workspace().catalog
+        cat["apps"] = cat["apps"][:1]
+        cat["oldOrder"] = [1]
+        self.rr.catalog = cat
+        self.rr.save()
+        p = self.page
+        models = []
+        p.on("request", lambda r: models.append(r.url) if r.url.endswith("/model") else None)
+        p.reload()
+        self.tile(1).click()
+        self.assertEqual(p.locator("#stars .rate").count(), 3)
+        self.act("artTab", "design")
+        self.act("style", "odoo")
+        self.assertEqual(p.locator("#cards .graphic").count(), 20)
+        p.locator("#cards .graphic").first.click()
+        p.locator('[data-key="icon"][data-val="5"]').click()
+        self.act("style", "naht")
+        p.locator('[data-key="icon"][data-val="2"]').click()
+        self.assertEqual(p.locator("#stars .rate").count(), 4)
+        self.assertEqual(models, [])
+        p.evaluate("""() => {
+          const old=HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext=function(kind,...args){
+            return kind==='webgl'?null:old.call(this,kind,...args)
+          }
+        }""")
+        self.act("orbit")
+        p.locator("#flat").wait_for()
+        self.assertTrue(models[0].endswith("/naht/1-0/model"))
+        self.assertTrue(p.locator("#flat").get_attribute("src").endswith("/naht/1-0/preview"))
+        self.act("close")
+        self.act("save")
+        self.tile(1).wait_for()
+        p.reload()
+        self.assertEqual(p.evaluate("saved(1).ratings.icon"),
+                         {"discuss/i1/s0/odoo/R01": 5, "discuss/i1/s0/naht/R01": 2})
 
     def test_intent_and_discard_last_draft(self):
         p = self.page
