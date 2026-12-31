@@ -4,6 +4,7 @@ import re
 from base64 import b64encode
 from django.http import StreamingHttpResponse
 from django.conf import settings
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_GET
 
@@ -27,6 +28,8 @@ def blank_parts():
 @login_required
 @require_GET
 def offline(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     result = StreamingHttpResponse(blank_parts(), content_type="application/octet-stream")
     result["Content-Disposition"] = 'attachment; filename="Odoo-74-Blank-v3.0.html"'
     return result

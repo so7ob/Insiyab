@@ -165,7 +165,7 @@ class VotingAPI(TestCase):
         self.assertIsNone(first["submitted"])
         self.assertIsNone(first["submittedAt"])
         self.assertEqual(self.client.get(self.url("results")).json()["count"], 0)
-        self.assertEqual(self.client.get(self.url("export", "mine", "json")).json()["ballots"], [])
+        self.assertEqual(self.client.get(self.url("export", "mine", "json")).status_code, 403)
         self.assertEqual(self.send(revision=0).status_code, 409)
         self.assertEqual(Ballot.objects.get().draft["note"], "نسخة خاصة")
         final = self.send(revision=1, note="النسخة النهائية").json()
@@ -360,6 +360,16 @@ class VotingAPI(TestCase):
             submitted_at=timezone.now(),
         )
         json_path = self.url("export", "mine", "json")
+        for user in (self.alice, self.staff):
+            self.client.force_login(user)
+            for scope in ("mine", "all"):
+                for fmt in ("json", "csv", "xlsx"):
+                    self.assertEqual(self.client.get(self.url("export", scope, fmt)).status_code, 403)
+            self.assertEqual(self.client.get("/offline/").status_code, 403)
+        self.alice.is_staff = self.alice.is_superuser = True
+        self.alice.save()
+        self.client.force_login(self.alice)
+        self.assertEqual(self.client.get("/offline/").status_code, 200)
         personal = self.client.get(json_path).json()
         self.assertEqual(personal["schema"], "insiyab.bundle/4.0")
         self.assertEqual([row["appId"] for row in personal["ballots"]], [1, 2])
@@ -371,7 +381,6 @@ class VotingAPI(TestCase):
         for app in ("0", "99999", "oops"):
             self.assertEqual(self.client.get(json_path, {"app": app}).status_code, 404)
         self.assertEqual(self.client.get(self.url("export", "other", "json")).status_code, 404)
-        self.assertEqual(self.client.get(self.url("export", "all", "json")).status_code, 403)
         csv_response = self.client.get(self.url("export", "mine", "csv"))
         rows = list(csv.reader(StringIO(csv_response.content.decode("utf-8-sig"))))
         self.assertEqual(len(rows), 3)
@@ -386,7 +395,7 @@ class VotingAPI(TestCase):
         self.assertNotEqual(workbook.active["O2"].data_type, "f")
         self.assertEqual(workbook.worksheets[1].max_row, 5)
         workbook.close()
-        self.client.force_login(self.staff)
+        self.client.force_login(self.manager)
         all_votes = self.client.get(self.url("export", "all", "json")).json()["ballots"]
         self.assertEqual(len(all_votes), 4)
         self.assertIn("external:offline-7", [row["id"] for row in all_votes])

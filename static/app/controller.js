@@ -62,8 +62,6 @@ document.addEventListener('click',e=>{
   case 'sheet':openSheet();break;
   case 'zoom':openZoom();break;
   case 'save':commit();break;
-  case 'send':if(route==='vote'&&dirty){notify('احفظ اختيارك أولًا ثم اضغط على إرسال النتائج.')}else if(route==='vote'&&!mine().length){notify('احفظ البطاقة أولًا لتتمكّن من إرسال نتيجتها.')}else send();break;
-  case 'download':case 'shareFile':transfer(v,task==='shareFile');break;
   case 'summary':canLeave(summary);break;
   case 'winners':canLeave(winners);break;
   case 'profile':canLeave(profile);break;
@@ -90,7 +88,6 @@ document.addEventListener('input',e=>{
  if(el.id==='search'){term=el.value;grid()}
  if(el.id==='status'){filter=el.value;grid()}
  if(el.id==='tilt'){viewer?.angle(+el.value);$('deg').textContent=el.value+'°'}
- if(el.id==='oneApp')showOne();
  if(el.id==='groupId'){groupApp=+el.value;renderResults(true)}
  if(el.id==='name'||el.id==='note'){draft[el.id==='name'?'voter':'note']=el.value;changed()}
  if(el.dataset.pick!==undefined)changeColor(+el.dataset.pick,el.value);
@@ -116,7 +113,7 @@ scheme();
 const params=new URLSearchParams(location.search);
 const openPage={results,winners,mine:summary}[params.get('page')];
 if(!visibleStyles.length){
- query('header nav button,header [data-do="send"],#tilesBtn').forEach(el=>el.hidden=true);
+ query('header nav button,#tilesBtn').forEach(el=>el.hidden=true);
  main.innerHTML='<div class="wrap"><div class="box empty"><h2>لا توجد أنماط متاحة في هذه الجولة</h2><p>اختر جولة أخرى من القائمة أو فعّل نمطًا في استوديو التصميم.</p></div></div>';
 }else if(typeof openPage==='function'&&[results,winners,summary].includes(openPage))openPage();
 else if(eligibleApps.some(a=>a.id===+params.get('app')))begin(+params.get('app'));

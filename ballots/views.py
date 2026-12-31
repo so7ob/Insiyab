@@ -176,8 +176,7 @@ def export(request, rid, scope, fmt):
     rr = get_round(request, rid)
     if scope not in ("mine", "all") or fmt not in ("xlsx", "json", "csv"):
         raise Http404
-    if scope == "all" and not request.user.is_staff:
-        raise PermissionDenied
+    require_admin(request)
     app = request.GET.get("app", "")
     if app and (
         len(app) > 5 or not app.isdecimal() or not any(a["id"] == int(app) for a in rr.catalog["apps"])
