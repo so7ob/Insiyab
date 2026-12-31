@@ -22,6 +22,7 @@ class Round(models.Model):
     minimum = models.PositiveIntegerField(default=3, validators=[MinValueValidator(1)])
     catalog = models.JSONField(default=dict)
     design_source = models.CharField(max_length=100, null=True, blank=True)
+    style_versions = models.JSONField(null=True, blank=True)
     shortlist = models.JSONField(default=dict, blank=True)
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -125,6 +126,7 @@ class DesignWorkspace(models.Model):
 
 
 class DesignVersion(models.Model):
+    style_versions = models.JSONField(null=True, blank=True)
     shortlist = None
     catalog = models.JSONField()
     published = models.BooleanField(default=False)
@@ -143,3 +145,33 @@ class DesignEvent(models.Model):
 
     class Meta:
         ordering = ["-pk"]
+
+
+class StyleEdition(models.Model):
+    class State(models.TextChoices):
+        DRAFT = "draft", "قيد التطوير"
+        APPROVED = "approved", "معتمد"
+        PUBLISHED = "published", "منشور"
+
+    key = models.SlugField(max_length=64)
+    number = models.PositiveIntegerField()
+    state = models.CharField(max_length=12, choices=State.choices, default=State.DRAFT)
+    catalog = models.JSONField()
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+                               related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    approved_at = models.DateTimeField(null=True)
+    published_at = models.DateTimeField(null=True)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+                                    related_name="+")
+    published_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+                                     related_name="+")
+
+    class Meta:
+        ordering = ["key", "-number"]
+        constraints = [
+            models.UniqueConstraint(fields=["key", "number"], name="unique_style_edition"),
+            models.UniqueConstraint(fields=["key"], condition=~Q(state="published"),
+                                    name="one_unpublished_edition"),
+        ]

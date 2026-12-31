@@ -8,7 +8,7 @@
   </div>
   <div class="participating">
     {% for code,st in entries %}
-      <label><input type="checkbox" name="styles" value="{{ code }}"{% if st.enabled %} checked{% endif %}>{{ st.name }}</label>
+      <label><input type="checkbox" name="styles" value="{{ code }}"{% if st.enabled %} checked{% endif %}>{{ st.name }}{% if st.edition %} · إصدار {{ st.edition }}{% endif %}</label>
     {% endfor %}
   </div>
 </fieldset>

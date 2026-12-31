@@ -8,7 +8,7 @@
 </header>
 <form method="post" class="st-two" id="st-style">
   {% include 'studio/hidden.html' %}
-  <fieldset class="card st-panel st-fields" {% if not draft %}disabled{% endif %}>
+  <fieldset class="card st-panel st-fields" {% if not draft or edition_locked and not creation %}disabled{% endif %}>
     {% include 'studio/field.html' with f=form.name %}
     {% include 'studio/field.html' with f=form.description %}
     {% include 'studio/field.html' with f=form.engine %}
@@ -18,7 +18,7 @@
     <label class="st-check">{{ form.enabled }} {{ form.enabled.label }}</label>{{ form.enabled.errors }}
     {% if not creation and key == 'odoo' %}<small>تُحدّد مشاركة أودو الجديد من <a href="{% url 'studio_participation' rr.pk %}">الأنماط المشاركة</a>.</small>{% endif %}
     <div class="st-row st-actions">
-      {% if draft %}<button class="btn primary">{% if creation %}إنشاء وتطبيق النمط{% else %}حفظ النمط{% endif %}</button>{% endif %}
+      {% if draft and not edition_locked or creation and draft %}<button class="btn primary">{% if creation %}إنشاء وتطبيق النمط{% else %}حفظ النمط{% endif %}</button>{% endif %}
       <a class="btn" href="{% url 'studio_style' rr.pk key %}">العودة للاستوديو</a>
       {% if draft and not creation and can_delete_style %}<a class="btn st-remove st-end" href="{% url 'studio_style_delete' rr.pk key %}">{% include 'studio/trash.html' %}حذف النمط</a>{% endif %}
     </div>

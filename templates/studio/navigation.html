@@ -5,7 +5,7 @@
 {% with route=request.resolver_match.url_name %}
 <nav class="design-tabs" aria-label="نظام التصميم">
   <a href="{% url 'design' %}" {% if route == 'design' or route == 'design_application' or route == 'studio_application_new' %}aria-current="page"{% endif %}>التطبيقات</a>
-  <a href="{% url 'design_styles' %}" {% if route == 'design_styles' or route == 'studio_participation' or 'studio_style_' in route %}aria-current="page"{% endif %}>الأنماط</a>
+  <a href="{% url 'design_styles' %}" {% if route == 'design_styles' or route == 'edition_history' or route == 'studio_participation' or 'studio_style_' in route %}aria-current="page"{% endif %}>الأنماط</a>
   <a href="{% url 'studio' rr.pk %}" {% if route == 'studio' or route == 'studio_style' or app or 'studio_icon' in route %}aria-current="page"{% endif %}>الأيقونات</a>
   <a href="{% url 'studio_palettes' rr.pk %}" {% if 'palette' in route %}aria-current="page"{% endif %}>الألوان</a>
   <a href="{% url 'design_versions' %}" {% if route == 'design_versions' %}aria-current="page"{% endif %}>المعاينة والنشر</a>

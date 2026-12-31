@@ -1,6 +1,6 @@
 from django.urls import path, register_converter
 
-from . import app_create, design, studio_urls
+from . import app_create, design, studio_urls, editions
 
 
 class WorkspaceConverter:
@@ -17,6 +17,7 @@ register_converter(WorkspaceConverter, "workspace")
 urlpatterns = [
     path("", design.overview, name="design"),
     path("styles/", design.overview, {"section": "styles"}, name="design_styles"),
+    path("styles/<slug:key>/versions/", editions.history, name="edition_history"),
     path("versions/", design.versions, name="design_versions"),
     path("<workspace:rid>/applications/<int:aid>/", app_create.application_edit,
          name="design_application"),

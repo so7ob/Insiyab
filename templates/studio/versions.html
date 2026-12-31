@@ -1,14 +1,14 @@
 {% extends 'studio/base.html' %}
 {% block studio_body %}
 <div class="card st-panel">
-  <div class="st-head"><div><h2>نشر نسخة العمل</h2>
+  <div class="st-head"><div><h2>نشر العناصر المشتركة</h2>
     <p>الإصدار الحالي {{ published.pk }} · {{ published.description }}</p>
-    <p>يُظهر النشر الأنماط المتاحة للمستخدمين في مجموعاتهم. تحتفظ الجولات والمجموعات المحفوظة بتصاميمها.</p>
+    <p>يُنشر هنا دليل التطبيقات والأفكار المشتركة والألوان وإتاحة الأنماط. تُنشر إصدارات الأنماط كل على حدة من سجل النمط. تحتفظ الجولات والمجموعات المحفوظة بتصاميمها.</p>
   </div><a class="btn" href="{% url 'studio' rr.pk %}">معاينة الأيقونات</a></div>
-  <form class="st-row" method="post" onsubmit="return confirm('نشر النسخة الحالية للمستخدمين؟')">
+  <form class="st-row" method="post" onsubmit="return confirm('نشر العناصر المشتركة دون إصدارات الأنماط قيد التطوير؟')">
     {% include 'studio/hidden.html' %}
     <input name="description" aria-label="وصف الإصدار" placeholder="وصف الإصدار" maxlength="160">
-    <button class="btn primary" name="operation" value="publish">نشر في المكتبة</button>
+    <button class="btn primary" name="operation" value="publish">نشر العناصر المشتركة</button>
   </form>
 </div>
 <details class="card st-panel" open>

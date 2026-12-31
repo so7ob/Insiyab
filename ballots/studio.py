@@ -347,6 +347,12 @@ def _manager(view):
                     {"rr": rr, "conflict": True},
                     status=409,
                 )
+            if rr.pk == "work":
+                from .editions import permitted_edit
+                if not permitted_edit(view.__name__, request, kwargs.get("key"), kwargs.get("specific")):
+                    return render(request, "studio/conflict.html", {
+                        "rr": rr, "needs_edition": kwargs.get("key"), "conflict": True,
+                    }, status=409)
             return view(request, rr, *args, **kwargs)
 
     return login_required(require_http_methods(["GET", "POST"])(wrapped))
@@ -363,6 +369,8 @@ def _commit(request, rr, text, view, *args):
         detail.append(request.POST["name"].strip())
     action = (text + " " + " · ".join(detail))[:240]
     if rr.pk == "work":
+        from .editions import record_edits
+        record_edits(rr, request.user)
         DesignEvent.objects.create(actor=request.user, action=action)
     else:
         Event.objects.create(election=rr, actor=request.user, action=action)
@@ -408,7 +416,13 @@ def _context(rr, key=None, app=None):
     if not key:
         key = "naht" if "naht" in styles else next(iter(styles))
     st = _style(rr, key)
+    edition = None
+    if rr.pk == "work":
+        from .models import StyleEdition
+        edition = StyleEdition.objects.filter(key=key).defer("catalog").first()
     return {
+        "edition": edition,
+        "edition_locked": rr.pk == "work" and (not edition or edition.state != "draft"),
         "rr": rr,
         "draft": rr.status == "draft" and not rr.shortlist and not rr.design_source,
         "revision": rr.updated_at.isoformat(),
@@ -515,6 +529,9 @@ def style_form(request, rr, key=None):
     if form.is_valid():
         selected_key = key or "s_" + uuid.uuid4().hex[:12]
         _change_style(rr, selected_key, form.cleaned_data, creation)
+        if creation and rr.pk == "work":
+            from .editions import start
+            start(rr, selected_key, request.user, 1)
         message = (
             "أُنشئ النمط وطُبّقت ألوانه على جميع التطبيقات." if creation else "حُفظت إعدادات النمط."
         )

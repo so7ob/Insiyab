@@ -9,9 +9,9 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from . import studio
+from . import studio, editions
 from .domain import initial
-from .models import DesignWorkspace, DesignVersion, DesignEvent, Round
+from .models import DesignWorkspace, DesignVersion, DesignEvent, Round, StyleEdition
 
 
 @transaction.atomic
@@ -22,8 +22,14 @@ def workspace(lock=False):
         manager = manager.select_for_update()
     work, created = manager.get_or_create(pk="work", defaults={"catalog": initial})
     if created:
+        from django.utils.timezone import now
+        for key in work.catalog["styles"]:
+            StyleEdition.objects.create(key=key, number=1, state="published",
+                                        catalog=editions.isolate(work.catalog, key),
+                                        approved_at=now(), published_at=now())
         DesignVersion.objects.create(
-            published=True, catalog=work.catalog, description="الأصول المرفقة"
+            published=True, catalog=work.catalog, description="الأصول المرفقة",
+            style_versions=editions.numbers()
         )
     return work
 
@@ -39,18 +45,18 @@ def published():
 def source_info(source, lock=False):
     if source == "work":
         work = workspace(lock)
-        return work.catalog, work.updated_at.isoformat(), "نسخة العمل"
+        return work.catalog, work.updated_at.isoformat(), "نسخة العمل", editions.numbers()
     if source != "published":
         raise ValueError
     if lock:
         workspace(True)
     release = published()
-    return release.catalog, str(release.pk), f"الإصدار المنشور {release.pk}"
+    return release.catalog, str(release.pk), f"الإصدار المنشور {release.pk}", release.style_versions or {}
 
 
 def voting_copy(data):
     source = data.get("source", "published")
-    catalog, revision, title = source_info(source, True)
+    catalog, revision, title, numbers = source_info(source, True)
     if ("source" in data or "source_revision" in data) and data.get("source_revision") != revision:
         raise ValueError("تغير المصدر")
     catalog = deepcopy(catalog)
@@ -63,7 +69,7 @@ def voting_copy(data):
         catalog["oldOrder"] = [n for n in catalog["oldOrder"] if str(n) in requested]
     if source == "work":
         title += " · " + revision
-    return Round(catalog=catalog, design_source=title)
+    return Round(catalog=catalog, design_source=title, style_versions=numbers)
 
 
 @login_required
@@ -88,11 +94,22 @@ def versions(request):
         description = request.POST.get("description", "").strip() or "نشر نسخة العمل"
         if len(description) > 160 or not any(s["enabled"] for s in work.catalog["styles"].values()):
             raise Http404
+        previous = published()
+        try:
+            catalog = editions.shared_release(work, previous)
+        except ValueError as error:
+            messages.error(request, str(error))
+            return redirect("design_versions")
         version = DesignVersion.objects.create(
-            published=True, catalog=work.catalog, description=description, actor=request.user
+            published=True, catalog=catalog, description=description, actor=request.user,
+            style_versions={k: n for k, n in (previous.style_versions or {}).items()
+                            if k in catalog["styles"]},
         )
         action = f"نُشر الإصدار {version.pk} في المكتبة الشخصية."
     elif op in ("restore", "import"):
+        if StyleEdition.objects.exclude(state="published").exists():
+            messages.error(request, "حافظنا على الإصدارات المفتوحة. أكمل نشرها قبل استبدال المكتبة كاملة.")
+            return redirect("design_versions")
         value = request.POST.get("item", "")
         if not value.isdecimal() or len(value) > 18:
             raise Http404
@@ -122,8 +139,9 @@ def overview(request, section="applications"):
     ctx = studio._context(work)
     apps = work.catalog["apps"]
     reference = next((a for a in apps if a["id"] == 14), apps[0])
+    heads = editions.heads()
     ctx.update(
-        entries=[(key, style, studio._art(reference, key))
+        entries=[(key, style, studio._art(reference, key), heads.get(key))
                  for key, style in studio.ordered_styles(work.catalog["styles"])],
         applications=[(a, studio._art(a, ctx["key"])) for a in apps],
         section=section,
@@ -160,4 +178,5 @@ def duplicate(request, rr, key):
             overrides = extra.get("byStyle", {})
             if key in overrides:
                 overrides[new] = deepcopy(overrides[key])
+    editions.start(rr, new, request.user, 1)
     return studio._commit(request, rr, "نُسخ النمط.", "studio_style_edit", new)
