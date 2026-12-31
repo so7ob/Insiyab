@@ -1,7 +1,9 @@
 let autoPalette=true;
 const shortPal={default:'النمط',ember:'مرجاني',mint:'نعناعي',ocean:'بحري',formal:'أودو',plum:'بنفسجي',orchid:'نيلي',berry:'توتي',sand:'نحاسي',custom:'مخصّص'};
 for(const key of keys(colors))if(!shortPal[key])shortPal[key]=colors[key][0];
+let artTab='design';
 function votePage(){
+ artTab=selection.kind||'design';
  header('vote');
  autoPalette=look().palette==='default';
  main.innerHTML=`<div class="wrap">
@@ -16,6 +18,7 @@ function votePage(){
  <div class="ribbon"><button class="stripLabel" data-do="palettes" aria-label="عرض كل قوالب الألوان">${ui('color')}الألوان${ui('expand')}</button><div id="palettes" class="rail"></div></div>
  <div id="edit"></div>
  </div>
+ <div id="artTabs" class="switch" hidden></div>
  <div class="sectionTitle row between"><h2>الأفكار والرموز</h2><span class="small muted">الأفكار ${num(currentApp().ideas.length)} &nbsp;·&nbsp; الرموز ${num(totalIcons(currentApp()))}</span></div>
  <div id="cards" class="cards"></div>
  </section>
@@ -52,6 +55,16 @@ function colorEdit(prefix=''){
 let reading=false;
 function voteCards(){
  const c=selection;
+ const tabs=$('artTabs'),packed=!!currentApp().artwork?.[c.style];
+ tabs.hidden=!packed;
+ tabs.innerHTML=packed?['native','design'].map(k=>`<button data-do="artTab" data-val="${k}" aria-pressed="${artTab===k}">${k==='native'?'أيقونة النمط':'الأفكار والرموز'}</button>`).join(''):'';
+ const native=packed&&artTab==='native';
+ main.querySelector('.sectionTitle').hidden=!!native;
+ if(native){
+  const base=c.kind==='native'?c:original(activeId,c.style);
+  $('cards').innerHTML=`<article class="box concept"><button class="graphic originalMark" data-do="ref" data-val="${c.style}" aria-pressed="${c.kind==='native'}">${check()}${mark(base)}<span class="graphicLabel">${designName(base)}</span><span class="scoreHint" data-score="${base.artworkId}">${smallScore('icon',base.artworkId)}</span></button></article>`;
+  return
+ }
  $('cards').innerHTML=currentApp().ideas.map(([title,desc],j)=>{
   const i=j+1;
   return `<article class="box concept ${i===c.idea?'current':''}" data-idea="${i}">
@@ -62,7 +75,7 @@ function voteCards(){
    const flag=currentApp().customApp&&choice.ref?'الرمز الأساسي':choice.ref==='odoo'?(odooExtra(activeId)?'بأسلوب أودو':'أودو الجديد'):choice.ref?'أصل النمط':'';
    return `<button class="graphic ${choice.ref?'originalMark':''}" aria-label="${designName(choice)} ${flag}" data-do="icon" data-v="${v}" data-val="${i}" aria-pressed="${i===c.idea&&v===c.variant}">${check()}${mark(choice)}<span class="graphicLabel">${designName(choice)}</span>${flag?'<span class="subtitle provenance">'+flag+'</span>':''}<span class="scoreHint" data-score="${key}">${smallScore('icon',key)}</span></button>`
   }).join('')}</div>
-  ${hasOfficial&&activeId===14&&i===1?`<button class="understand" data-do="analysis" aria-expanded="${reading}" aria-controls="analysis">${ui('bulb')}كيف تحوّلت مظلّة أودو إلى ثلاثة بدائل؟${ui('down')}</button>
+  ${!packed&&hasOfficial&&activeId===14&&i===1?`<button class="understand" data-do="analysis" aria-expanded="${reading}" aria-controls="analysis">${ui('bulb')}كيف تحوّلت مظلّة أودو إلى ثلاثة بدائل؟${ui('down')}</button>
   <div id="analysis" ${reading?'':'hidden'}><div class="material">${mark(original(activeId,'odoo'))}<div><strong>قراءة رمز أودو الحالي</strong><p>${firstLogic[0]} يظل شكلها مقروءًا عند تصغيره بفضل تكرار الحواف وغياب التفاصيل الدقيقة.</p></div></div>
   <div class="compareLogic">${firstLogic.slice(1).map((txt,v)=>`<div><strong>${titles[1][v+1]}</strong><p>${txt}</p></div>`).join('')}</div></div>`:''}</article>`
  }).join('')
@@ -80,10 +93,11 @@ function preview(){
 }
 function ratePanel(){
  const d=describe(draft),labels={idea:'مدى ملاءمة المعنى للتطبيق',icon:'وضوح الرسم وتعبيره عن الفكرة',style:'جمال المعالجة البصرية',palette:'انسجام الألوان'};
- $('stars').innerHTML=fields.map(k=>{
+ const active=applicable(selection);
+ $('stars').innerHTML=active.map(k=>{
   return `<div class="rate"><div class="rateLabel" title="${labels[k]}"><b>${dims[k]}</b><span>${d[k]}</span></div><div class="stars" role="group" aria-label="${labels[k]}">${[1,2,3,4,5].map(n=>`<button class="star ${n<=d.scores[k]?'on':''}" data-do="star" data-key="${k}" data-val="${n}" aria-pressed="${d.scores[k]===n}" aria-label="${dims[k]}، ${num(n)} من ٥" title="${num(n)} من ٥">${star}</button>`).join('')}</div></div>`
  }).join('');
- $('mobile').innerHTML=`<button class="mobileSelect" data-do="sheet">${mark(selection)}<span>${d.icon}<small>تقييم ${num(fields.filter(k=>d.scores[k]).length)} من ٤</small></span></button><button class="primary" data-do="sheet">${ui('vote')}التقييم والحفظ</button>`;
+ $('mobile').innerHTML=`<button class="mobileSelect" data-do="sheet">${mark(selection)}<span>${d.icon}<small>تقييم ${num(active.filter(k=>d.scores[k]).length)} من ${num(active.length)}</small></span></button><button class="primary" data-do="sheet">${ui('vote')}التقييم والحفظ</button>`;
  paint($('mobile'))
 }
 function rate(k,n,el){
@@ -100,7 +114,7 @@ function paintVote(reset=false){
   document.querySelector('.strips').hidden=true;document.querySelector('.refsBtn').hidden=true;
   document.querySelector('.sectionTitle').innerHTML='<h2>المرشحون في التصفية</h2>';
   $('brandMark').innerHTML=mark(selection);
-  $('cards').innerHTML=boot.shortlist[activeId].map((c,i)=>`<button class="box finalist graphic" data-do="finalist" data-val="${i}" aria-pressed="${JSON.stringify(c)===JSON.stringify(selection)}">${mark(c)}<b>${designName(c)}</b><span>${styleNames[c.style]} · ${appData(activeId).ideas[c.idea-1][0]}</span>${swatch(c.colors)}</button>`).join('')
+  $('cards').innerHTML=boot.shortlist[activeId].map((c,i)=>`<button class="box finalist graphic" data-do="finalist" data-val="${i}" aria-pressed="${JSON.stringify(c)===JSON.stringify(selection)}">${mark(c)}<b>${designName(c)}</b><span>${styleNames[c.style]} · ${ideaName(c)}</span>${swatch(c.colors)}</button>`).join('')
  }else{strips();voteCards()}
  preview();ratePanel();
  if(reset)$('edit').innerHTML=look().palette==='custom'?colorEdit():'';
@@ -165,10 +179,11 @@ function takePalette(k){
 }
 function useRef(k){
  if(!visibleStyles.includes(k))return;
- explicitPick=isOpen;hide();autoPalette=true;choose(original(activeId,k));locate()
+ artTab='native';explicitPick=isOpen;hide();autoPalette=true;choose(original(activeId,k));locate()
 }
 function locate(){
  if(dialog)hide();
+ if(!runoff&&selection.kind&&artTab!==selection.kind){artTab=selection.kind;paintVote()}
  const b=main.querySelector('.graphic[aria-pressed=true]');if(!b)return;
  b.scrollIntoView({block:'center'});b.focus({preventScroll:true})
 }
@@ -181,7 +196,7 @@ function pick(i,v,explicit=false){
  }
  if(same)return;
  const c=selection,n=option(activeId,c.style,i,v,c.palette,c.colors);
- if(n.style!==c.style||c.colors.join()!=n.colors.join()){autoPalette=n.palette==='default';choose(n);return}
+ if(c.artworkId||n.style!==c.style||c.colors.join()!=n.colors.join()){autoPalette=n.palette==='default';choose(n);return}
  selection=draft.choice=n;
  changed();
  for(const card of query('.concept')){

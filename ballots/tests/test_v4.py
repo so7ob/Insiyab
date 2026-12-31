@@ -24,7 +24,10 @@ class StyleEntryTests(TestCase):
         response = self.client.post(url, {"title": "ألوان الفجر"})
         draft = Round.objects.get(status="draft")
         self.assertRedirects(response, reverse("studio_style_new", args=[draft.pk]))
-        self.assertEqual(draft.catalog, self.rr.catalog)
+        from copy import deepcopy
+        from ballots.artwork.library import retire_raff
+        self.assertIn("raff", self.rr.catalog["styles"])
+        self.assertEqual(draft.catalog, retire_raff(deepcopy(self.rr.catalog)))
         self.assertEqual(self.rr.pk, draft.parent_id)
         self.assertEqual(draft.votes.count(), 0)
         self.assertEqual(self.client.post(reverse("design_from", args=[draft.pk])).status_code, 302)

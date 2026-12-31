@@ -7,8 +7,8 @@
     <button type="button" data-all="no">إلغاء التحديد</button>
   </div>
   <div class="participating">
-    {% for code,st in entries %}
+    {% for code,st in entries %}{% if code != "raff" %}
       <label><input type="checkbox" name="styles" value="{{ code }}"{% if st.enabled %} checked{% endif %}>{{ st.name }}{% if st.edition %} · إصدار {{ st.edition }}{% endif %}</label>
-    {% endfor %}
+    {% endif %}{% endfor %}
   </div>
 </fieldset>

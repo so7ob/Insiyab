@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods
 
 from . import studio, editions
 from .domain import initial
+from .artwork.library import retire_raff
 from .ideas import validate_links
 from .models import DesignWorkspace, DesignVersion, DesignEvent, Round, StyleEdition
 
@@ -60,7 +61,8 @@ def voting_copy(data):
     catalog, revision, title, numbers = source_info(source, True)
     if ("source" in data or "source_revision" in data) and data.get("source_revision") != revision:
         raise ValueError("تغير المصدر")
-    catalog = deepcopy(catalog)
+    catalog = retire_raff(deepcopy(catalog))
+    numbers = {k: v for k, v in numbers.items() if k in catalog["styles"]}
     if "choose_apps" in data or "apps" in data:
         requested = set(data.getlist("apps"))
         selected = [a for a in catalog["apps"] if str(a["id"]) in requested]

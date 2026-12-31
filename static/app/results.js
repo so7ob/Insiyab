@@ -1,8 +1,19 @@
 function scoresInline(r){
  const {scores}=describe(r);
- return fields.map(f=>`<span>${dims[f]} <b>${scores[f]?num(scores[f]):'–'}</b>${star}</span>`).join('')
+ return applicable(r.choice).map(f=>`<span>${dims[f]} <b>${scores[f]?num(scores[f]):'–'}</b>${star}</span>`).join('')
 }
 function ratingName(f,k,aid){
+ if(f==='icon'&&k.includes('/')){
+  const a=appData(aid);
+  for(const [s,sheet] of Object.entries(a.sheets||{})){
+   const slot=keys(sheet).find(n=>sheet[n].id===k);
+   if(!slot)continue;
+   const [i,v]=slot.split('-').map(Number);
+   const title=slot==='native'?a.native[s][2]:a.ideas[i-1][2+v][0];
+   return title+' · '+styleNames[s]+' · '+E(k.split('/').at(-1))
+  }
+  return E(k)
+ }
  if(k.startsWith('ref-')&&visibleStyles.includes(k.slice(4)))return nativeSlot(aid,k.slice(4))[2]+' · '+styleNames[k.slice(4)];
  if(f==='style'&&Object.hasOwn(styles,k))return styles[k][0];
  if(f==='idea'&&/^idea-([0-9]+)$/.test(k))return appData(aid).ideas[+k.slice(5)-1][0];
@@ -36,7 +47,7 @@ function badge(r){
  return `<span class="scorePill">${meanLabel(r)} <i>★</i></span><small>${num(r.n)} تقييم · ${num(r.votes)} اختيار</small>`
 }
 function infoLine(c){
- return `<span>${appData(c.appId).ideas[c.idea-1][0]} · ${styleNames[c.style]}</span>${swatch(c.colors)}`
+ return `<span>${ideaName(c)} · ${styleNames[c.style]}</span>${swatch(c.colors)}`
 }
 const fileBar=scope=>`<div class="fileBar">${['xlsx','csv','json'].map(t=>`<a class="ghost" href="${endpoint}export/${scope}/${t}/">${t==='xlsx'?'Excel':t.toUpperCase()}</a>`).join('')}</div>`;
 function summary(){
@@ -82,7 +93,7 @@ function renderResults(keep=false){
  <div id="breakdown" class="reportHead"><div class="reportActions">${appSelect()}${groupApp?'<button class="text" data-do="allStyles">كل التطبيقات</button>':''}</div>${sorting()}</div>
  ${byApp?appReport(byApp):roundReport(rr)}
  <details class="rule box"><summary>كيف تُحسب النتائج؟</summary><p>لكل مشارك بطاقة واحدة لكل تطبيق في هذه الجولة. كل اختيار نهائي يُحتسب مرة، وتدخل نجوم البدائل في بندها أيضًا. تبقى الدرجة غير المحدّدة خارج المتوسط.</p>
- <p>تُرتّب التركيبة الكاملة بمتوسط البنود الأربعة للبطاقات المكتملة الدرجات التي اختارتها. تدخل في عدد الاختيارات حتى إن ترك المشارك بعض البنود بلا نجوم. عند ترتيب الأنماط إجمالًا، نحسب متوسط كل مشارك للنمط عبر التطبيقات ثم متوسط المشاركين بالتساوي. ينطبق النصاب على ترتيب النجوم. يظل التعادل ظاهرًا.</p></details></div>`;
+ <p>تُرتّب التركيبة الكاملة بمتوسط البنود المنطبقة (ثلاثة لأيقونة النمط المستقلة وأربعة للبدائل) للبطاقات المكتملة الدرجات التي اختارتها. تدخل في عدد الاختيارات حتى إن ترك المشارك بعض البنود بلا نجوم. عند ترتيب الأنماط إجمالًا، نحسب متوسط كل مشارك للنمط عبر التطبيقات ثم متوسط المشاركين بالتساوي. ينطبق النصاب على ترتيب النجوم. يظل التعادل ظاهرًا.</p></details></div>`;
  paint(main);if(keep)scrollTo(0,y)
 }
 function ranked(items,f,aid=0){
