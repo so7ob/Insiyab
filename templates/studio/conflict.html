@@ -1,7 +1,8 @@
 {% extends 'studio/base.html' %}
 {% block studio_body %}
 <div class="card st-panel">
-{% if locked %}<h1>الجولة مقفلة للتحرير</h1><p>يمكنك فتح مسودة جديدة من إدارة الجولات.</p>
+{% if needs_edition %}<h1>يلزم إصدار مفتوح للتحرير</h1><a href="{% url 'edition_history' needs_edition %}">فتح سجل الإصدارات</a>
+{% elif locked %}<h1>الجولة مقفلة للتحرير</h1><p>يمكنك فتح مسودة جديدة من إدارة الجولات.</p>
 {% else %}<h1>تغيّرت المسودة منذ فتح الصفحة</h1><p>لم نستبدل التعديلات الأحدث. افتح النسخة الأخيرة وراجعها قبل الحفظ.</p>{% endif %}
 <div class="st-row">
 <a class="btn primary" href="{{ request.path }}">فتح النسخة الأخيرة</a>

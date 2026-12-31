@@ -84,7 +84,7 @@ class LibraryTests(TestCase):
         self.client.force_login(self.admin)
         self.submit("design_versions", operation="publish")
         self.assertEqual(published().catalog["apps"][-1]["ar"], "عقود")
-        self.assertEqual(len(published().catalog["styles"]), 10)
+        self.assertEqual(len(published().catalog["styles"]), 8)
         for path in ("", "versions/", "styles/", "work/", "work/applications/75/",
                      "work/palettes/", "work/style/naht/app/75/"):
             self.assertEqual(self.client.get("/design-system/" + path).status_code, 200)
@@ -92,3 +92,42 @@ class LibraryTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 200)
         for path in ("", "versions/", "styles/", "work/", "work/applications/75/"):
             self.assertEqual(self.client.get("/design-system/" + path).status_code, 403)
+
+    def test_editions_are_explicit_and_independent(self):
+        from ballots.models import StyleEdition
+
+        def step(key, op, code=302, **extra):
+            response = self.submit(("edition_history", key), operation=op, **extra)
+            self.assertEqual(response.status_code, code)
+            return StyleEdition.objects.filter(key=key).first()
+
+        def edit(key, name, code=302):
+            res = self.submit(("studio_style_edit", "work", key), name=name, enabled="on",
+                              description="معاينة النمط")
+            self.assertEqual(res.status_code, code)
+
+        edit("nuqta", "حبر", 409)
+        self.assertEqual(step("nuqta", "start").number, 2)
+        step("nuqta", "start", 409)
+        step("classic", "start")
+        edit("classic", "رموز مؤقتة")
+        edit("nuqta", "حبر")
+        edit("nuqta", "نقوش")
+        step("nuqta", "publish", 409)
+        v = step("nuqta", "approve")
+        self.assertEqual(v.number, 2)
+        self.assertEqual(v.catalog["styles"]["nuqta"]["name"], "نقوش")
+        edit("nuqta", "ورد", 409)
+        self.submit("design_versions", operation="publish")
+        self.assertNotEqual(published().catalog["styles"]["nuqta"]["name"], "نقوش")
+        step("nuqta", "publish")
+        release = published()
+        self.assertEqual(release.catalog["styles"]["nuqta"]["name"], "نقوش")
+        self.assertNotEqual(release.catalog["styles"]["classic"]["name"], "رموز مؤقتة")
+        self.assertEqual(release.style_versions["nuqta"], 2)
+        self.assertEqual(release.style_versions["classic"], 1)
+        self.assertEqual(self.client.get(reverse("edition_history", args=["nuqta"])).status_code, 200)
+        self.assertEqual(step("nuqta", "start", base="1").number, 3)
+        self.assertNotEqual(workspace().catalog["styles"]["nuqta"]["name"], "نقوش")
+        self.assertEqual(workspace().catalog["styles"]["classic"]["name"], "رموز مؤقتة")
+        self.assertEqual(published().catalog["styles"]["nuqta"]["name"], "نقوش")

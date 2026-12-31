@@ -13,7 +13,7 @@ from django.shortcuts import render
 from django.urls import reverse
 
 from .domain import initial
-from .models import Round, DesignWorkspace, DesignVersion
+from .models import Round, DesignWorkspace, DesignVersion, StyleEdition
 from .studio import ENGINES, PROTECTED, _app, _art, _commit, _context, _manager, _style
 
 ART_MAPS = ("images", "size", "tones", "repaint")
@@ -38,7 +38,7 @@ def _clean_unused(urls):
     }
     if not candidates:
         return
-    catalogs = (cat for model in (DesignWorkspace, DesignVersion, Round)
+    catalogs = (cat for model in (DesignWorkspace, DesignVersion, StyleEdition, Round)
                 for cat in model.objects.values_list("catalog", flat=True).iterator(chunk_size=4))
     for catalog in catalogs:
         for app in catalog["apps"]:
@@ -146,6 +146,9 @@ def style_delete(request, rr, key):
             removed.extend(_urls(versions.pop(key, {})))
             if not versions:
                 extra.pop("byStyle", None)
+    if rr.pk == "work":
+        # A confirmed removal discards only that style's unpublished draft.
+        StyleEdition.objects.filter(key=key).exclude(state="published").delete()
     del rr.catalog["styles"][key]
     return _finish(
         request,

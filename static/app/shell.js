@@ -14,7 +14,7 @@ function controls(available){
  if(runoff&&!available)return '';
  return `<div class="controlsStick"><div class="familyTools wrap">
  ${runoff?'':`<div class="familyList" role="group" aria-label="نمط رموز التطبيقات">
- ${visibleStyles.map(style=>`<button class="familyBtn" data-do="theme" data-val="${style}" aria-pressed="${!personalPreviewActive&&prefs.theme===style}" aria-label="${styleNames[style]}" title="${styleNames[style]} · ${styles[style][1]}">${mark(original(referenceApp,style),'data-thumb')}<span>${styleNames[style]}</span></button>`).join('')}
+ ${visibleStyles.map(style=>`<button class="familyBtn" data-do="theme" data-val="${style}" aria-pressed="${!personalPreviewActive&&prefs.theme===style}" aria-label="${styleNames[style]}" title="${styleNames[style]}${boot.editions?.[style]?' · إصدار '+num(boot.editions[style]):''} · ${styles[style][1]}">${mark(original(referenceApp,style),'data-thumb')}<span>${styleNames[style]}</span></button>`).join('')}
  </div>`}${available?personalTab():''}</div></div>`
 }
 function home(reveal=false,keep=false){

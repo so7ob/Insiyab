@@ -35,7 +35,7 @@
     <h2>الرمز الأساسي · {{ style.name }}</h2>
     <div class="st-focus" data-native-preview>{% include 'studio/art.html' %}<strong>{{ art.label }}</strong></div>
     {% if draft %}
-    {% if can_upload %}
+    {% if can_upload and edition_locked %}<p>افتح إصدارًا للنمط قبل تعديل رمزه.</p>{% elif can_upload %}
     <form method="post" enctype="multipart/form-data" class="st-fields">
       {% include 'studio/hidden.html' %}
       {% include 'studio/field.html' with f=form.name %}

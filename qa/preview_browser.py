@@ -550,3 +550,21 @@ class PreviewBrowser(StaticLiveServerTestCase):
         self.assertEqual(p.locator(GRID).count(), 2)
         p.locator(GRID).first.click()
         p.locator(".intro").wait_for()
+
+    def test_version_publication(self):
+        page = self.new_page(self.admin)
+        page.goto(self.live_server_url + "/design-system/styles/")
+        page.locator('form[action*="/styles/nuqta/versions/"] button').click()
+        page.get_by_role("link", name="إعدادات النمط").first.click()
+        page.locator('[name=name]').fill("نقوش")
+        page.locator("#st-style button.primary").first.click()
+        page.locator('a[href="/design-system/styles/nuqta/versions/"]').first.click()
+        page.locator('[value=approve]').click()
+        page.locator('[value=publish]').wait_for()
+        self.capture_release(page, "edition")
+        page.once("dialog", lambda d: d.accept())
+        page.locator('[value=publish]').click()
+        page.locator('[value=start]').first.wait_for()
+        from ballots.design import published
+        self.assertEqual(published().style_versions["nuqta"], 2)
+        self.assertEqual(published().catalog["styles"]["nuqta"]["name"], "نقوش")

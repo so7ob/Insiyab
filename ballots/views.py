@@ -119,6 +119,7 @@ def launcher(request):
         name=user.get_full_name() or user.username,
         catalog=rr.catalog,
         shortlist=rr.shortlist,
+        editions={k: n for k, n in (rr.style_versions or {}).items() if k in rr.catalog["styles"]},
         mine=mine,
     )
     return render(
@@ -250,11 +251,16 @@ def manage(request):
             )
         return redirect("manage")
     source = "work" if request.GET.get("source") == "work" else "published"
-    catalog, revision, source_title = source_info(source)
+    catalog, revision, source_title, numbers = source_info(source)
+    for code, style in catalog["styles"].items():
+        style["edition"] = numbers.get(code)
     items = list(Round.objects.defer("catalog").annotate(style_data=F("catalog__styles")))
     for rr in items:
         rr.entries = ordered_styles(rr.style_data or {})
-        rr.participating = [st["name"] for _, st in rr.entries if st["enabled"]]
+        rr.participating = [
+            st["name"] + (f" (إصدار {rr.style_versions[k]})" if k in (rr.style_versions or {}) else "")
+            for k, st in rr.entries if st["enabled"]
+        ]
         rr.count = rr.votes.exclude(submitted=None).count() + rr.imports.count()
         rr.drafts = rr.votes.exclude(draft=None).count()
     return render(
@@ -303,7 +309,7 @@ def change_round(request):
                 rr = voting_copy(d)
             else:
                 rr = Round(catalog=parent.catalog, parent=parent,
-                           design_source=f"نسخة من الجولة {parent.pk}")
+                           design_source=f"نسخة من الجولة {parent.pk}", style_versions=parent.style_versions)
             msg = "تم إنشاء مسودة جديدة. يمكنك معاينتها قبل فتح التصويت."
             if op == "runoff":
                 if (

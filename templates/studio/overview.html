@@ -7,13 +7,17 @@
     <a class="btn primary" href="{% url 'studio_style_new' rr.pk %}">＋ إنشاء نمط</a></div>
 </header>
 <div class="design-cards">
-  {% for k,s,preview in entries %}
+  {% for k,s,preview,edition in entries %}
   <article class="card st-panel">
     <div class="st-row">{% include 'studio/art.html' with art=preview engine=s.engine %}
       <h2>{{ s.name }}</h2>{% if not s.enabled %}<span class="st-tag">مخفي</span>{% endif %}</div>
+    <div class="st-row">{% if edition %}<span class="st-tag st-active">الإصدار {{ edition.number }} · {{ edition.get_state_display }}</span>{% endif %}
+      <a href="{% url 'edition_history' k %}">سجل الإصدارات</a></div>
     <p>{{ s.description }}</p>
     <div class="st-row">
-      <a class="btn" href="{% url 'studio_style_edit' rr.pk k %}">تحرير</a>
+      {% if edition.state == 'draft' %}<a class="btn" href="{% url 'studio_style_edit' rr.pk k %}">تحرير</a>
+      {% elif edition.state == 'approved' %}<a class="btn primary" href="{% url 'edition_history' k %}">مراجعة ونشر</a>
+      {% else %}<form method="post" action="{% url 'edition_history' k %}">{% include 'studio/hidden.html' %}<button class="btn primary" name="operation" value="start">إنشاء إصدار</button></form>{% endif %}
       <a class="btn" href="{% url 'studio_style' rr.pk k %}">الأيقونات</a>
       {% if not s.colors %}<a class="btn" href="{% url 'studio_style_new' rr.pk %}?source={{ s.engine }}">اشتقاق نمط</a>{% endif %}
     </div>
