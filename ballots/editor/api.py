@@ -113,6 +113,21 @@ def deliver(version,role):
         response = picture(source, document(source, version.document))
     else:
         raise Http404
+    return protected_media(response)
+
+
+@never_cache
+@login_required
+@require_GET
+def draft_preview(request, pk):
+    enabled()
+    project = get_object_or_404(IconProject, pk=positive(pk), owner=request.user, source__scope="import")
+    source = project.source
+    authorize(request, source)
+    return protected_media(picture(source, document(source, project.draft)))
+
+
+def protected_media(response):
     response["Content-Security-Policy"] = "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'"
     response["X-Content-Type-Options"] = "nosniff"
     return response
@@ -121,15 +136,18 @@ def deliver(version,role):
 def summary(project, version=None):
     src = project.source
     result = dict(id=project.pk, name=project.name, revision=project.revision, archived=project.archived,
-                  app=src.get("app"), label=src.get("name","SVG"), style=src["style"], slot=src["slot"],
+                  app=src.get("app"), label=src.get("filename") or src.get("name","SVG"), style=src["style"], slot=src["slot"],
                   modified=project.modified.isoformat())
     if version is None:
-        version = project.versions.only("number").order_by("-number").first()
+        version = project.versions.only("number", "digest").order_by("-number").first()
     if version:
         if src["format"]=="glb":
             result["model"]=reverse("editor_media",args=(version.pk,"model"))
         result.update(saved=version.number, version=version.pk,
+                      draftChanged=fingerprint(project.draft) != version.digest,
                       preview=reverse("editor_media",args=(version.pk,"preview")))
+    if src["scope"] == "import":
+        result["preview"] = reverse("draft_preview", args=(project.pk,))
     return result
 
 
@@ -222,7 +240,7 @@ def dispatch(request, data):
         return review.collect(request,data)
     rows = IconProject.objects.filter(owner=request.user)
     if op=="list":
-        return dict(items=[summary(x) for x in rows.defer("draft").order_by("-modified")])
+        return dict(items=[summary(x) for x in rows.order_by("-modified").iterator(chunk_size=10)])
     if op=="options":
         return dict(images=options(request,data["source"]))
     if op=="open":

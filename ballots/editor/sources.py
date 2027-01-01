@@ -137,7 +137,13 @@ def resolve(request, locator):
     kind = locator["scope"]
     if kind == "import":
         svg = sanitize(locator["svg"], original=True)
-        return dict(scope=kind, svg=svg, style="import", slot="user", format="svg",
+        filename = locator.get("filename", "")
+        require(type(filename) is str)
+        # Keep only a display label. Never use user input as a filesystem path.
+        leaf = re.split(r"[/\\]", filename)[-1]
+        stem = re.sub(r"[^\w .()-]", "", re.sub(r"\.svg$", "", leaf, flags=re.I)).strip(" .")[:64]
+        label = {"filename": stem + ".svg"} if stem else {}
+        return dict(scope=kind, svg=svg, style="import", slot="user", format="svg", **label,
                     license="user", hashes={"preview":digest(svg.encode())})
     if kind=="collection":
         group = locator["group"]
