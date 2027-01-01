@@ -1,8 +1,8 @@
 function library(as3=mode3){
- pop('مكتبة الرموز',`<div class="librow"><label class="field search">${icon('Search')}<input id="query" type="search" placeholder="ابحث باسم التطبيق…" autocomplete="off"></label>${switches([['2','مسطّح'],['3','ثلاثي الأبعاد']],as3?'3':'2','filter')}${B('file','فتح SVG','FolderOpen','outlined')}</div><div class="spread mb"><p class="tiny">${as3?'اختر تطبيقًا ثم المجسّم الأصلي أو أحد البدائل.':'اختر تطبيقًا ثم النمط والرسم.'}</p><small id="total">74</small></div><div class="catalog" id="catalogTiles"></div>`,'large');
+ pop('مكتبة الرموز',`<div class="librow"><label class="field search">${icon('Search')}<input id="query" type="search" placeholder="ابحث باسم التطبيق…" autocomplete="off"></label>${switches([['2','مسطّح'],['3','ثلاثي الأبعاد']],as3?'3':'2','filter')}${B('file','فتح SVG','FolderOpen','outlined')}</div><div class="spread mb"><p class="tiny">${as3?'اختر تطبيقًا ثم المجسّم الأصلي أو أحد البدائل.':'اختر تطبيقًا ثم النمط والرسم.'}</p><small id="total"></small></div><div class="catalog" id="catalogTiles"></div>`,'large');
  const draw=()=>{
  const val=$('query').value.trim().toLowerCase().replace(/[أإآ]/g,'ا'),items=keys.filter(k=>(k+' '+db[k].n+' '+db[k].en).toLowerCase().replace(/[أإآ]/g,'ا').includes(val));
- $('total').textContent=items.length+' / '+keys.length;$('catalogTiles').innerHTML=items.map(k=>`<button class="opt ${k===app&&as3===mode3&&!customSVG?'on':''}" data-go="${as3?'variant3':'catalog'}:${k}"><img src="${esc(as3?db[k].thumb||db[k].icon:db[k].icon)}" alt=""><span>${esc(db[k].n)}</span></button>`).join('')||'<p>لا توجد نتائج</p>'};draw();$('query').oninput=draw
+ $('total').textContent=items.length+' / '+keys.length;$('catalogTiles').innerHTML=items.map(k=>`<button class="opt ${k===app&&as3===mode3&&!customSVG?'on':''}" data-go="${as3?'variant3':'catalog'}:${k}"><img src="${esc(quickIcon(k,as3))}" alt=""><span>${esc(db[k].n)}</span></button>`).join('')||'<p>لا توجد نتائج</p>'};draw();$('query').oninput=draw
 }
 function currentURL(){return mode3?engine.snapshot():artURL()}
 function compare(){
@@ -11,7 +11,7 @@ function compare(){
 }
 function launcher(){
  let list=keys.slice(0,18);if(!list.includes(app)&&db[app])list[7]=app;
- pop('معاينة في واجهة التطبيقات',`<div class="spread mb"><span class="tiny">موضع الرمز المميّز هو نسخة العمل الحالية.</span><div class="row">${B('changeNight','الوضع','Moon','outlined')+B('changeTiles','خلفية','Square','outlined')}</div></div><div id="launch" class="${bg==='night'?'night':''}">${list.map(k=>`<div class="appicon ${k===app?'current':''}"><span><img src="${k===app?currentURL():mode3?db[k].thumb:esc(db[k].icons[style]||db[k].icon)}"></span><b>${esc(db[k].n)}</b></div>`).join('')}</div>`,'large');
+ pop('معاينة في واجهة التطبيقات',`<div class="spread mb"><span class="tiny">موضع الرمز المميّز هو نسخة العمل الحالية.</span><div class="row">${B('changeNight','الوضع','Moon','outlined')+B('changeTiles','خلفية','Square','outlined')}</div></div><div id="launch" class="${bg==='night'?'night':''}">${list.map(k=>`<div class="appicon ${k===app?'current':''}"><span><img src="${k===app?currentURL():esc(quickIcon(k))}"></span><b>${esc(db[k].n)}</b></div>`).join('')}</div>`,'large');
 }
 function naming(kind){
  const save=kind==='save',name=save?(docName()+' · '+(docId?'نسخة':'تصميمي')):mode3?partName(selected):layer().dataset.name;
@@ -63,14 +63,13 @@ function handle(key,el){
  case 'flat':return mode3?switchMode(0):variant();
  case 'three':return mode3?variant():switchMode(1);
  case 'solid':return enter(x,'naht','n');
- case 'app':return mode3?enter(x,'naht','n'):enter(x);
+ case 'app':return mode3?enter(x,'naht',x===app?slot:'n'):enter(x);
  case 'undo':return undo();
  case 'redo':return undo(true);
  case 'launcher':return launcher();
  case 'changeNight':return $('launch').classList.toggle('night');
  case 'changeTiles':return $('launch').classList.toggle('bare');
  case 'compare':return compare();
- case 'theme':return setTheme(!document.documentElement.classList.contains('dark'));
  case 'save':case 'rename':return naming(k);
  case 'confirmSave':return confirmName(true);
  case 'confirmRename':return confirmName(false);
@@ -99,7 +98,7 @@ document.addEventListener('click',e=>{
  handle(b.dataset.go,b)
 });
 document.addEventListener('keydown',e=>{
- if(modal.open||busy||e.target.closest('input,select,textarea,[contenteditable]'))return;
+ if(modal.open||busy||e.target.closest('#sidebar,#sectionMenu,input,select,textarea,[contenteditable]'))return;
  const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
  if(isDrawing()&&(k==='escape'||k==='enter'||k==='delete'||k==='backspace'||ctrl&&k==='z')){e.preventDefault();if(k==='escape'||k==='enter')finishDrawing(k==='escape',e.shiftKey);else undoDrawingPoint();return}
  if(k==='escape'){if(!$('popup').hidden){hidePop();return}pane();hidePop();if(!mode3){if(tool==='node'&&nodeSub!=='move')modeNode('move');else if(tool!=='pointer')handle('pointer');else choose('')}return}

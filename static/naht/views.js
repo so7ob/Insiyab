@@ -10,7 +10,7 @@ const Naht = (()=>{
  const camera=v=>({az:v.azimuthDeg,el:v.elevationDeg,zoom:v.zoom});
  const from=c=>view(c.az,c.el,c.zoom);
  const button=(id,label)=>`<button type="button" data-angle="${id}">${label}</button>`;
- const axes=[['azimuthDeg','السمت',-360,360],['elevationDeg','الارتفاع',-89.38,89.38],['zoom','التقريب',.48,2.7]];
+ const axes=[['azimuthDeg','الدوران الأفقي',-360,360],['elevationDeg','الارتفاع',-89.38,89.38],['zoom','التقريب',.48,2.7]];
  async function request(source,op,params={},signal){
   const result=await fetch('/views/',{method:'POST',signal,headers:{'Content-Type':'application/json',
    'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value},body:JSON.stringify({source,op,...params})});
@@ -31,17 +31,24 @@ const Naht = (()=>{
   let currentView=start||base,held,engine,rows=[],timer,pending,blobURL,valid=false;
   const find=s=>box.querySelector(s),buttons=items=>items.map(v=>button(...v)).join('');
   box.className='view-controls';box.setAttribute('aria-label','ضبط الزاوية');
-  box.innerHTML=`<div class="vrow"><strong>ضبط الزاوية</strong>${button('cancel','إلغاء')}</div>
+  box.innerHTML=`<div class="vrow"><strong>ضبط الزاوية</strong></div><div class="view-body">
   <div class="vscene"><canvas></canvas></div><div class="vrow">
   ${buttons([['front','أمام'],['side','جانب'],['above','أعلى'],['diagonal','مائل'],['base','الزاوية الأصلية'],['in','+'],['out','−']])}</div>
   ${axes.map(([key,t,min,max])=>`<label>${t} ${['range','number'].map(type=>`<input aria-label="${t}" data-axis="${key}" dir="ltr" type="${type}" min="${min}" max="${max}" step=".01">`).join('')}</label>`).join('')}
   <div class="vrow">${button('hold','تثبيت مؤقت')+button('recall','استدعاء')}</div>
-  ${save?`<fieldset><legend>زواياي</legend><div class="vrow"><select aria-label="زواياي"></select>
-  ${buttons([['last','آخر زاوية محفوظة'],['save','حفظ في زواياي'],['edit','تحديث'],['rename','تسمية'],['favorite','المفضّل'],['delete','حذف']])}</div></fieldset>`:''}
-  <div class="vrow vthumb"></div><p role="status">جارٍ تجهيز المجسّم…</p>
-  ${apply?button('apply',label):''}`;
+  <div class="vrow vthumb"></div>
+  ${save?`<details><summary>زواياي</summary><p class="view-help">حفظ خاص بك. اختر زاوية محفوظة لتحديثها أو تسميتها أو تفضيلها أو حذفها.</p><div class="vrow"><select aria-label="زواياي"></select>
+  ${buttons([['last','آخر زاوية محفوظة'],['save','حفظ في زواياي'],['edit','تحديث'],['rename','تسمية'],['favorite','المفضّل'],['delete','حذف']])}</div></details>`:''}
+  </div><footer><p role="status">جارٍ تجهيز المجسّم…</p>
+  <div class="vrow">${apply?button('apply',label):''}${button('cancel','إلغاء')}</div></footer>`;
   document.body.append(box);box.showModal();
-  const status=msg=>find('p').textContent=msg;
+  const status=msg=>find('[role=status]').textContent=msg;
+  const manage=()=>{
+   if(!save)return;
+   for(const key of ['edit','rename','favorite','delete'])find('[data-angle='+key+']').disabled=!find('select').value;
+   find('[data-angle=last]').disabled=!rows.length
+  };
+  manage();
   const disable=b=>{valid=!b;if(apply)find('[data-angle=apply]').disabled=b};
   disable(true);
   const controller=new AbortController();
@@ -63,7 +70,7 @@ const Naht = (()=>{
       const im=new Image(size,size);im.src=blobURL;im.alt=size+'px';return im
      });
      await Promise.all(thumbs.map(i=>i.decode()));if(signal.aborted||!box.open)return;
-     find('.vthumb').replaceChildren(...thumbs);disable(false);status('المصغّرات بتأطير آمن. يُحفظ التكبير للعارض.')
+     find('.vthumb').replaceChildren(...thumbs);disable(false);status(apply&&!source.group&&!source.version?'تُطبّق على البطاقة. احفظ التصويت لإرسالها.':'المصغّرات بتأطير آمن. يُحفظ التكبير للعارض.')
     }catch(e){if(!signal.aborted){
       status(e.message);find('.vthumb').innerHTML=button('retry','إعادة المحاولة')
      }}
@@ -73,7 +80,7 @@ const Naht = (()=>{
   function list(data,id){
    rows=data.views;const select=find('select');
    select.replaceChildren(new Option('اختر زاوية',''),...rows.map(v=>new Option((v.favorite?'★ ':'')+v.name,v.id)));
-   select.value=String(id||'')
+   select.value=String(id||'');manage()
   }
   box.oninput=e=>{
    const input=e.target;if(!input.dataset.axis||!input.value||!input.validity.valid)return;
@@ -81,7 +88,7 @@ const Naht = (()=>{
    set(view(...axes.map(([k])=>next[k])))
   };
   box.onchange=e=>{
-   if(e.target.tagName==='SELECT'&&e.target.value)set(rows.find(v=>v.id===+e.target.value).view);
+   if(e.target.tagName==='SELECT'){manage();if(e.target.value)set(rows.find(v=>v.id===+e.target.value).view)}
    if(e.target.dataset.axis)e.target.value=currentView[e.target.dataset.axis]
   };
   box.onclick=async e=>{
@@ -94,7 +101,7 @@ const Naht = (()=>{
    if(k==='retry')return sync(currentView);
    if(k==='hold'){held=currentView;status('ثُبّتت الزاوية مؤقتًا');return}
    if(k==='recall')return held?set(held):status('ثبّت زاوية أولًا');
-   if(k==='last')return rows.length?set(rows[0].view):status('لا توجد زوايا محفوظة');
+   if(k==='last'&&rows.length){find('select').value=rows[0].id;manage();return set(rows[0].view)}
    if(k==='in'||k==='out')return set({...currentView,zoom:Math.min(2.7,Math.max(.48,currentView.zoom*(k==='in'?1.12:1/1.12)))});
    if(k==='apply'){if(valid){apply(currentView);box.close()}return}
    const row=rows.find(v=>v.id===+find('select').value);
@@ -106,8 +113,13 @@ const Naht = (()=>{
    if(k==='edit'||k==='save')data.view=currentView;
    if(k==='favorite')data.favorite=!row.favorite;
    if(k==='delete'&&!confirm('حذف الزاوية من زواياي؟'))return;
-   try{list(await request(source,k==='delete'?'delete':'save',data),data.id);status('تم تحديث زواياي')}
-   catch(error){status(error.message)}
+   const library=find('details');
+   library.inert=true;
+   try{
+    const reply=await request(source,k==='delete'?'delete':'save',data,controller.signal);
+    if(box.open){list(reply,reply.selected);status('تم تحديث زواياي')}
+   }catch(error){if(box.open)status(error.message)}
+   finally{library.inert=false}
   };
   try{
    const signal=controller.signal;

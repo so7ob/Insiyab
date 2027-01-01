@@ -141,7 +141,14 @@ try{
 let homeY=0,filter='all',term='',viewer=null,timeout,change=0,backTo,queue=Promise.resolve(),submitting=false;
 function begin(id){
  if(!appData(id)||(runoff&&!boot.shortlist[id]))return;
- if(route==='home')homeY=scrollY;
+ if(route==='home'){
+  homeY=scrollY;
+  gridPosition=query('#launchGrid .app').findIndex(b=>+b.dataset.index===id);
+  if(!navigating){
+   rememberGrid(id);
+   history.pushState({...history.state,fromGrid:true,app:id},'')
+  }
+ }
  activeId=id;
  explicitPick=explicitDrafts.has(id);
  const resume=unfinished(id)&&!(locked&&personalPreviewActive);
@@ -157,18 +164,30 @@ function changed(){
  dirty=true;change++;statusNote('جارٍ حفظ المسودة…');
  clearTimeout(timeout);timeout=setTimeout(()=>writeCard('draft'),650)
 }
+// A lost draft response may still have committed. Never guess its revision.
+const uncertainDrafts=new Set();
 function writeCard(op){
  clearTimeout(timeout);
  const id=activeId,seq=change,explicit=explicitPick;
  const vote=copy({choice:selection,ratings:draft.ratings,note:draft.note,samples:draft.samples});
  if(draft.viewVote&&angleEligible(selection))vote.viewVote=copy(draft.viewVote);
  const save=async()=>{
+  // Run after earlier writes, including an autosave racing with discard.
+  if(op==='discard'&&!unfinished(id)){
+   if(!uncertainDrafts.has(id))return true;
+   statusNote('تعذّر التحقق من المسودة. حدّث الصفحة لمراجعة النسخة قبل تجاهلها.');
+   return false
+  }
   try{
    const row=await api('vote/'+id+'/',{vote,viewProtocol:1,operation:op,revision:store.get(id)?.revision||0});
-   store.set(id,row);trackChoice(row,explicit);
-   if(seq===change&&activeId===id){dirty=false;statusNote('حُفظت المسودة في حسابك')}
+   uncertainDrafts.delete(id);store.set(id,row);trackChoice(row,explicit);
+   if(seq===change&&activeId===id){dirty=false;if(op==='draft')statusNote('حُفظت المسودة في حسابك')}
    resumeButton();return true
-  }catch(e){statusNote('تعذّر الحفظ. '+e.message);notify(e.message);return false}
+  }catch(e){
+   if(op==='draft')uncertainDrafts.add(id);
+   const message=(op==='discard'?'تعذّر التجاهل. ':'تعذّر الحفظ. ')+e.message;
+   statusNote(message);notify(message);return false
+  }
  };
  queue=queue.then(save,save);return queue
 }
@@ -180,9 +199,8 @@ async function submitCard(op,next){
  main.inert=modal.inert=false;submitting=false;
  if(!ok)return;
  dirty=false;hide();
- if(!personalPreviewActive){prefs.original=false;persist()}
- if(op==='submit'){if(!personalPreviewActive)filter='all';home(true);notify('حُفظ اختيارك في شاشة التطبيقات.')}
- else if(op==='discard'){home(true);notify('حُذفت المسودة. لم يتغيّر تصويتك المحفوظ.')}
+ if(op==='submit')home(true,false,'حُفظ تصويتك.')
+ else if(op==='discard')home(true,false,'تم تجاهل التغييرات. لم يتغيّر تصويتك المحفوظ.')
  else next()
 }
 function commit(){submitCard('submit')}
@@ -199,13 +217,30 @@ function notify(t){
  const n=$('toast'); if(n.parentElement!==(modal.open?modal:document.body))(modal.open?modal:document.body).append(n);
  clearTimeout(toastTimer);n.textContent=t;n.hidden=false;toastTimer=setTimeout(()=>n.hidden=true,3900)
 }
+// Only the current tab's history holds display context. Never store a ballot here.
+let gridPosition=0,navigating=false,returnMessage='';
+function rememberGrid(focus=0){
+ if(route!=='home')return;
+ history.replaceState({scope:previewKey,term,filter,homeY:scrollY,focus,gridPosition,
+  theme:prefs.theme,original:prefs.original,personal:personalPreviewActive},'')
+}
+function restoreGrid(state){
+ if(state?.scope!==previewKey)return;
+ ({term,filter,homeY,gridPosition}=state);
+ if(visibleStyles.includes(state.theme))prefs.theme=state.theme;
+ prefs.original=state.original;personalPreviewActive=state.personal;
+ if(state.focus)activeId=state.focus
+}
 function header(page){
  route=page;document.body.dataset.route=page;resumeButton();
  const url=new URL(location.href);url.searchParams.delete('app');url.searchParams.delete('page');
  url.searchParams.set('round',boot.id);
  if(page==='vote')url.searchParams.set('app',activeId);
  else if(page!=='home')url.searchParams.set('page',page);
- history.replaceState(null,'',url);
+ const state=history.state;
+ history.replaceState(page==='vote'&&state?.scope===previewKey?state:null,'',url);
+ const progress=$('roundProgress');
+ if(progress)progress.hidden=page!=='home';
  const tilesBtn=$('tilesBtn');
  tilesBtn.hidden=!['home','winners'].includes(page)||page==='home'&&engine(prefs.theme)==='classic';
  tilesBtn.setAttribute('aria-checked',String(!tilesBtn.hidden&&prefs.tiles));

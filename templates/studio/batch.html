@@ -72,6 +72,9 @@
             <button class="batch-revert" type="button" hidden>تراجع</button>
           </div>
           {% for code,title in style_list %}
+          {% if rr.library and code not in editable_styles %}
+          <a class="btn" href="{% url 'edition_history' code %}">افتح إصدار {{ title }} قبل تخصيصه</a>
+          {% else %}
           <div class="batch-variant">
             <img alt="" width="44" height="44">
             <label><strong>{{ title }}</strong>
@@ -80,6 +83,7 @@
             </label>
             <button class="batch-revert" type="button" hidden>تراجع</button>
           </div>
+          {% endif %}
           {% endfor %}
         </div>
       </details>

@@ -1,0 +1,13 @@
+<div class="card st-panel">
+  <p>يلزم إصدار مفتوح للتحرير في «{{ style.name }}» قبل اختيار الملف.</p>
+  {% if not edition or edition.state == 'published' %}
+  <form method="post" action="{% url 'edition_history' key %}">
+    {% include 'studio/hidden.html' %}
+    <input type="hidden" name="return_to" value="{{ request.path }}">
+    <button class="btn" name="operation" value="start">إنشاء إصدار والعودة للتخصيص</button>
+  </form>
+  {% else %}
+  <a class="btn" href="{% url 'edition_history' key %}">مراجعة الإصدار المعتمد</a>
+  {% endif %}
+  <a class="btn" href="{% url 'studio_app' rr.pk key app.id %}">بطاقة {{ app.ar }}</a>
+</div>

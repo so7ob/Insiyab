@@ -1,0 +1,64 @@
+/* The canvas uses the remaining area below the common application toolbar. */
+.editor-page{display:flex;flex-direction:column;min-width:0}
+.editor-page .page-toolbar{padding-inline:var(--gutter);gap:12px}
+.editor-page .page-tools{margin-inline-start:0}
+.editor-page #sectionTitle{flex-shrink:0}
+.editor-tools{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.editor-tools .mode{margin-inline:auto;max-width:224px;flex-shrink:1}
+.editor-tools .headact{flex:none;gap:6px}
+.editor-tools .headact button{min-height:36px}
+.editor-tools .headact button span{white-space:nowrap}
+.editor-page #account{width:36px;padding:0}
+.editor-page .side-panel{background:var(--side-paper)}
+.editor-page .side-tool:hover{color:var(--side-active);background:var(--side-wash)}
+.editor-page #shell{min-width:0}
+@media(min-width:1200px) and (max-width:1470px){
+  html:not(.side-compact) .editor-page{--panel:clamp(236px,18vw,262px)}
+  .editor-page .group,.editor-page .lib{padding-inline:12px}
+  .editor-page #quick{gap:6px}
+  .editor-page .toolbar{gap:2px}
+  .editor-page .toolbar button{min-width:30px;width:30px}
+  .editor-page .toolbar button.addPoint{width:auto;min-width:96px}
+}
+@media(max-width:1199px){
+  .editor-page #account{width:40px}
+}
+@media(max-width:960px){
+  .editor-page .page-toolbar{gap:6px;flex-wrap:wrap}
+  .editor-page .page-tools{margin-inline-start:auto}
+  .editor-tools{order:3;flex:1 0 100%;gap:6px;padding-top:5px;border-top:1px solid var(--side-line)}
+  .editor-tools .mode{margin:0;max-width:244px}
+  .editor-tools .headact #save{width:auto;gap:5px;min-height:38px}
+  .editor-tools .headact #save span{display:inline}
+  .editor-tools .headact #importSVG{width:auto;min-width:38px}
+  .editor-page .side-panel{display:flex}
+}
+@media(max-width:520px){
+  .editor-tools .mode{max-width:none;flex:1;min-width:0}
+  .editor-tools .mode button{flex:1;min-width:0;padding-inline:3px;gap:3px;white-space:nowrap}
+  .editor-tools .headact #importSVG{padding-inline:4px}
+  .editor-tools .headact #importSVG span{display:none}
+  .editor-tools .headact #save{padding-inline:6px}
+  .editor-tools .headact #save span{font-size:12px}
+}
+@media(max-width:375px){
+  .editor-page .page-toolbar{padding-inline:6px}
+  .editor-tools .headact{gap:3px}
+  .editor-tools .mode button .ico{display:none}
+  .editor-tools .mode button span{display:inline;font-size:11px}
+  .editor-tools .headact #save .ico{display:none}
+}
+@media(min-width:570px) and (max-height:520px){
+  .editor-page .page-toolbar{gap:5px;padding:4px 8px;flex-wrap:nowrap}
+  .editor-tools{order:0;flex:1;border:0;padding:0}
+  .editor-tools .mode{width:auto;flex:1}
+  .editor-tools .mode button{padding-inline:4px;white-space:nowrap}
+  .editor-tools .mode button svg,.editor-tools .headact #save span,.editor-tools .headact #importSVG span{display:none}
+}
+/* In landscape the drawing tools move to the edge. Leave room for the bottom actions. */
+@media(max-height:580px) and (max-width:960px){
+  #boardwrap{top:calc(50% - 22px)}
+  #tools{max-height:calc(100% - 6px);overflow-y:auto;scrollbar-width:thin}
+  #tools>*{flex-shrink:0}
+}
+.dark .toolbar .addPoint:not(.on),.dark #contextbar .tinyGroup,.dark .linkCorner.on{color:#d1bdff}

@@ -6,6 +6,10 @@
   const toggle = document.getElementById('sideToggle');
   const mobile = matchMedia('(max-width: 1199px)');
   const root = document.documentElement;
+  const toolbar = document.querySelector('.page-toolbar');
+  const measure = () => root.style.setProperty('--shell-top', toolbar.offsetHeight + 'px');
+  new ResizeObserver(measure).observe(toolbar);
+  measure();
   const key = 'insiyab-sidebar';
   let compact = false;
   try { compact = localStorage.getItem(key) === 'compact'; } catch {}
@@ -17,6 +21,12 @@
     toggle.title = folded ? 'توسيع القائمة' : 'طي القائمة';
     toggle.setAttribute('aria-label', toggle.title);
   }
+  function showCurrent() {
+    const nav = panel.querySelector('nav'), active = nav.querySelector('[aria-current=page]');
+    if (!active) return;
+    const offset = active.getBoundingClientRect().bottom - nav.getBoundingClientRect().bottom;
+    if (offset > 0) nav.scrollTop += offset + 4;
+  }
   function layout() {
     if (drawer.open) drawer.close();
     const overlay = mobile.matches && !!drawer.showModal;
@@ -24,6 +34,7 @@
     if (overlay) drawer.append(panel);
     else drawer.before(panel);
     updateWidth();
+    if (!overlay) showCurrent();
   }
   toggle.addEventListener('click', () => {
     compact = !compact;
@@ -34,7 +45,7 @@
     drawer.showModal();
     opener.setAttribute('aria-expanded', 'true');
     drawer.querySelector('[data-close-menu]').focus({preventScroll: true});
-    panel.querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest'});
+    showCurrent();
   });
   drawer.addEventListener('close', () => opener.setAttribute('aria-expanded', 'false'));
   drawer.addEventListener('click', event => {
@@ -48,6 +59,7 @@
     const mode = document.getElementById('modeBtn');
     const describe = () => {
       const dark = root.dataset.mode === 'dark';
+      if (document.body.classList.contains('editor-page')) root.classList.toggle('dark', dark);
       mode.title = dark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن';
       mode.setAttribute('aria-label', mode.title);
       mode.setAttribute('aria-pressed', String(dark));

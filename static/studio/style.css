@@ -197,3 +197,7 @@
  .pack-matrix tr th:first-child{white-space:normal;min-width:110px;max-width:110px}
  .pack-matrix :is(td,th){padding:8px 5px}
 }
+
+.st :where(button,a,summary,input,select,textarea):focus-visible{outline:3px solid #8664ea;outline-offset:2px;scroll-margin:12px}
+.st :is(.st-row,.st-tabs,.st-breadcrumb) a{display:inline-flex;align-items:center;min-height:24px}
+.st .pack-filter input[type=checkbox]{width:24px;height:24px;vertical-align:middle}

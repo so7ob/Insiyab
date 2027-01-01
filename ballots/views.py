@@ -295,6 +295,7 @@ def manage(request):
         "manage.html",
         dict(
             angle_feature=settings.INS_ANGLE_VOTING, rounds=items,
+            open_round=next((rr for rr in items if rr.status == "open"), None),
             events=Event.objects.select_related("actor", "election").defer("election__catalog")[
                 :40
             ],

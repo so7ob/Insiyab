@@ -1,8 +1,9 @@
 {% extends 'studio/base.html' %}
+{% block scripts %}{{ block.super }}<script defer src="/static/studio/packs.js"></script>{% endblock %}
 {% block studio_body %}
 <div class="st-head"><div><h2>{{ pack.metadata.app.name }} · {{ selected }} · {{ pack.revision }}</h2>
 <p>٥ أفكار · ٢٠ بديلًا · أصل واحد{% if key == 'naht' %} · ٢١ مجسّمًا{% endif %} · {% if failures %}الملفات غير مكتملة{% else %}البصمات مطابقة{% endif %}</p></div>
-<a class="btn" href="{% url 'design_packs' %}">العودة إلى الحزم</a></div>
+<a class="btn" id="packBack" href="{% url 'design_packs' %}">العودة إلى الحزم</a></div>
 <nav class="st-tabs" aria-label="النمط">{% for k,name in choices %}<a href="?pack={{ pack.sha }}&amp;style={{ k }}" {% if key == k %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>
 {% if failures %}<div class="st-alert">ملفات مفقودة أو غير مطابقة · {{ failures|join:" · " }}</div>{% endif %}
 <div class="pack-items">

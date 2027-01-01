@@ -20,7 +20,6 @@ function pop(title,content,sz=''){hidePop();$('modtitle').textContent=title;$('c
 function hidePop(){$('popup').hidden=true}
 function popup(anchor,html){let p=$('popup');p.innerHTML=html;p.hidden=false;let a=anchor.getBoundingClientRect();p.style.left=clamp(a.left+a.width/2-p.offsetWidth/2,8,innerWidth-p.offsetWidth-8)+'px';p.style.top=(a.bottom+p.offsetHeight+8<innerHeight?a.bottom+6:Math.max(9,a.top-p.offsetHeight-7))+'px'}
 function pane(which=''){sides=which;for(let s of ['right','left'])$(s).classList.toggle('open',which===s);$('shade').hidden=!which}
-function setTheme(d){document.documentElement.classList.toggle('dark',d);$('theme').innerHTML=icon(d?'Sun':'Moon');$('theme').title=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('insiyab-mode',d?'dark':'light')}catch{}}
 function boardBG(k){bg=k;board.className=k;$('bg').classList.toggle('on',k!=='white');if(mode3&&engine)renderModel();store('bg',k)}
 function docName(){return docTitle|| (customSVG?'رمز مستورد':db[app].n)}
 function designName(){
@@ -52,11 +51,17 @@ function renderTop(){
  $('filename').textContent=designName();$('format').textContent=mode3?(software?'GLB · CPU':'GLB · 3D'):raster?current.source.mime.slice(6).toUpperCase()+' · '+current.source.size.join(' × '):'SVG  ·  512 × 512';
  $('snap').hidden=mode3;$('snap').classList.toggle('on',snap);
  const list=short.filter(k=>db[k]);if(!list.includes(app)&&db[app])list.splice(7,1,app);
- $('quick').innerHTML=list.map(k=>`<button class="${k===app&&!customSVG?'on':''}" title="${esc(db[k].n)}" data-go="app:${k}"><img src="${esc(mode3?db[k].thumb:quickIcon(k))}" alt="${esc(db[k].n)}"></button>`).join('');
+ $('quick').innerHTML=list.map(k=>`<button class="${k===app&&!customSVG?'on':''}" title="${esc(db[k].n)}" data-go="app:${k}"><img src="${esc(quickIcon(k))}" alt="${esc(db[k].n)}"></button>`).join('');
  $('styleChooser').innerHTML=`<button data-go="${'variants'}">${icon(mode3?'Box':'Shapes')}<span>${mode3?'مجسّمات نحت':customSVG?'تصفّح رموز المكتبة':'اختيار الفكرة والنمط'}</span>${icon('ChevronDown')}</button>`;
  histBtns()
 }
-function quickIcon(k){return db[k].icons[style]||db[k].icon}
+// A library tile and its quick shortcut must describe the same source.
+function quickIcon(k,as3=mode3){
+ if(k===app&&as3===mode3&&!customSVG&&current.source?.url)return current.source.url;
+ const entry=db[k],target=targetVector(k);
+ const image=as3?entry.thumb:target.url||entry.icons[target.s];
+ return image||entry.icon||'/static/app/neutral.svg'
+}
 function artURL(){return img(`<svg xmlns="${ns}" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">${art.innerHTML}</svg>`)}
 function preview(){cancelAnimationFrame(previewFrame);previewFrame=requestAnimationFrame(()=>{
  if(busy)return;

@@ -165,6 +165,7 @@ def update(user, rows, data, key, ref):
     if record.favorite:
         rows.filter(favorite=True).exclude(pk=record.pk).update(favorite=False)
     record.save()
+    return record.pk
 
 
 @login_required
@@ -182,9 +183,8 @@ def views_api(request):
             return preview(request.user, c, resolved, normalize(data["view"]), data.get("dark") is True)
         key = fingerprint(ref)
         rows = SavedView.objects.filter(owner=request.user, fingerprint=key)
-        if op != "list":
-            update(request.user, rows, data, key, ref)
-        return JsonResponse(dict(source=ref, origin=origin, views=list(
+        selected = update(request.user, rows, data, key, ref) if op != "list" else None
+        return JsonResponse(dict(selected=selected, source=ref, origin=origin, views=list(
             rows.order_by("-modified", "-pk").values("id", "name", "favorite", "view"))))
     except IntegrityError:
         return error("لديك زاوية بهذا الاسم. اختر اسمًا آخر.", 409)
