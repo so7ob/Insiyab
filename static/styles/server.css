@@ -63,7 +63,7 @@
 
 /* Reserve the footer inside the visible portion of the card or mobile sheet. */
 #side #panel,.sheet #panel{display:flex;flex-direction:column;overflow:hidden;min-height:0;overflow-wrap:anywhere}
-#side #panel{max-height:calc(var(--ballot-height,100dvh) - var(--panel-top,220px) - 12px)}
+#side #panel{max-height:calc(min(100dvh,var(--ballot-height,100dvh)) - var(--panel-top,220px) - 12px)}
 .ballotBody{min-height:0;overflow:auto;scroll-padding:12px;padding:6px;scrollbar-width:thin}
 .ballotFooter{flex:none;border-top:1px solid var(--line);padding-block:4px env(safe-area-inset-bottom)}
 .ballotFooter .draftNote{margin:0 0 4px;max-height:12dvh;overflow:auto}
