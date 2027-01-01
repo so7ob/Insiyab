@@ -3,7 +3,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -43,7 +43,7 @@ def submit(request, data):
     item, created = DesignSubmission.objects.get_or_create(version=v, defaults=dict(
         app=slug, style=key, idea=idea, anchor=app["ideas"][idea-1][2][1],title=v.project.name))
     check((item.app,item.style,item.idea)==(slug,key,idea), "قُدّمت المراجعة من قبل")
-    return dict(id=item.pk,status=item.status)
+    return dict(id=item.pk, version=v.pk, number=v.number, status=item.status, created=created)
 
 
 def asset(version, key, app, submission=None):
@@ -132,7 +132,7 @@ def decide(request):
     work=workspace(True)
     item=get_object_or_404(DesignSubmission.objects.select_for_update(),pk=positive(int(request.POST["submission"])))
     if request.POST["revision"]!=work.updated_at.isoformat() or item.status!="pending":
-        return HttpResponse("تغيّرت المراجعة. حدّث الصفحة",status=409)
+        return review_page(request, "تغيّرت المراجعة. راجع القرار الحالي قبل المتابعة.", 409)
     action=request.POST["action"]
     reason=request.POST.get("reason","").strip()
     check(action in ("accept","reject","change") and len(reason)<=600 and (reason or action=="accept"),
@@ -157,13 +157,27 @@ def review(request):
         try:
             return decide(request)
         except (ValueError,KeyError,StopIteration,IndexError):
-            return HttpResponse("راجع الفكرة وحالة مسودة النمط وسبب القرار",status=400)
-    rows=DesignSubmission.objects.select_related("version","edition","reviewer").defer(
+            return review_page(request, "راجع الفكرة وحالة مسودة النمط وسبب القرار", 400)
+    return review_page(request)
+
+
+def review_page(request, warning="", status=200):
+    rows=DesignSubmission.objects.select_related("version","edition","reviewer","version__project").defer(
+        "version__project__draft","version__project__source",
         "version__model","version__preview","version__document","edition__catalog")
     if not request.user.is_superuser:
         rows=rows.filter(version__project__owner=request.user)
-    return render(request,"review.html",dict(items=rows.order_by("-pk"),
-                  revision=workspace().updated_at.isoformat() if request.user.is_superuser else ""))
+    items = list(rows.order_by("-pk"))
+    catalog = published().catalog
+    apps = {a["slug"]: a["ar"] for a in catalog["apps"]}
+    for row in items:
+        row.app_label = apps.get(row.app, row.app)
+        row.style_label = catalog["styles"].get(row.style, {}).get("name", row.style)
+    return render(request, "review.html", dict(
+        items=items, warning=warning, reason=request.POST.get("reason", "")[:600],
+        target=request.POST.get("submission"),
+        revision=workspace().updated_at.isoformat() if request.user.is_superuser else "",
+    ), status=status)
 
 
 def accessible(request,item):

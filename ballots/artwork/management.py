@@ -1,6 +1,6 @@
 """Administrator-only previews. A preview stores no uploaded ZIP on the server."""
 from base64 import b64encode
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 from django.contrib.auth.decorators import login_required
 from django.core import signing
@@ -30,10 +30,11 @@ def upload(request, work):
         return JsonResponse({"error": "راجع الملف والنمط ورقم الإصدار قيد التطوير."}, status=400)
     if stamp != work.updated_at.isoformat():
         return JsonResponse({"error": "تغيّرت نسخة العمل. أعد تحميل الصفحة."}, status=409)
-    packs, report = scan([file])
     try:
+        packs, report = scan([file])
         if report["errors"]:
-            raise ValueError(report["errors"][0])
+            return JsonResponse({"error": "تعذّر قراءة الحزمة. اختر ملف ZIP صالحًا لحزم انسياب ثم أعد المحاولة.",
+                                 "field": "archive"}, status=400)
         slug, pack = next(iter(packs.items()))
         fingerprint = [request.user.pk, stamp, pack["sha"], style, draft]
         if apply:
@@ -42,11 +43,11 @@ def upload(request, work):
                 raise ValueError("تغيّر الملف أو النمط. أعد المعاينة.")
         process(packs, report, apply=apply, actor=request.user, stamp=stamp,
                 style=style, draft=int(draft) if draft else None)
-    except (ValueError, signing.BadSignature, OSError) as error:
+    except (ValueError, signing.BadSignature, OSError, BadZipFile):
+        message = "تعذّر تطبيق الحزمة. راجع إصدار النمط ورقم المسودة وجدّد المعاينة."
         if apply:
-            ArtworkImport.objects.create(actor=request.user, report={"errors": [str(error)[:300]]})
-        return JsonResponse({"error": str(error) if isinstance(error, ValueError)
-                             else "تعذّر التطبيق. جدّد المعاينة وراجع مساحة التخزين."}, status=400)
+            ArtworkImport.objects.create(actor=request.user, report={"errors": [message]})
+        return JsonResponse({"error": message}, status=400)
     if apply:
         return JsonResponse({"applied": True})
     samples = []
@@ -124,9 +125,9 @@ def management(request):
                 issues.append((app["ar"], key, bad))
             versions = sorted({r["revision"] for r in pack.records[key].values()
                                if r["kind"] == "design"}) if pack else []
-            cells.append((key, pack, bad, " · ".join(versions)))
+            cells.append((key, pack, bad, " · ".join(versions), work.catalog["styles"][key]["name"]))
         matrix.append((app, cells))
-    ctx.update(matrix=matrix, packs=list(found.values()), complete=complete, full=full, issues=issues,
+    ctx.update(missing=len(matrix)*len(STYLES)-complete, matrix=matrix, packs=list(found.values()), complete=complete, full=full, issues=issues,
                total=len(matrix)*len(STYLES), history=ArtworkImport.objects.select_related("actor")[:50],
                drafts=[e for k, e in heads().items() if k in STYLES and e.state != "published"])
     return render(request, "studio/packs.html", ctx)

@@ -179,5 +179,8 @@ def batch(request, rr, key, aid):
                 form.add_error(None, exc)
             else:
                 return _save_batch(request, rr, key, app, form.cleaned_data, buffer, entries)
+    if rr.pk == "work":
+        from .models import StyleEdition
+        ctx["editable_styles"] = set(StyleEdition.objects.filter(state="draft").values_list("key", flat=True))
     ctx.update(form=form, style_list=[(k, st["name"]) for k, st in ordered_styles(styles)])
     return render(request, "studio/batch.html", ctx)

@@ -210,7 +210,7 @@ dialog.large{width:min(760px,94vw)}dialog::backdrop{background:#17142b63;backdro
 [data-mode=dark] .miniStars,[data-mode=dark] .colorBox>div,[data-mode=dark] .ghost,[data-mode=dark] .rate,[data-mode=dark] .graphic,[data-mode=dark] #extra input,[data-mode=dark] #extra textarea,[data-mode=dark] .insight .row{border-color:#3d4053}
 [data-mode=dark] :is(.switch,.sizes) button[aria-pressed=true]{color:#e6ddff;background:#50436d}
 [data-mode=dark] .primary,[data-mode=dark] .tick,[data-mode=dark] .toggleLine[aria-pressed=true] .toggle{background:#7452d4;color:#fff}
-[data-mode=dark] .primary:hover:not(:disabled){background:#8665e5;color:white}
+[data-mode=dark] .primary:hover:not(:disabled){background:#6544c4;color:white}
 [data-mode=dark] .tileSwitch[aria-checked=true] .toggle{background:#9476eb}
 [data-mode=dark] .graphic[aria-pressed=true] .graphicLabel,[data-mode=dark] .current .code{color:#e1d4ff}
 [data-mode=dark] .star:not(.on) svg{fill:#555970}

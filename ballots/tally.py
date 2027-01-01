@@ -101,6 +101,7 @@ def ratings(rr, staff=False):
         apps=parts,
         styles=finish(styles.values(), rr.minimum),
         hist=hist,
+        eligibleApps=sum(any(row["eligible"] for row in part["combos"]) for part in parts.values()),
         users=len(participants),
         complete=sum(x == len(parts) for x in participants.values()),
         count=total,

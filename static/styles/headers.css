@@ -96,12 +96,12 @@ img[data-render]{visibility:hidden}
 :root.side-compact{--side-width:74px}
 .side-panel,.page-toolbar{
   background:var(--side-paper);color:var(--side-ink);
-  font:700 15px/1.6 Insiyab,InsiyabAccounts,Tahoma,sans-serif;
+  font:700 15px/1.6 InsiyabNav,Tahoma,sans-serif;
 }
 .side-panel,.side-panel *,.page-toolbar,.page-toolbar *{box-sizing:border-box}
 .side-panel{
   display:flex;flex-direction:column;padding-inline:12px;
-  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  overflow:hidden;
   border-inline-end:1px solid var(--side-line);
 }
 @media(min-width:1200px){
@@ -116,20 +116,19 @@ img[data-render]{visibility:hidden}
 .side-head,.side-account{justify-content:space-between;padding:0 4px}
 .side-panel a{color:inherit;text-decoration:none;min-width:0}
 .side-brand{font-size:23px;gap:6px}
-.side-brand svg{width:36px;height:36px}
 .page-toolbar{
   display:flex;gap:10px;padding:6px var(--gutter);border-bottom:1px solid var(--side-line);
 }
 #sectionTitle{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .page-tools{margin-inline-start:auto;gap:8px}
-.side-panel :where(svg:not(.side-brand svg)),.page-toolbar .side-tool>svg{
+.side-panel :where(svg),.page-toolbar .side-tool>svg{
   width:21px;height:21px;flex:none;stroke:currentColor;fill:none;
   stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;
 }
 .side-tool{
   display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
   background:transparent;color:var(--side-ink);border:1px solid var(--side-line);border-radius:10px;
-  min-width:36px;height:36px;font:700 14px/1.5 Insiyab,InsiyabAccounts,Tahoma,sans-serif;padding:0 7px;
+  min-width:36px;height:36px;font:700 14px/1.5 InsiyabNav,Tahoma,sans-serif;padding:0 7px;
 }
 .side-tool[hidden],.side-head [data-close-menu],.page-toolbar .side-sun,
 [data-mode=dark] .page-toolbar .side-moon{display:none}
@@ -140,10 +139,11 @@ img[data-render]{visibility:hidden}
 .side-tool:focus-visible,.side-panel a:focus-visible{outline:3px solid #9984ed;outline-offset:1px}
 .side-panel nav{
   display:flex;flex-direction:column;align-items:stretch;gap:4px;
-  flex:1 0 auto;height:auto;margin:17px 0;padding:0;
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;margin:0;padding:14px 3px;
 }
 .side-panel nav a{
-  display:flex;align-items:center;gap:13px;min-height:45px;padding:7px 12px;border-radius:11px;
+  display:flex;align-items:center;flex:none;gap:13px;min-height:45px;padding:7px 12px;border-radius:11px;
 }
 .side-divider{
   border-top:1px solid var(--side-line);margin:12px 5px 2px;padding:13px 7px 0;
@@ -194,3 +194,31 @@ html:has(#sectionMenu[open]){overflow:hidden}
 }
 body.ac-gate.has-sidebar{display:block;padding:0}
 .ac-gate.has-sidebar .ac-stage{margin:5vh auto}
+
+/* The logo and account stay in place when a long menu needs scrolling. */
+@font-face{font-family:InsiyabNav;src:url(../app/Bold.woff) format("woff");font-weight:700;font-display:swap}
+.side-brand .insiyab-logo{width:36px;height:36px;flex:none}
+.side-head{border-bottom:1px solid var(--side-line)}
+.side-compact .side-head{padding-bottom:10px}
+.side-panel a[aria-current=page]{box-shadow:inset -3px 0 var(--side-active)}
+.page-toolbar{position:sticky;top:0;z-index:7;flex:none}
+.page-toolbar .side-tool{flex:none}
+.toolbar-logo{display:none}
+html:has(.page-toolbar){scroll-padding-top:calc(var(--shell-top,62px) + 8px)}
+.launcher-page .controlsStick{top:var(--shell-top,62px)}
+.launcher-page #side{top:calc(var(--shell-top,62px) + 12px)}
+.launcher-page .strips{top:calc(var(--shell-top,62px) + 4px)}
+@media(max-width:1199px){
+  .toolbar-logo{display:flex;flex:none}
+  .toolbar-logo .insiyab-logo{width:30px;height:30px}
+  #sectionMenu .side-panel{position:static;width:auto;box-shadow:none}
+}
+@media(max-width:520px){
+  .launcher-page .page-toolbar #sectionTitle{font-size:15px}
+  body.launcher-page .page-toolbar{padding-inline:6px;gap:4px}
+  .launcher-page .toolbar-logo .insiyab-logo{width:26px;height:26px}
+}
+@media(max-height:540px){
+  .launcher-page .strips{position:static}
+  .side-panel nav{padding-block:5px}
+}

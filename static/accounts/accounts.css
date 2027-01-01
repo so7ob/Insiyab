@@ -141,7 +141,7 @@
 .ac-brandrow{justify-content:space-between;margin-bottom:35px}
 .ac-root .ac-brand{display:inline-flex;gap:8px;align-items:center;color:var(--ac-text);font-size:24px;font-weight:700}
 .ac-root .ac-brand:hover{text-decoration:none}
-.ac-brand svg{width:42px;height:42px}
+.ac-brand .insiyab-logo{width:42px;height:42px}
 .ac-links{margin-top:18px;justify-content:space-between;font-size:13px}
 .ac-art {
   background:radial-gradient(140% 100% at 10% 0%,#f4efff 5%,transparent 80%),linear-gradient(165deg,#e2dbff,#edeaff);

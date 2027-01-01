@@ -5,9 +5,8 @@ async function importLocal(f){
   const clean=cleanImport(await f.text());
   if(busy)return;
   if(isDrawing())finishDrawing(true);
-  if(!await enter(app,'import','user',null,clean))return;
+  if(!await enter(app,'import','user',null,clean,false,f.name))return;
   if(!customSVG||!vLayers().length||!committed)throw Error('تعذّر تجهيز طبقات قابلة للتحرير من هذا الملف.');
-  docTitle=f.name.replace(/\.svg$/i,'').slice(0,55);
   renderTop();toast('فُتح الملف · '+vLayers().length+' '+(vLayers().length>=3&&vLayers().length<=10?'طبقات':'طبقة')+' · احفظه باسم للاحتفاظ بنسخة في رموزي.')
  }catch(e){
   modal.close();

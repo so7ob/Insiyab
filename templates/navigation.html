@@ -1,6 +1,6 @@
 <aside id="sidebar" class="side-panel" aria-label="قائمة انسياب">
   <div class="side-head">
-    <a href="{% url 'home' %}" class="side-brand" data-view="home" aria-label="انسياب · التطبيقات">{% include 'logo.html' %}<span>انسياب</span></a>
+    <a href="{{ home }}" class="side-brand" data-view="home" aria-label="انسياب · التطبيقات">{% include 'logo.html' %}<span>انسياب</span></a>
     <button type="button" id="sideToggle" class="side-tool" aria-label="طي القائمة" title="طي القائمة" aria-controls="sectionLinks" aria-expanded="true">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 7 5 5-5 5m7-10 5 5-5 5"/></svg>
     </button>
@@ -15,7 +15,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true">
         {% if key == "home" %}<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>
         {% elif key == "collections" %}<path d="M2 7V6a2 2 0 0 1 2-2h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 9h20"/>
-        {% elif key == "editor" or key == "editor_review" %}<path d="M5 19l4-1L21 6l-3-3L6 15zM4 21h15"/>
+        {% elif key == "editor_review" %}<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 13 3 3 5-6"/>
+        {% elif key == "editor" %}<path d="M5 19l4-1L21 6l-3-3L6 15zM4 21h15"/>
         {% elif key == "mine" %}<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1Z"/>
         {% elif key == "results" %}<path d="M3 20h18M5 16v-5m7 5V3m7 13V7"/>
         {% elif key == "winners" %}<path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v2q0 5 5 5m9-7h4v2q0 5-5 5m-4 3v5m-4 1h8"/>
@@ -47,8 +48,15 @@
   <button id="mobileMenuButton" class="side-tool" type="button" aria-haspopup="dialog" aria-controls="sectionMenu" aria-expanded="false" aria-label="فتح القائمة" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M6 12h15M10 18h11"/></svg>
   </button>
+  <span class="toolbar-logo">{% include 'logo.html' %}</span>
   <strong id="sectionTitle">{{ title }}</strong>
+  {% if active == "editor" %}{% include "editor_tools.html" %}{% endif %}
   <div class="page-tools">
+    {% if active == "editor" %}
+    <button type="button" id="account" class="side-tool" data-go="account" aria-label="خيارات الملف والعودة" title="خيارات الملف والعودة" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+    </button>
+    {% endif %}
     {% if launcher %}
     <button id="tilesBtn" class="scheme tileSwitch" role="switch" data-do="tiles" aria-checked="true" aria-label="خلفية" hidden><span class="toggle"></span>خلفية</button>
     <button class="side-tool" data-do="help" aria-label="طريقة الاستخدام" title="طريقة الاستخدام"><i data-u="help"></i></button>

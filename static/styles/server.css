@@ -60,3 +60,29 @@
 .roundbar .new-style{font-size:.79rem;font-weight:bold;color:var(--accent);margin-inline-start:auto;white-space:nowrap}
 .roundbar .admin-link{margin-inline-start:0}
 @media(max-width:740px){.roundbar .new-style{font-size:.72rem}.roundbar .wrap{flex-wrap:wrap;gap:3px 9px}.roundbar .wrap a{white-space:nowrap}.roundbar select{max-width:31%}.roundbar:has(a.new-style) a[href^='/studio/']:not(.new-style){display:none}}
+
+/* Reserve the footer inside the visible portion of the card or mobile sheet. */
+#side #panel,.sheet #panel{display:flex;flex-direction:column;overflow:hidden;min-height:0;overflow-wrap:anywhere}
+#side #panel{max-height:calc(min(100dvh,var(--ballot-height,100dvh)) - var(--panel-top,220px) - 12px)}
+.ballotBody{min-height:0;overflow:auto;scroll-padding:12px;padding:6px;scrollbar-width:thin}
+.ballotFooter{flex:none;border-top:1px solid var(--line);padding-block:4px env(safe-area-inset-bottom)}
+.ballotFooter .draftNote{margin:0 0 4px;max-height:12dvh;overflow:auto}
+.ballotFooter .save{min-height:44px;white-space:normal}
+#panel .text,.ideaHead{min-height:28px}
+#preview .candidate{display:grid;text-align:center;justify-items:center;font-size:.82rem;gap:2px;margin-top:6px}
+.candidate p{background:var(--tint);color:var(--ink);padding:4px 9px;border-radius:8px}
+#cards .nativeChoice{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.nativeChoice .graphic{width:132px}
+.nativeChoice>div{flex:1 1 140px;overflow-wrap:anywhere}
+.sheet[open]{display:flex;flex-direction:column;height:min(95dvh,var(--ballot-height,95dvh));overflow:hidden}
+.sheet .dialogBody{display:flex;flex-direction:column;min-height:0;flex:1}
+.sheet #panel{flex:1;padding:6px 12px 10px}
+.sheet .dialogHead{flex:none}
+#artTabs,.sizes{max-width:100%;flex-wrap:wrap}
+#artTabs button{white-space:normal;flex:1 1 auto}
+.rate{flex-wrap:wrap}
+.rateLabel{flex:1 1 90px}
+.mobileSelect span{overflow-wrap:anywhere}
+.mobileBar .primary{white-space:normal;min-height:44px}
+@media(max-width:900px){.chooser :focus{scroll-margin-bottom:118px}}
+@media(max-height:500px){#panel .panelHead{display:none}.intro{margin-block:6px}}
