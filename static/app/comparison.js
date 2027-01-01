@@ -39,7 +39,7 @@ function compareIcon(id){
   return `<section class="${primary?'cmpOriginal':'cmpSelected'}" aria-label="${label}"><h3>${label}</h3>${content}</section>`
  };
  show('comparison','مقارنة الرموز · '+app(id),
-    `<div class="iconComparison" data-size="large">${side(base,true)}${side(choice,false)}</div>
+    `<p class="center">تستخدم المقارنة آخر تصويت محفوظ في هذه الجولة.</p><div class="iconComparison" data-size="large">${side(base,true)}${side(choice,false)}</div>
     <div class="cmpFooter"><div role="group" aria-label="حجم المعاينة" class="sizes">
     <button data-do="cmpSize" data-val="large" aria-pressed="true">مكبّر</button>
     <button data-do="cmpSize" data-val="72" aria-pressed="false">٧٢ بكسل</button>

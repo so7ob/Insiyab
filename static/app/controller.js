@@ -90,8 +90,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const el=e.target;
  if(el.id==='roundSelect'){canLeave(()=>location.assign('/?round='+el.value));return}
- if(el.id==='search'){term=el.value;grid()}
- if(el.id==='status'){filter=el.value;grid()}
+ if(el.id==='search'){term=el.value;grid();rememberGrid()}
+ if(el.id==='status'){filter=el.value;grid();rememberGrid()}
  if(el.id==='tilt'){viewer?.angle(+el.value);$('deg').textContent=el.value+'°'}
  if(el.id==='groupId'){groupApp=+el.value;renderResults(true)}
  if(el.id==='name'||el.id==='note'){draft[el.id==='name'?'voter':'note']=el.value;changed()}
@@ -115,6 +115,7 @@ window.addEventListener('resize',()=>{if(dialog==='sheet'&&!mobile())hide();if(r
 window.addEventListener('beforeunload',e=>{if(route==='vote'&&dirty){e.preventDefault();e.returnValue=true}});
 query('[data-u]').forEach(el=>el.innerHTML=ui(el.dataset.u));
 scheme();
+document.querySelector(".page-tools").before(document.querySelector(".roundbar"));
 const params=new URLSearchParams(location.search);
 const screens={results,winners,mine:summary};
 const openPage=screens[params.get('page')];
@@ -136,12 +137,35 @@ $('signout').addEventListener('submit',event=>{
  event.preventDefault();
  canLeave(()=>$('signout').requestSubmit())
 });
+history.scrollRestoration='manual';
+const initialGrid=history.state?.scope===previewKey?history.state:null;
+restoreGrid(initialGrid);
+window.addEventListener('popstate',async event=>{
+ const target=event.state;
+ if(target?.scope!==previewKey||navigating)return;
+ if(submitting){history.forward();return}
+ navigating=true;
+ try{
+  if(route==='vote'&&dirty){
+   let savedDraft=false;
+   await submitCard('draft',()=>{savedDraft=true});
+   if(!savedDraft){history.forward();return}
+  }
+  hide();restoreGrid(target);
+  if(target.fromGrid){
+   if(route!=='vote'||activeId!==target.app)begin(target.app)
+  }else{
+   home(true);
+   if(returnMessage)notify(returnMessage)
+  }
+ }finally{navigating=false;returnMessage=''}
+});
 if(!visibleStyles.length){
  $('tilesBtn').hidden=true;
  main.innerHTML='<div class="wrap"><div class="box empty"><h2>لا توجد أنماط متاحة في هذه الجولة</h2><p>اختر جولة أخرى من القائمة أو فعّل نمطًا في استوديو التصميم.</p></div></div>';
 }else if(typeof openPage==='function'&&[results,winners,summary].includes(openPage))openPage();
 else if(eligibleApps.some(a=>a.id===+params.get('app')))begin(+params.get('app'));
-else home();
+else home(!!initialGrid);
 
 
 // Keep the return address in this tab only. The ballot resumes from the server.
@@ -159,7 +183,7 @@ function openEditor(copyCurrent){
   prior.searchParams.set('resumeEditor',id);
   if(route==='vote')prior.searchParams.set('app',activeId);
   sessionStorage.setItem(key,JSON.stringify({term,filter,homeY,y:scrollY}));
-  history.replaceState(null,'',prior)
+  history.replaceState(history.state,'',prior)
  }catch{}
  location.assign('/editor/?'+q)
 }
@@ -173,7 +197,7 @@ function returnFromEditor(){
   ({term,filter,homeY}=context);
   if(route==='home')home();
   requestAnimationFrame(()=>scrollTo(0,context.y));
-  params.delete('resumeEditor');history.replaceState(null,'','/?'+params)
+  params.delete('resumeEditor');history.replaceState(history.state,'','/?'+params)
  }catch{}
 }
 returnFromEditor();

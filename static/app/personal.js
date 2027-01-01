@@ -35,7 +35,7 @@ function personalTab(){
  return `<div class="personalSlot"><button type="button" class="familyBtn personalTab" data-do="personalPreview"
  aria-pressed="${personalPreviewActive}" title="معاينة رموزك فقط" aria-description="معاينة رموزك فقط">
  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m14 18 2.5 2.5 5-6"/></svg>
- <span>اختياري</span></button></div>`
+ <span>اختياراتي فقط</span></button></div>`
 }
 function neutralMark(id){
  const source=boot.previewSources[id]||{};

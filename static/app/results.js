@@ -1,6 +1,6 @@
 function scoresInline(r){
  const {scores}=describe(r);
- return applicable(r.choice).map(f=>`<span>${dims[f]} <b>${scores[f]?num(scores[f]):'–'}</b>${star}</span>`).join('')+(r.viewVote?`<span>زاوية المجسّم ${directionLabel(r.viewVote.view)} · ${r.viewVote.stars||'–'} ★</span>`:'')
+ return fields.map(f=>`<span>${dims[f]} <b>${!applicable(r.choice).includes(f)?'لا ينطبق':scores[f]?num(scores[f]):'لم يُقيّم'}</b>${scores[f]?star:''}</span>`).join('')+(r.viewVote?`<span>زاوية المجسّم ${directionLabel(r.viewVote.view)} · ${r.viewVote.stars||'لم تُقيّم'} ★</span>`:'')
 }
 function ratingName(f,k,aid){
  if(f==='icon'&&k.includes('/')){

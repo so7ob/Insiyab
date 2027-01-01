@@ -16,19 +16,25 @@ function controls(available){
  ${visibleStyles.map(style=>`<button class="familyBtn" data-do="theme" data-val="${style}" aria-pressed="${!personalPreviewActive&&prefs.theme===style}" aria-label="${styleNames[style]}" title="${styleNames[style]}${boot.editions?.[style]?' · إصدار '+num(boot.editions[style]):''} · ${styles[style][1]}">${mark(original(referenceApp,style),'data-thumb')}<span>${styleNames[style]}</span></button>`).join('')}
  </div>`}${available?personalTab():''}</div></div>`
 }
-function home(reveal=false,keep=false){
+function home(reveal=false,keep=false,message=''){
+ if(reveal&&!navigating&&route==='vote'&&history.state?.fromGrid&&history.state.scope===previewKey){
+  returnMessage=message;history.back();return
+ }
  const y=window.scrollY,classic=engine(prefs.theme)==='classic',n=mine().length;
  const available=eligibleApps.some(a=>personalChoice(a.id));
  if(!available&&personalPreviewActive){personalPreviewActive=false;rememberPreview()}
  const familyScroll=main.querySelector('.familyList')?.scrollLeft;
  header('home');scheme();draft=selection=null;
+ const edits=eligibleApps.filter(a=>unfinished(a.id)&&saved(a.id)).length;
+ const drafts=eligibleApps.filter(a=>unfinished(a.id)&&!saved(a.id)).length;
+ $('roundProgress').innerHTML=`<div><b>${num(n)}</b> محفوظة من ${num(totalApps)} · ${num(totalApps-n)} متبقية${drafts?' منها '+num(drafts)+' مسودة':''}${edits?' · '+num(edits)+' مسودة تعديل':''}</div><progress max="${totalApps}" value="${n}" aria-label="تقدّم التصويت"></progress>`;
  main.innerHTML=controls(available)+`<div class="launch ${classic?'classicLaunch':''}">
  <div class="topNote">
- <div class="progressBox"><div><b>${num(n)}</b> من ${num(totalApps)}<span> محفوظ</span></div><progress max="${totalApps}" value="${n}" aria-label="تقدّم التصويت"></progress></div>
  <div class="searchBar">${ui('find')}<input id="search" type="search" value="${E(term)}" placeholder="ابحث عن تطبيق" aria-label="ابحث عن تطبيق" autocomplete="off"></div>
  <select id="status" aria-label="حالة التصويت"><option value="all">كل التطبيقات</option><option value="pending">المتبقي (${num(totalApps-n)})</option><option value="draft">مسودات (${num(eligibleApps.filter(a=>unfinished(a.id)).length)})</option><option value="saved">المحفوظ (${num(n)})</option></select>
- <div class="launchActions">${n&&!personalPreviewActive?`<div class="switch" role="group" aria-label="عرض الرموز المحفوظة"><button data-do="mine" aria-pressed="${!prefs.original}">اختياري</button><button data-do="original" aria-pressed="${prefs.original}" title="رموز النمط المعروض">الأصلي</button></div>`:''}${personalPreviewActive?`<button class="primary saveSet" data-do="saveSelection">حفظ اختياري</button>`:''}${comparisonButton()}${classic?orderButton():''}</div>
+ <div class="launchActions">${n&&!personalPreviewActive?`<div class="switch" role="group" aria-label="عرض الرموز المحفوظة"><button data-do="mine" aria-pressed="${!prefs.original}">مع اختياراتي</button><button data-do="original" aria-pressed="${prefs.original}" title="رموز النمط المعروض">أصول النمط</button></div>`:''}${personalPreviewActive?`<button class="primary saveSet" data-do="saveSelection">حفظ كمجموعة</button>`:''}${comparisonButton()}${classic?orderButton():''}</div>
  </div>
+ ${personalPreviewActive?'<p class="previewHint">الرمادي يعني غياب اختيار محفوظ أو رسم محدد صراحةً في مسودة هذه الجلسة. حفظ المجموعة لا يغيّر التصويت.</p>':''}
  <div class="apps ${!classic&&prefs.tiles?'boxed':'bare'}" data-family="${prefs.theme}" id="launchGrid"></div>
  <div class="foot"><button class="text" data-do="help">طريقة التصويت</button><button class="text" data-do="credits">مصادر الرموز</button><span>انسياب &nbsp; · &nbsp; ٤٫٤</span></div></div>`;
  const familiesBar=main.querySelector('.familyList');
@@ -36,16 +42,26 @@ function home(reveal=false,keep=false){
  $('status').value=filter;grid();resumeButton();
  if(keep||reveal)window.scrollTo(0,keep?y:homeY);
  if(reveal){
- const b=main.querySelector('.app[data-index="'+activeId+'"]');if(b){b.focus({preventScroll:true});
- const dim=b.getBoundingClientRect();if(dim.top<100||dim.bottom>innerHeight-38)b.scrollIntoView({block:'center'});b.classList.add('reveal')}
+  const tiles=query('#launchGrid .app');
+  const b=tiles.find(t=>+t.dataset.index===activeId)||tiles[Math.min(Math.max(0,gridPosition),tiles.length-1)]||main.querySelector('.none button');
+  if(b){
+   b.focus({preventScroll:true});
+   const dim=b.getBoundingClientRect();if(dim.top<68||dim.bottom>innerHeight-20)b.scrollIntoView({block:'center'});
+   b.classList.add('reveal')
+  }
  }
+ rememberGrid(reveal?activeId:0);
+ if(message)notify(message)
+}
+function matchesSearch(a,q){
+ return !q||[a.ar,a.full,a.en,a.slug,a.group,alias[a.id]||''].some(x=>normalizeQuery(x).includes(q))
 }
 function grid(){
  const classic=engine(prefs.theme)==='classic',idList=classic&&prefs.legacyOrder?[...oldOrder,...apps.map(a=>a.id).filter(n=>!oldOrder.includes(n))]:apps.map(a=>a.id);
  const q=normalizeQuery(term),rec=new Map(mine().map(r=>[r.appId,r]));
  const ix=idList.filter(n=>{
    if(runoff&&!boot.shortlist[n]||filter==='draft'&&!unfinished(n))return false;const a=appData(n);if((filter==='pending'&&rec.has(n))||(filter==='saved'&&!rec.has(n)))return false;
-   return !q||[a.ar,a.full,a.en,a.slug,a.group,alias[n]||''].some(x=>normalizeQuery(x).includes(q))
+   return matchesSearch(a,q)
  });
  $('launchGrid').innerHTML=ix.length?ix.map(n=>{
  const a=appData(n),v=rec.get(n);
@@ -58,18 +74,18 @@ function grid(){
  const tile=c?mark(c,'class="familyIcon family-'+s+'" style="--fit:'+(old?'100%':(ratioWidth*100).toFixed(2)+'%')+'"',null,view):neutralMark(n);
  const showDraft=unfinished(n)&&!(locked&&personalPreviewActive);
  const label=c?styleNames[s]+(personalPreviewActive&&explicitDrafts.has(n)?' · مسودة':''):'لم تختر رمزًا';
- const note=a.ar+' · '+label+' · '+(v?'تعديل التصويت':'افتح التصويت')+(c?.ref?' · '+sourceHint(n,s):'');
+ const note=a.ar+' · '+label+(showDraft?(v?' · مسودة تعديل':' · مسودة'):'')+' · '+(v?'تعديل التصويت':'افتح التصويت')+(c?.ref?' · '+sourceHint(n,s):'');
  return `<button data-do="app" data-index="${n}" aria-keyshortcuts="Control+Enter Meta+Enter" class="app ${v?'recorded':''}" title="${note} · Ctrl + نقرة للمقارنة" aria-label="${note}"><span class="tile${old?' intrinsic':''}">${tile}${showDraft?'<span class="draftDot" title="مسودة"></span>':''}${v?`<span class="recordBadge">${ui('check')}</span>`:''}</span><span class="appLabel">${a.ar}</span></button>`
- }).join(''):`<div class="none"><b>${filter==='pending'&&!term?'أكملت التصويت لكل التطبيقات':'لا توجد تطبيقات مطابقة'}</b><button class="text" data-do="resetFilters">كل التطبيقات</button></div>`;
+ }).join(''):`<div class="none"><b>${filter==='pending'&&eligibleApps.some(a=>matchesSearch(a,q))?(q?'أكملت التصويت للتطبيقات المطابقة':'أكملت التصويت لكل التطبيقات'):'لا توجد تطبيقات مطابقة'}</b><button class="text" data-do="resetFilters">عرض الكل</button></div>`;
  paint(main)
 }
 function help(){
  show('help','طريقة التصويت',`<ol class="guide">
  <li><b>اختر نمطًا وتطبيقًا</b><p>بدّل بين الأنماط فوق الشبكة. افتح أي تطبيق لتقييمه. إذا توفّر مجسّم للتطبيق، يمكنك تدويره من بطاقة التصويت.</p></li>
- <li><b>اختر الفكرة والرسم</b><p>تحت كل فكرة تظهر الرسوم المتاحة. ${apps.some(a=>a.artwork)?'تجد الأصل في «أيقونة النمط» وبدائله العشرين في «الأفكار والرموز». ':hasOfficial?'في تطبيقات أودو يفتح الرمز الأول أصل أودو الجديد. ':''}في التطبيقات المضافة يعرض الرمز الأول أصل النمط الذي اخترته.</p></li>
+ <li><b>اختر الفكرة والرسم</b><p>تحت كل فكرة تظهر الرسوم المتاحة. ${apps.some(a=>a.artwork)?'تجد الأصل في «أيقونة النمط» وبدائله في «الأفكار والرموز». ':hasOfficial?'في تطبيقات أودو يفتح الرمز الأول أصل أودو الجديد. ':''}في التطبيقات المضافة يعرض الرمز الأول أصل النمط الذي اخترته.</p></li>
  <li><b>اضبط المظهر</b><p>اضغط على عنوان شريط النمط أو الألوان لعرض الخيارات بحجم أكبر. عند تبديل النمط من رمزه الأصلي ينتقل التحديد إلى أصل النمط الجديد. يمكنك تغيير الألوان أو كتابة قيمها يدويًا.</p></li>
  <li><b>قيّم واحفظ</b><p>قيّم كل بند بنجمة إلى خمس. اضغط على النجمة نفسها لإلغاء الدرجة. تُحفظ تقييمات البدائل أيضًا، وتبقى البنود المتروكة دون درجة. سيظهر اختيارك بعد الحفظ في الشاشة الرئيسية.</p></li>
- <li><b>معاينة رموزك فقط</b><p>بعد اختيار رمز، اضغط تبويب «اختياري» بجوار الأنماط. تبقى التطبيقات الأخرى ظاهرة بالرمادي. اضغط التبويب مجددًا للعودة. تظل المقارنة مرتبطة بآخر تصويت محفوظ.</p></li>
+ <li><b>معاينة رموزك فقط</b><p>بعد اختيار رمز، اضغط تبويب «اختياراتي فقط» بجوار الأنماط. تبقى التطبيقات الأخرى ظاهرة بالرمادي. اضغط التبويب مجددًا للعودة. تظل المقارنة مرتبطة بآخر تصويت محفوظ.</p></li>
  <li><b>قارن الرمزين</b><p>اضغط <bdi>Ctrl</bdi> أثناء النقر على رمز التطبيق، أو <bdi>⌘</bdi> على ماك. يمكنك أيضًا الضغط على «مقارنة» ثم اختيار التطبيق. تعرض النافذة أصل النمط المعروض واختيارك المحفوظ في هذه الجولة. بدّل الحجم لمراجعة التفاصيل. اضغط <bdi>Esc</bdi> أو زر الإغلاق للعودة.</p></li>
  </ol><p class="small">يُحفظ تعديلك تلقائيًا كمسودة خاصة. اضغط «حفظ» لإدخاله في النتائج. لا تغيّر المسودة تصويتك السابق.</p>${boot.admin?`<p class="small">للعمل دون اتصال، يمكنك استخدام النموذج السابق بالأنماط الثمانية الأصلية. تُرفع بطاقاته من شاشة النتائج بواسطة المدير، ولا يتضمن تغييرات الجولة أو بيانات حسابك.</p><div class="dialogActions"><a class="offlineLink" href="/offline/" download>تنزيل نموذج V3 فارغ</a>`:'<div class="dialogActions">'}<button class="primary" data-do="close">تم</button></div>`)
 }
