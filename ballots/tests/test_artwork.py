@@ -1,8 +1,11 @@
+import gzip
 from copy import deepcopy
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from PIL import Image
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -169,6 +172,52 @@ class ArtworkTests(TestCase):
             self.assertEqual(response.status_code, 200)
             if fmt != "xlsx":
                 self.assertContains(response, model["artworkId"])
+
+    def test_compact_pack_preview_rechecks_access_and_file(self):
+        workspace()
+        self.load()
+        pack = ArtworkPack.objects.get()
+        rr = Round.objects.create(title="معاينة", catalog=workspace().catalog, status="open")
+        address = url(pack.pk, "naht")
+        full = self.client.get(address)
+        small = self.client.get(address + "?size=144")
+        self.assertEqual(small["Content-Type"], "image/webp")
+        with Image.open(BytesIO(small.content)) as icon:
+            self.assertLessEqual(max(icon.size), 144)
+        self.assertNotEqual(small["ETag"], full["ETag"])
+        self.assertIn("private", small["Cache-Control"])
+        self.assertIn("Cookie", small["Vary"])
+
+        def revalidate():
+            return self.client.get(address + "?size=144", HTTP_IF_NONE_MATCH=small["ETag"])
+
+        self.assertEqual(revalidate().status_code, 304)
+        rr.status = "draft"
+        rr.save()
+        self.assertEqual(revalidate().status_code, 404)
+        rr.status = "open"
+        rr.save()
+        path_for(pack.records["naht"]["native"]["preview"]).write_bytes(b"bad")
+        self.assertEqual(revalidate().status_code, 404)
+        self.assertEqual(self.client.get(address).status_code, 404)
+
+    def test_private_navigation_and_fresh_sheet_selection(self):
+        workspace()
+        self.load()
+        rr = Round.objects.create(title="جولة", catalog=workspace().catalog, status="open")
+        res = self.client.get("/", HTTP_ACCEPT_ENCODING="gzip")
+        self.assertEqual(res["Content-Encoding"], "gzip")
+        self.assertIn("no-store", res["Cache-Control"])
+        self.assertIn("Accept-Encoding", res["Vary"])
+        self.assertLess(len(res.content), len(gzip.decompress(res.content)))
+        original = res.context["boot"]["catalog"]["apps"][0]["sheets"]
+        self.assertIn("naht", original)
+        del original["naht"]
+        fresh = self.client.get("/").context["boot"]["catalog"]["apps"][0]["sheets"]
+        self.assertIn("naht", fresh)
+        rr.catalog["styles"]["naht"]["enabled"] = False
+        rr.save()
+        self.assertNotIn("naht", self.client.get("/").context["boot"]["catalog"]["apps"][0]["sheets"])
 
     def test_media_and_visibility(self):
         self.load()

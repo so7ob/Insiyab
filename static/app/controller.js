@@ -197,7 +197,7 @@ function openEditor(copyCurrent){
   sessionStorage.setItem(key,JSON.stringify({term,filter,homeY,y:scrollY}));
   history.replaceState(history.state,'',prior)
  }catch{}
- location.assign('/editor/?'+q)
+ location.assign(copyCurrent?'/editor/?'+q:'/editor/')
 }
 function returnFromEditor(){
  if(!params.has('resumeEditor'))return;

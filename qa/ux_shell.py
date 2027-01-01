@@ -1,5 +1,6 @@
 """Exercise the application shell across real routes, including the editor."""
 import os
+from urllib.parse import urlsplit
 from pathlib import Path
 
 from django.test import override_settings
@@ -61,8 +62,11 @@ class Shell(qa.PreviewBrowser):
                     if key!="profile":
                         self.assertEqual(current.get_attribute("data-view"),key)
                     icon=page.locator('link[rel=icon]').get_attribute("href")
-                    self.assertTrue(icon.endswith("insiyab.svg"))
+                    self.assertTrue(urlsplit(icon).path.endswith("insiyab.svg"))
                     self.assertEqual(page.locator(".side-brand img").get_attribute("src"),icon)
+                    if key == "editor":
+                        self.assertEqual(page.locator("#sideToggle").get_attribute("aria-expanded"),"false")
+                        page.locator("#sideToggle").click()
                     bounds=page.locator("#sidebar,.side-head,.side-account,#sectionLinks a").evaluate_all(
                         "a=>a.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})")
                     if geometry is None:
@@ -106,11 +110,30 @@ class Shell(qa.PreviewBrowser):
                 else:
                     self.assertTrue(p.locator("body>#sidebar").is_visible())
 
+    def test_editor_defaults_to_compact_without_overriding_global_preference(self):
+        p = self.page
+        p.set_viewport_size(dict(width=1366, height=768))
+        toggle = p.locator("#sideToggle")
+        for preference in ("expanded", "compact"):
+            p.evaluate("v=>localStorage.setItem('insiyab-sidebar',v)", preference)
+            self.editor(p)
+            self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+            self.assertLess(p.locator("#sidebar").bounding_box()["width"], 100)
+            toggle.press("Enter")
+            self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+            self.assertEqual(p.evaluate("localStorage.getItem('insiyab-sidebar')"), preference)
+            p.locator("#sectionLinks [data-view=collections]").click()
+            p.wait_for_url("**/collections/")
+            self.assertEqual(toggle.get_attribute("aria-expanded"), str(preference=="expanded").lower())
+            self.editor(p)
+            self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+
     def test_pending_editor_navigation(self):
         p=self.page
+        p.locator("#sideToggle").click()
         self.editor(p)
         self.assertEqual(p.locator("#sidebar").count(),1)
-        p.locator("#sideToggle").click()
+        self.assertEqual(p.locator("#sideToggle").get_attribute("aria-expanded"),"false")
         p.locator("#modeBtn").click()
         self.assertTrue(p.evaluate("document.documentElement.classList.contains('dark')"))
         self.shot(p,"compact-dark")
@@ -137,6 +160,7 @@ class Shell(qa.PreviewBrowser):
         self.rr.save()
         p=self.page
         p.reload()
+        self.assertIn("/naht/native/preview?size=144",self.tile(14).locator("img").get_attribute("src"))
         self.act("theme","odoo")
         self.tile(14).click()
         self.act("artTab","design")

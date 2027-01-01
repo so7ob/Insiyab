@@ -1,3 +1,9 @@
-<script>try{if(matchMedia('(min-width:1200px)').matches&&localStorage.getItem('insiyab-sidebar')==='compact')document.documentElement.classList.add('side-compact')}catch{}</script>
+<script>
+if(matchMedia('(min-width:1200px)').matches){
+  {% if editor_compact %}document.documentElement.classList.add('side-compact');
+  {% else %}try{if(localStorage.getItem('insiyab-sidebar')==='compact')document.documentElement.classList.add('side-compact')}catch{}
+  {% endif %}
+}
+</script>
 <link rel="stylesheet" href="/static/styles/headers.css?v=46">
-<script defer src="/static/app/headers.js?v=46"></script>
+<script defer src="/static/app/headers.js?v=461"></script>

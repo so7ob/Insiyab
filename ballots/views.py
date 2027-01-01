@@ -11,6 +11,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from .preview import preview_sources
+from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_POST, require_GET
 from .models import Round, Ballot, Event, Approval
 from .angles import policy
@@ -95,6 +96,7 @@ def visible_catalog(catalog):
 
 @login_required
 @require_GET
+@gzip_page
 def launcher(request):
     user = request.user
     qs = rounds(user)

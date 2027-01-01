@@ -11,8 +11,11 @@
   new ResizeObserver(measure).observe(toolbar);
   measure();
   const key = 'insiyab-sidebar';
-  let compact = false;
-  try { compact = localStorage.getItem(key) === 'compact'; } catch {}
+  const editor = document.body.classList.contains('editor-page');
+  let compact = editor;
+  if (!editor) {
+    try { compact = localStorage.getItem(key) === 'compact'; } catch {}
+  }
 
   function updateWidth() {
     const folded = !mobile.matches && compact;
@@ -39,6 +42,7 @@
   toggle.addEventListener('click', () => {
     compact = !compact;
     updateWidth();
+    if (editor) return; // Expanding the editor sidebar affects only this visit.
     try { localStorage.setItem(key, compact ? 'compact' : 'expanded'); } catch {}
   });
   opener.addEventListener('click', () => {
