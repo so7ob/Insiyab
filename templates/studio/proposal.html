@@ -1,6 +1,9 @@
 {% extends 'studio/base.html' %}
 {% block studio_body %}
 <header class="st-head"><div><h1>{{ subtitle }}</h1><p>{{ app.ar }}{% if heading %} · {{ heading }}{% endif %}</p></div></header>
+{% if specific and edition_locked %}
+{% include 'studio/edition_required.html' %}
+{% else %}
 <form method="post" enctype="multipart/form-data" class="card st-panel st-single">
   {% include 'studio/hidden.html' %}
   <fieldset class="st-fields" {% if not draft %}disabled{% endif %}>
@@ -20,4 +23,5 @@
     </div>
   </fieldset>
 </form>
+{% endif %}
 {% endblock %}
