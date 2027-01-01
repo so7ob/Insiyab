@@ -9,6 +9,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
+from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_GET, require_POST
 
 from ..models import EditorReceipt, IconProject, IconRevision
@@ -36,6 +37,7 @@ def positive(pk):
 @never_cache
 @login_required
 @require_GET
+@gzip_page
 def page(request):
     enabled()
     locator = dict(scope="library")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# In-place application upgrade for an existing managed Insiyab V4.0 through V4.5 installation.
+# In-place application upgrade for an existing managed Insiyab V4.0 through V4.6 installation.
 # Applies the reviewed additive ballots migrations after the backup. Never runs install.sh,
 # package managers, seeders or proxy configuration. Rollback only switches the app.
 set -Eeuo pipefail
@@ -112,7 +112,7 @@ if cmp -s "$OLD/SHA256SUMS" "$BASE/SHA256SUMS" &&
     exit 0
 fi
 
-APP_RELEASE=$(mktemp -d "$ROOT/releases/4.6.0-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
+APP_RELEASE=$(mktemp -d "$ROOT/releases/4.6.1-$(date -u +%Y%m%d%H%M%S)-XXXXXXXX")
 chmod 0755 "$APP_RELEASE"
 NEXT="$ROOT/.next-${APP_RELEASE##*/}"
 switch_to() {
@@ -192,4 +192,4 @@ systemctl start insiyab
 check_site
 systemctl is-active --quiet insiyab
 trap - EXIT INT TERM HUP
-msg "اكتمل تحديث انسياب إلى V4.6.0. الإصدار السابق محفوظ في $OLD"
+msg "اكتمل تحديث انسياب إلى V4.6.1. الإصدار السابق محفوظ في $OLD"

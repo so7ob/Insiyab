@@ -53,7 +53,8 @@ function art(c,small=false,frozen=null){
    const a=frozen?.app||appData(c.appId),night=prefs.dark&&c.style==='nuqta';
    const record=frozen?.record||a.sheets[c.style][c.kind==='native'?'native':c.idea+'-'+c.variant];
    if(record.id!==c.artworkId)throw Error('مرجع الرسم غير مطابق');
-   const src=packURL(c,night?'dark':'preview',frozen);
+   const tile=small&&c.style==='naht'&&c.palette==='default';
+   const src=packURL(c,night?'dark':'preview',frozen)+(tile?'?size=144':'');
    const from=record.colors||a.tones[sourceKey(a,c.style)];
    return [src,c.palette==='default'?null:()=>recolor(a,c.style,src,c.colors,night,from,c.style)]
  }
