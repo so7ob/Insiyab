@@ -33,6 +33,7 @@ backups/
 *.log
 logs/
 *.zip
+!/artwork/packs/*.zip
 *.tar*
 *.tgz
 *.gz
