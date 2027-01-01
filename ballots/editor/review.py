@@ -168,11 +168,12 @@ def review_page(request, warning="", status=200):
     if not request.user.is_superuser:
         rows=rows.filter(version__project__owner=request.user)
     items = list(rows.order_by("-pk"))
-    catalog = published().catalog
-    apps = {a["slug"]: a["ar"] for a in catalog["apps"]}
-    for row in items:
-        row.app_label = apps.get(row.app, row.app)
-        row.style_label = catalog["styles"].get(row.style, {}).get("name", row.style)
+    if items:
+        catalog = published().catalog
+        apps = {a["slug"]: a["ar"] for a in catalog["apps"]}
+        for row in items:
+            row.app_label = apps.get(row.app, row.app)
+            row.style_label = catalog["styles"].get(row.style, {}).get("name", row.style)
     return render(request, "review.html", dict(
         items=items, warning=warning, reason=request.POST.get("reason", "")[:600],
         target=request.POST.get("submission"),

@@ -1,9 +1,12 @@
 """Keep all uploaded artwork behind the Django session, including in DEBUG."""
 
 import re
+from io import BytesIO
 from pathlib import Path
 
+from PIL import Image
 from django.conf import settings
+from django.core.cache import cache
 from django.http import FileResponse, HttpResponse, HttpResponseNotFound
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
@@ -64,6 +67,21 @@ def studio_media(request, bucket, file):
     return response
 
 
+def _tile(data, sha):
+    """A fixed-size derivative of the verified preview, never the original asset."""
+    key = f"insiyab:tile:144:v1:{sha}"
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+    with Image.open(BytesIO(data), formats=["PNG"]) as image:
+        image.thumbnail((144, 144), Image.Resampling.LANCZOS)
+        buf = BytesIO()
+        image.save(buf, "WEBP", lossless=True, method=2)
+    result = buf.getvalue()
+    cache.set(key, result, timeout=3600)
+    return result
+
+
 @require_safe
 def artwork_media(request, sha, style, slot, role):
     """Reauthorize even cached responses. Neither a URL nor a hash grants access."""
@@ -99,8 +117,18 @@ def artwork_media(request, sha, style, slot, role):
             return HttpResponseNotFound()
     except (OSError, RuntimeError, ValueError):
         return HttpResponseNotFound()
-    etag = quote_etag(ref["sha256"])
-    response = HttpResponse(data, content_type=ref["mime"])
+    # Recheck scope and source integrity above even for a cached tile or 304.
+    mime, checksum = ref["mime"], ref["sha256"]
+    if role == "preview" and mime == "image/png" and request.GET.get("size") == "144":
+        try:
+            data = _tile(data, checksum)
+        except (OSError, ValueError, KeyError):
+            # Keep the original verified PNG on hosts without a WebP encoder.
+            pass
+        else:
+            mime, checksum = "image/webp", digest(data)
+    etag = quote_etag(checksum)
+    response = HttpResponse(data, content_type=mime)
     response["ETag"] = etag
     response["Content-Security-Policy"] = "sandbox; default-src 'none'"
     response["X-Content-Type-Options"] = "nosniff"

@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from django.conf import settings
+from django.core.cache import cache
 
 from .archive import check, digest, ROLES
 from ..domain import HEX
@@ -111,12 +112,27 @@ def sheet(records):
 
 def expand(catalog):
     hashes = {sha for a in catalog["apps"] for sha in a.get("artwork", {}).values()}
-    packs = ArtworkPack.objects.only("slug", "records").in_bulk(hashes)
+    # Packs are immutable. Only memoize their display metadata, never a
+    # round's enabled styles, the full catalog or a user's voting state.
+    slugs = dict(ArtworkPack.objects.filter(pk__in=hashes).values_list("sha", "slug"))
+    keys = {sha: f"insiyab:sheet:1:{sha}" for sha in slugs}
+    sheets = cache.get_many(keys.values())
+    missing = [sha for sha, key in keys.items() if key not in sheets]
+    if missing:
+        additions = {
+            keys[sha]: {style: sheet(rows) for style, rows in records.items()}
+            for sha, records in ArtworkPack.objects.filter(pk__in=missing).values_list("sha", "records")
+        }
+        cache.set_many(additions, timeout=3600)
+        sheets.update(additions)
     for a in catalog["apps"]:
         if a.get("artwork"):
-            for s, sha in a["artwork"].items():
-                check(sha in packs and packs[sha].slug == a["slug"] and s in packs[sha].records, s)
-            a["sheets"] = {s: sheet(packs[sha].records[s]) for s, sha in a["artwork"].items()}
+            a["sheets"] = {}
+            for style, sha in a["artwork"].items():
+                check(sha in slugs and slugs[sha] == a["slug"], style)
+                available = sheets.get(keys[sha], {})
+                check(style in available, style)
+                a["sheets"][style] = available[style]
             if "naht" in a["artwork"]:
                 a.pop("orbit", None)
     return catalog

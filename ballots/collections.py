@@ -6,6 +6,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_GET, require_http_methods
 
 from . import views
@@ -128,6 +129,7 @@ def listing(request):
 
 @login_required
 @require_GET
+@gzip_page
 def detail(request, pk):
     if not 0 < pk < 2**63:
         raise Http404
