@@ -157,18 +157,30 @@ function changed(){
  dirty=true;change++;statusNote('جارٍ حفظ المسودة…');
  clearTimeout(timeout);timeout=setTimeout(()=>writeCard('draft'),650)
 }
+// A lost draft response may still have committed. Never guess its revision.
+const uncertainDrafts=new Set();
 function writeCard(op){
  clearTimeout(timeout);
  const id=activeId,seq=change,explicit=explicitPick;
  const vote=copy({choice:selection,ratings:draft.ratings,note:draft.note,samples:draft.samples});
  if(draft.viewVote&&angleEligible(selection))vote.viewVote=copy(draft.viewVote);
  const save=async()=>{
+  // Run after earlier writes, including an autosave racing with discard.
+  if(op==='discard'&&!unfinished(id)){
+   if(!uncertainDrafts.has(id))return true;
+   statusNote('تعذّر التحقق من المسودة. حدّث الصفحة لمراجعة النسخة قبل تجاهلها.');
+   return false
+  }
   try{
    const row=await api('vote/'+id+'/',{vote,viewProtocol:1,operation:op,revision:store.get(id)?.revision||0});
-   store.set(id,row);trackChoice(row,explicit);
-   if(seq===change&&activeId===id){dirty=false;statusNote('حُفظت المسودة في حسابك')}
+   uncertainDrafts.delete(id);store.set(id,row);trackChoice(row,explicit);
+   if(seq===change&&activeId===id){dirty=false;if(op==='draft')statusNote('حُفظت المسودة في حسابك')}
    resumeButton();return true
-  }catch(e){statusNote('تعذّر الحفظ. '+e.message);notify(e.message);return false}
+  }catch(e){
+   if(op==='draft')uncertainDrafts.add(id);
+   const message=(op==='discard'?'تعذّر التجاهل. ':'تعذّر الحفظ. ')+e.message;
+   statusNote(message);notify(message);return false
+  }
  };
  queue=queue.then(save,save);return queue
 }
@@ -182,7 +194,7 @@ async function submitCard(op,next){
  dirty=false;hide();
  if(!personalPreviewActive){prefs.original=false;persist()}
  if(op==='submit'){if(!personalPreviewActive)filter='all';home(true);notify('حُفظ اختيارك في شاشة التطبيقات.')}
- else if(op==='discard'){home(true);notify('حُذفت المسودة. لم يتغيّر تصويتك المحفوظ.')}
+ else if(op==='discard'){home(true);notify('تُجوهلت التغييرات. لم يتغيّر التصويت المحفوظ.')}
  else next()
 }
 function commit(){submitCard('submit')}

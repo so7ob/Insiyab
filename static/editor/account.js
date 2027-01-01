@@ -286,7 +286,11 @@ function propose(it){
 async function sendReview(it){
  if(!$('rights').checked){$('nameWarn').textContent='تحقق من حق النشر أولًا';return}
  try{
-  await post({op:'submit',version:it.version,style:$('targetStyle').value,app:$('targetApp').value,idea:Number($('targetIdea').value),rights:true});
-  pop('قُدّمت المراجعة',B('review','متابعة القرار')+B('close','إغلاق'),'small')
+  const result=await post({op:'submit',version:it.version,style:$('targetStyle').value,app:$('targetApp').value,idea:Number($('targetIdea').value),rights:true});
+  const titles={pending:result.created?'قُدّمت المراجعة':'الطلب بانتظار المراجعة',
+   change:'طُلب تعديل هذه النسخة',reject:'رُفضت هذه المراجعة',accept:'قُبلت في مسودة النمط'};
+  if(result.version!==it.version||!result.id||!Object.hasOwn(titles,result.status))throw Error('تحقّق من حالة الطلب في مراجعات الرموز');
+  const edit=result.status==='change'?'<p>عدّل المشروع ثم احفظ مراجعة جديدة قبل إعادة التقديم.</p>'+B('project:'+it.id,'فتح للتعديل'):'';
+  pop(titles[result.status],'<p>طلب '+result.id+' · مراجعة '+result.number+'</p>'+edit+B('review','متابعة القرار')+B('close','إغلاق'),'small')
  }catch(e){$('nameWarn').textContent=e.message}
 }

@@ -152,7 +152,7 @@ function openZoom(){
  show('zoom',app(activeId)+' · '+designName(c),`<div class="largeMark">${mark(c,'',null,draft.viewVote?.view)}</div>
  <p class="center">${d.idea} &nbsp;·&nbsp; ${d.style} &nbsp;·&nbsp; ${palName(c)}</p>
  ${(c.ref==='naht'||c.artworkId&&c.style==='naht')&&hasOrbit(currentApp())?`<p class="center small zoomLogic">${c.artworkId?designName(c):currentApp().idea}</p><div class="center"><button class="text" data-do="orbit">${ui('cube')}تدوير المجسّم</button></div>`:''}
- <div class="zoomRow">${[24,32,48,70].map(n=>`<div>${mark(c,'width="'+n+'" height="'+n+'"')}<bdi>${n}px</bdi></div>`).join('')}</div>
+ <div class="zoomRow">${[24,32,48,70].map(n=>`<div>${mark(c,'width="'+n+'" height="'+n+'"',null,draft.viewVote?.view)}<bdi>${n}px</bdi></div>`).join('')}</div>
  <button class="primary wide" data-do="close">العودة للتصويت</button>`);paint(modal)
 }
 function updateGallery(){

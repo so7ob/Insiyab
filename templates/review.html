@@ -5,14 +5,20 @@
 <section class="sets">
 <a href="{% url 'editor' %}">→ محرّر الرموز</a>
 <h1>مراجعات الرموز</h1>
+{% if warning %}<div role="alert">{{ warning }} <a href="{% url 'editor_review' %}">تحديث المراجعات</a>
+{% if reason %}<p>نصّك غير المرسل · {{ reason }}</p>{% endif %}</div>{% endif %}
 <p>يُضاف التصميم المقبول إلى مسودة نمط واحد. بعد اعتماد الإصدار ونشره تتاح النسخة في الجولات الجديدة.</p>
 {% for row in items %}
 <article class="card">
  <img loading="lazy" src="{% url 'review_media' row.pk 'preview' %}" width="96" height="96" alt="{{ row.title }}">
  <h2>{{ row.title }} · {{ row.get_status_display }}</h2>
- <p>{{ row.app }} / {{ row.style }} · الفكرة {{ row.idea }} · مراجعة {{ row.version.number }} · {{ row.created_at }}</p>
+ <p>طلب {{ row.pk }} · {{ row.app_label }} / {{ row.style_label }} · الفكرة {{ row.idea }} · مراجعة {{ row.version.number }} · {{ row.created_at }}</p>
  <p>{{ row.version.note }}</p>
  {% if row.reviewer %}<p>{{ row.reason }} · {{ row.reviewer }} · {{ row.decided_at }}{% if row.edition %} · إصدار {{ row.edition.number }} · {{ row.edition.get_state_display }}{% endif %}</p>{% endif %}
+ {% if row.version.project.owner_id == user.pk and row.status == "change" and not row.version.project.archived %}
+ <p>طُلب تعديل هذه النسخة. افتح مسودة المشروع واحفظ مراجعة جديدة قبل تقديمها.</p>
+ <a class="btn primary" href="{% url 'editor' %}?project={{ row.version.project_id }}">فتح للتعديل</a>
+ {% endif %}
  {% if user.is_superuser %}
  <a href="{% url 'edition_history' row.style %}">إصدارات النمط</a>
  {% if row.status == "pending" %}
@@ -20,7 +26,7 @@
   {% csrf_token %}
   <input type="hidden" name="revision" value="{{ revision }}">
   <input type="hidden" name="submission" value="{{ row.pk }}">
-  <label>سبب القرار <input type="text" name="reason" maxlength="600" required></label>
+  <label>سبب القرار <input type="text" name="reason" maxlength="600" {% if target == row.pk|stringformat:"s" %}value="{{ reason }}"{% endif %} required></label>
   <button name="action" value="accept" formnovalidate class="btn primary">قبول في المسودة</button>
   <button name="action" value="change" class="btn">طلب تعديل</button>
   <button name="action" value="reject" class="btn">رفض</button>

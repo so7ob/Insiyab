@@ -85,7 +85,7 @@ function appSelect(){
 const sorting=()=>`<div class="switch ranks">${[['votes','الأكثر اختيارًا'],['avg','الأعلى تقييمًا']].map(([k,t])=>`<button data-do="sort" data-val="${k}" aria-pressed="${ranking===k}">${t}</button>`).join('')}</div>`;
 function renderResults(keep=false){
  const y=scrollY,rr=tally,byApp=rr.apps[groupApp];
- const metric=[['المشاركون',rr.users],['بطاقات محفوظة',rr.count],['أكملوا التطبيقات',rr.complete],['أقل من النصاب',keys(rr.apps).filter(id=>rr.apps[id].count<rr.minimum).length]];
+ const metric=[['المشاركون',rr.users],['بطاقات محفوظة',rr.count],['أكملوا حفظ البطاقات',rr.complete],['تطبيقات مؤهلة بالنجوم من '+num(keys(rr.apps).length),rr.eligibleApps]];
  main.innerHTML=`<div class="wrap report"><div class="reportHead"><div><h1>نتائج التصويت</h1><p>${E(boot.title)} · ${num(rr.minimum)} تقييمات على الأقل للترتيب بالنجوم</p></div>
  <div class="reportActions"><button class="ghost" data-do="refresh">تحديث</button>${boot.admin&&isOpen&&!runoff?'<button class="ghost" data-do="import">استيراد سابق</button>':''}
  ${boot.admin?fileBar('all'):''}<button class="primary" data-do="winners">شاشة الفائزين</button></div></div>
