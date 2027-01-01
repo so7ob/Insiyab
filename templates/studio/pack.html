@@ -1,5 +1,5 @@
 {% extends 'studio/base.html' %}
-{% block scripts %}{{ block.super }}<script defer src="/static/studio/packs.js"></script>{% endblock %}
+{% block scripts %}{{ block.super }}<script defer src="/static/studio/packs.js?v=46"></script>{% endblock %}
 {% block studio_body %}
 <div class="st-head"><div><h2>{{ pack.metadata.app.name }} · {{ selected }} · {{ pack.revision }}</h2>
 <p>٥ أفكار · ٢٠ بديلًا · أصل واحد{% if key == 'naht' %} · ٢١ مجسّمًا{% endif %} · {% if failures %}الملفات غير مكتملة{% else %}البصمات مطابقة{% endif %}</p></div>

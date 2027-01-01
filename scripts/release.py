@@ -8,7 +8,7 @@ import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-NAME = "Insiyab-V4.5.0"
+NAME = "Insiyab-V4.6.0"
 MANIFEST = "SHA256SUMS"
 PACKAGE_DIRS = {"accounts", "ballots", "catalog", "config", "docs", "qa", "scripts", "static", "templates"}
 PACKAGE_FILES = {

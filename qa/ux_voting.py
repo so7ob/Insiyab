@@ -65,6 +65,20 @@ class Voting(qa.PreviewBrowser):
             if mobile:
                 self.act("sheet")
             self.visible_action("[data-do=save]")
+            if w == 1366:
+                # The last visualViewport measurement can still be 855px
+                # during the first layout after resizing the desktop window.
+                reachable = p.locator("[data-do=save]").evaluate("""button => {
+                    const css = document.documentElement.style;
+                    const value = css.getPropertyValue('--ballot-height');
+                    css.setProperty('--ballot-height', '855px');
+                    const r = button.getBoundingClientRect();
+                    const hit = document.elementFromPoint(r.x + r.width/2, r.bottom-2);
+                    css.setProperty('--ballot-height', value);
+                    return [r.bottom, button.contains(hit)];
+                }""")
+                self.assertLessEqual(reachable[0], h)
+                self.assertTrue(reachable[1])
             p.locator("#extra summary").press("Enter")
             p.locator("#note").focus()
             self.assertLessEqual(p.locator("#note").bounding_box()["y"], h-44)
