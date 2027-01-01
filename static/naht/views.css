@@ -18,3 +18,19 @@
 .angle-result strong{color:var(--accent);margin-inline-start:10px}
 .angle-result>div{flex:1 1 180px}
 .angle-result select{max-width:100%;color:inherit;background:var(--tint)}
+
+.view-controls[open]{display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;
+ max-height:min(95dvh,var(--ballot-height,95dvh));padding:8px 12px max(8px,env(safe-area-inset-bottom))}
+.view-controls .view-body{overflow:auto;min-height:0;scroll-padding:8px;padding:5px;scrollbar-width:thin}
+.view-controls .vscene{height:clamp(132px,28dvh,270px)}
+.view-controls label{grid-template-columns:minmax(68px,1fr) minmax(42px,2fr) minmax(76px,1fr);gap:4px;overflow-wrap:anywhere}
+.view-controls summary{cursor:pointer;font-weight:700;padding:8px 4px;min-height:32px}
+.view-controls details,.view-controls footer{border-top:1px solid #9389b966}
+.view-controls footer{flex:none}
+.view-controls footer p{margin:4px 0;max-height:12dvh;overflow:auto;overflow-wrap:anywhere}
+.view-controls footer .vrow{margin:0;flex-wrap:nowrap}
+.view-controls button{min-height:36px;min-width:36px}
+.view-controls footer button{min-height:44px;white-space:normal}
+.view-controls button[data-angle=apply]{flex:1;width:auto}
+.view-controls button:focus-visible,.view-controls summary:focus-visible{outline:3px solid #9476f6;outline-offset:1px}
+@media(max-width:380px){.view-controls label{font-size:.85rem}.view-controls input[type=number]{padding-inline:3px}}

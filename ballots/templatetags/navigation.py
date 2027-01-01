@@ -20,6 +20,8 @@ def section(request):
         return "users"
     if route == "invitations":
         return "invitations"
+    if route in ("editor", "editor_review"):
+        return route
     if route == "home":
         return "home"
     return "profile"

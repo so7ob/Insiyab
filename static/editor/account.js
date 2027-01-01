@@ -12,8 +12,12 @@ async function post(data){
 function mark(saved){
  const el=$('autosave');
  el.classList.toggle('pending',!saved);
- el.innerHTML=icon(saved?'CircleCheck':'CircleDashed')+(!saved?(lastFailure?'تعذّر الحفظ · أعد المحاولة':'جارٍ الحفظ'):
- current.id?(current.name?'حُفظ · '+current.saved:'حُفظت المسودة'):'المصدر')
+ el.dataset.failed=String(!saved&&!!lastFailure);
+ const failure=lastFailure?.status===409?'تعارض النسخة · مراجعة الخيارات':'تعذّر الحفظ · إعادة المحاولة';
+ const label=!saved?(lastFailure?failure:'جارٍ حفظ المسودة…'):
+  !current.id?'المصدر · لم يبدأ التحرير':current.saved?
+   (current.draftChanged?'حُفظت المسودة · آخر إصدار مسمّى · ':'حُفظ الإصدار المسمّى · ')+current.saved:'حُفظت المسودة الخاصة';
+ el.innerHTML=icon(saved?'CircleCheck':'CircleDashed')+esc(label)
 }
 function snapshot(){
  const doc={schema:'insiyab.icon/1',selected:String(selected)};
@@ -33,10 +37,10 @@ async function transfer(payload,at){
   dirty=at!==committed;pending=null;mark(!dirty);return true
  }catch(e){
   dirty=true;lastFailure=e;mark(false);
-  if(e.status)pending=null;
+  if(e.status&&(e.status<500||payload.op!=='draft'))pending=null;
   if($('nameWarn')&&modal.open)$('nameWarn').textContent=e.message;
   else if(e.status===409)conflict();
-  else toast(e.message+' · اضغط حالة الحفظ للمحاولة');
+  else toast(e.message+' · اختر إعادة المحاولة');
   return false
  }
 }
@@ -69,7 +73,7 @@ async function saveVersion(name,revision=false){
  try{
   if(!await writing)return;
   modal.close();toast('حُفظت المراجعة في «رموزي»')
- }finally{writing=null}
+ }finally{writing=null;if(dirty&&!lastFailure)persist()}
 }
 function conflict(){
  pop('تعارض الحفظ',`<p>${esc(lastFailure?.message)}. يمكنك فتح المستند الأحدث أو حفظ تعديلاتك باسم مختلف.</p><div class="modactions">${B('reloadLatest','فتح الأحدث')+B('save','حفظ باسم','Save','prime')}</div>`,'small')
@@ -79,24 +83,24 @@ function targetVector(a){
  return activeVector[a]||{s:s||'naht',v:'n'}
 }
 function timelineKey(){return current.id?'p'+current.id:[current.source?.artworkId,style,slot].join(':')}
-async function enter(a,st,sl,cp=null,userSvg='',discard=false){
+async function enter(a,st,sl,cp=null,userSvg='',discard=false,filename=''){
  if(busy)return false;
  if(committed&&state()!==committed)changed();
  if(!discard&&((dirty||writing)&&!await persist()))return false;
  if(!st){const t=targetVector(a);st=t.s;sl=t.v}
  busy=true;hidePop();$('busy').hidden=false;clearTimeout(savetime);
  try{
-  const locator=userSvg?{scope:'import',svg:userSvg}:cp?.group?{scope:'collection',group:cp.group,app:a}:{...boot.scope,app:a,style:st,slot:sl};
+  const locator=userSvg?{scope:'import',svg:userSvg,filename}:cp?.group?{scope:'collection',group:cp.group,app:a}:{...boot.scope,app:a,style:st,slot:sl};
   const data=await post(cp?.id?{op:'open',project:cp.id,number:cp.number}:{op:'load',source:locator});
   const src=data.source;
   if(committed&&!discard){
    timelines.set(timelineKey(),{revision:current.revision,historyBack,historyNext,zoom,dx,dy,selected});
    if(timelines.size>8)timelines.delete(timelines.keys().next().value);
-   contexts[Number(mode3)]={a:app,st:style,sl:slot,cp:current.id?{id:current.id}:null,userSvg:customSVG}
+   contexts[Number(mode3)]={a:app,st:style,sl:slot,cp:current.id?{id:current.id}:null,userSvg:customSVG,filename:current.source.filename}
   }
   modal.close();pane();clearMany();multiMode=false;rememberNode=null;glassMode='all';nodeSub='move';
   drag=null;stopNodes();engine?.destroy();engine=null;$('solidStage').replaceChildren();
-  current=data;docId=data.id||'';docTitle=data.name||'';app=src.app||a||keys[0];style=src.style;slot=src.slot;
+  current=data;docId=data.id||'';docTitle=data.name||src.filename?.replace(/\.svg$/i,'')||'';app=src.app||a||keys[0];style=src.style;slot=src.slot;
   mode3=src.format==='glb';customSVG=src.scope==='import'?data.content:'';
   raster=src.format==='raster'?data.content:'';pack={ideas:db[app]?.ideas||[],labels:{}};
   if(!mode3&&!customSVG)activeVector[app]={s:style,v:slot};
@@ -133,7 +137,7 @@ async function enter(a,st,sl,cp=null,userSvg='',discard=false){
 }
 function switchMode(id){
  const t=contexts[id];
- return t?enter(t.a,t.st,t.sl,t.cp,t.userSvg):id?enter(app,'naht','n'):enter(app)
+ return t?enter(t.a,t.st,t.sl,t.cp,t.userSvg,false,t.filename):id?enter(app,'naht','n'):enter(app)
 }
 async function variant(a=app,v=style){
  if(!db[a])return library();
@@ -159,7 +163,10 @@ async function libraryMine(){
    personal.set(it.id,it);
    const action=(key,title)=>B(key+':'+it.id,title,'','outlined');
    return `<article class="project">${it.preview?`<img src="${esc(it.preview)}" alt="" loading="lazy">`:''}<div>
-    <h3>${esc(it.name||'مسودة · '+it.label)}</h3><small>${esc(it.label+' · '+(styles[it.style]||'SVG')+' · '+it.slot)} ${it.saved?' · مراجعة '+it.saved:''}</small>
+    <h3>${esc(it.name||'مسودة · '+it.label)}</h3>
+    <small>${it.style==='import'?'ملف مستورد · '+esc(it.label):esc(it.label+' · '+(styles[it.style]||'SVG')+' · '+it.slot)}
+    · مشروع ${it.id} · <time datetime="${esc(it.modified)}">${new Date(it.modified).toLocaleString('ar')}</time>
+    ${it.saved?(it.draftChanged?' · مسودة معدّلة بعد مراجعة ':' · مراجعة ')+it.saved:''}</small>
     <div class="actions">${it.archived?action('restore','إلغاء الأرشفة'):action('project','متابعة')+(it.saved?action('revert','استعادة المحفوظ')+action('renameProject','تسمية')+(it.app?action('collect','إضافة إلى مجموعة'):'')+action('proposal','تقديم للمراجعة')+action('archive','أرشفة'):'')}</div></div></article>`
   }).join('');
   pop('رموزي',html||'ستجد هنا مسوداتك ونسخك الخاصة بعد أول تعديل.')
@@ -286,7 +293,11 @@ function propose(it){
 async function sendReview(it){
  if(!$('rights').checked){$('nameWarn').textContent='تحقق من حق النشر أولًا';return}
  try{
-  await post({op:'submit',version:it.version,style:$('targetStyle').value,app:$('targetApp').value,idea:Number($('targetIdea').value),rights:true});
-  pop('قُدّمت المراجعة',B('review','متابعة القرار')+B('close','إغلاق'),'small')
+  const result=await post({op:'submit',version:it.version,style:$('targetStyle').value,app:$('targetApp').value,idea:Number($('targetIdea').value),rights:true});
+  const titles={pending:result.created?'قُدّمت المراجعة':'الطلب بانتظار المراجعة',
+   change:'طُلب تعديل هذه النسخة',reject:'رُفضت هذه المراجعة',accept:'قُبلت في مسودة النمط'};
+  if(result.version!==it.version||!result.id||!Object.hasOwn(titles,result.status))throw Error('تحقّق من حالة الطلب في مراجعات الرموز');
+  const edit=result.status==='change'?'<p>عدّل المشروع ثم احفظ مراجعة جديدة قبل إعادة التقديم.</p>'+B('project:'+it.id,'فتح للتعديل'):'';
+  pop(titles[result.status],'<p>طلب '+result.id+' · مراجعة '+result.number+'</p>'+edit+B('review','متابعة القرار')+B('close','إغلاق'),'small')
  }catch(e){$('nameWarn').textContent=e.message}
 }

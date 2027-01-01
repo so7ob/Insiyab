@@ -1,6 +1,6 @@
 function scoresInline(r){
  const {scores}=describe(r);
- return applicable(r.choice).map(f=>`<span>${dims[f]} <b>${scores[f]?num(scores[f]):'–'}</b>${star}</span>`).join('')+(r.viewVote?`<span>زاوية المجسّم ${directionLabel(r.viewVote.view)} · ${r.viewVote.stars||'–'} ★</span>`:'')
+ return fields.map(f=>`<span>${dims[f]} <b>${!applicable(r.choice).includes(f)?'لا ينطبق':scores[f]?num(scores[f]):'لم يُقيّم'}</b>${scores[f]?star:''}</span>`).join('')+(r.viewVote?`<span>زاوية المجسّم ${directionLabel(r.viewVote.view)} · ${r.viewVote.stars||'لم تُقيّم'} ★</span>`:'')
 }
 function ratingName(f,k,aid){
  if(f==='icon'&&k.includes('/')){
@@ -85,8 +85,8 @@ function appSelect(){
 const sorting=()=>`<div class="switch ranks">${[['votes','الأكثر اختيارًا'],['avg','الأعلى تقييمًا']].map(([k,t])=>`<button data-do="sort" data-val="${k}" aria-pressed="${ranking===k}">${t}</button>`).join('')}</div>`;
 function renderResults(keep=false){
  const y=scrollY,rr=tally,byApp=rr.apps[groupApp];
- const metric=[['المشاركون',rr.users],['بطاقات محفوظة',rr.count],['أكملوا التطبيقات',rr.complete],['أقل من النصاب',keys(rr.apps).filter(id=>rr.apps[id].count<rr.minimum).length]];
- main.innerHTML=`<div class="wrap report"><div class="reportHead"><div><h1>نتائج التصويت</h1><p>${E(boot.title)} · ${num(rr.minimum)} تقييمات على الأقل للترتيب بالنجوم</p></div>
+ const metric=[['المشاركون',rr.users],['بطاقات محفوظة',rr.count],['أكملوا حفظ البطاقات',rr.complete],['تطبيقات مؤهلة بالنجوم من '+num(keys(rr.apps).length),rr.eligibleApps]];
+ main.innerHTML=`<div class="wrap report"><div class="reportHead"><div><h1>نتائج التصويت</h1><p>${E(boot.title)} · الحد الأدنى لترتيب النجوم ${num(rr.minimum)}</p></div>
  <div class="reportActions"><button class="ghost" data-do="refresh">تحديث</button>${boot.admin&&isOpen&&!runoff?'<button class="ghost" data-do="import">استيراد سابق</button>':''}
  ${boot.admin?fileBar('all'):''}<button class="primary" data-do="winners">شاشة الفائزين</button></div></div>
  <div class="metrics">${metric.map(([label,n])=>`<div class="box"><b>${num(n)}</b><span>${label}</span></div>`).join('')}</div>
@@ -149,9 +149,27 @@ function winning(id){
 function winnerView(id){
  return winnerMode==='mine'?saved(id)?.viewVote?.view:winnerMode==='approved'?tally.apps[id]?.approvedView:null
 }
+function winnerReason(id){
+ const part=tally.apps[id];
+ if(winnerMode==='mine')return 'لم تحفظ تصويتًا لهذا التطبيق.';
+ if(winnerMode==='approved')return 'لم تعتمد الإدارة تصميمًا لهذا التطبيق بعد.';
+ if(!part.count)return 'لا توجد بطاقات محفوظة لهذا التطبيق.';
+ return 'لم يبلغ أي تصميم نصاب النجوم. الحد الأدنى للتركيبة نفسها هو '+num(tally.minimum)+' من البطاقات مكتملة الدرجات.'
+}
+function winnerSummary(){
+ if(winnerMode==='mine')return 'تظهر اختياراتك المحفوظة فقط. المسودات خاصة بك.';
+ if(winnerMode==='approved')return Object.values(tally.apps).some(p=>p.approved)?
+  'تظهر التصاميم المعتمدة فقط.':'لم تعتمد الإدارة أي تصميم بعد.';
+ if(!tally.count)return 'لا توجد بطاقات محفوظة في الجولة حتى الآن.';
+ if(winnerMode==='votes')return 'الترتيب بعدد الاختيارات حتى دون نجوم. يتعادل أصحاب العدد نفسه.';
+ if(!Object.values(tally.apps).some(p=>p.combos.some(c=>c.eligible)))
+  return 'لم تبلغ أي تركيبة نصاب النجوم. الحد الأدنى للتركيبة نفسها هو '+num(tally.minimum)+' من البطاقات مكتملة الدرجات. يمكنك عرض «الأكثر اختيارًا».';
+ return 'الترتيب بمتوسط النجوم للتركيبات التي بلغت النصاب. يتعادل أصحاب المتوسط نفسه.'
+}
 function renderWinners(){
  header('winners');
  main.innerHTML=`<div class="launch winLaunch"><div class="winHead"><div class="switch">${keys(winnerModes).map(k=>`<button data-do="winnerMode" data-val="${k}" aria-pressed="${winnerMode===k}">${winnerModes[k]}</button>`).join('')}</div>
+ <p role="status"><strong>${winnerModes[winnerMode]}</strong> · ${winnerSummary()}</p>
  <p>اضغط على التطبيق لمراجعة النتيجة. الدائرة المتقطعة تعني عدم وجود نتيجة${winnerMode==='avg'?' مستوفية للنصاب':''}.</p></div>
  <div class="apps ${prefs.tiles?'boxed':'bare'}" id="launchGrid">${eligibleApps.map(a=>{
  const list=winning(a.id),c=list[0],old=c&&engine(c.style)==='classic',fit=c?.ref?(a.size[c.style]||1.15)*72:82;
@@ -161,7 +179,7 @@ function renderWinners(){
 }
 function winnerInfo(id){
  const list=winning(id);
- show('winner',app(id),`<p>${list.length>1?'جميع المتعادلين':winnerModes[winnerMode]}</p>${list.map(c=>`<div class="detailVote">${mark(c,'',null,winnerView(id))}<h3>${designName(c)}</h3>${infoLine(c)}</div>`).join('')||'<p>لا توجد نتيجة لهذا التطبيق في العرض الحالي.</p>'}
+ show('winner',app(id),`<p>${list.length>1?'تعادل · '+winnerModes[winnerMode]:winnerModes[winnerMode]}</p>${list.map(c=>`<div class="detailVote">${mark(c,'',null,winnerView(id))}<h3>${designName(c)}</h3>${infoLine(c)}</div>`).join('')||'<p>'+winnerReason(id)+'</p>'}
  <button class="primary wide" data-do="rankApp" data-val="${id}">تفاصيل نتائج التطبيق</button>`);paint(modal)
 }
 

@@ -20,7 +20,7 @@ async function savePersonalPreview(){
  try{
   const {groups}=await collectionRequest();
   if(!personalPreviewActive||route!=='home')return;
-  show('saveSelection','حفظ اختياري',`<form id="saveSelection" class="saveSelection">
+  show('saveSelection','حفظ كمجموعة',`<form id="saveSelection" class="saveSelection">
     <label>الرموز<select name="scope"><option value="">المعاينة كاملة (${num(items.length)})</option>
      ${items.map(i=>`<option value="${i.app}">${app(i.app)}${i.field==='draft'?' · مسودة':''}</option>`).join('')}</select></label>
     <label>حفظ في<select name="group"><option value="">مجموعة جديدة</option>
@@ -49,7 +49,7 @@ async function savePersonalPreview(){
    submit.disabled=true;
    try{
     const savedGroup=await collectionRequest({op:'round',round:boot.id,items:selected(),id:group?.id,revision:group?.revision,name:fields.title.value});
-    if(dialog==='saveSelection')show('setSaved','تم حفظ اختياري',`<p>حُفظت الرموز في «${E(savedGroup.name)}».</p><div class="dialogActions"><a class="primary" href="/collections/${savedGroup.id}/">عرض المجموعة</a><button class="ghost" data-do="close">العودة</button></div>`);
+    if(dialog==='saveSelection')show('setSaved','حُفظت المجموعة',`<p>حُفظت الرموز في «${E(savedGroup.name)}».</p><div class="dialogActions"><a class="primary" href="/collections/${savedGroup.id}/">عرض المجموعة</a><button class="ghost" data-do="close">العودة</button></div>`);
    }catch(err){form.querySelector('[role=alert]').textContent=err.message;submit.disabled=false}
   }
  }catch(err){notify(err.message)}

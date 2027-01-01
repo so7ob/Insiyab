@@ -13,7 +13,7 @@ from django.shortcuts import render
 from django.urls import reverse
 
 from .domain import initial
-from .models import CollectionIcon, Round, DesignWorkspace, DesignVersion, StyleEdition
+from .models import CollectionIcon, DesignSubmission, Round, DesignWorkspace, DesignVersion, StyleEdition
 from .studio import ENGINES, PROTECTED, _app, _art, _commit, _context, _manager, _style
 
 ART_MAPS = ("approvedArt", "artwork", "images", "size", "tones", "repaint")
@@ -69,14 +69,15 @@ def _finish(request, rr, event, view, *args, removed=()):
 
 def _confirm(request, context, *, title, name, action, detail, back, **extra):
     rr = context["rr"]
-    if (
-        not context["draft"]
-        or rr.votes.exists()
-        or rr.imports.exists()
-        or rr.approvals.exists()
-        or rr.opened_at
-        or rr.closed_at
-    ):
+    if isinstance(rr, DesignWorkspace):
+        allowed = rr.pk == "work" and context["draft"]
+    elif isinstance(rr, Round):
+        allowed = (context["draft"] and not rr.opened_at and not rr.closed_at
+                   and not rr.votes.exists() and not rr.imports.exists()
+                   and not rr.approvals.exists() and not rr.decisions.exists())
+    else:
+        raise PermissionDenied
+    if not allowed:
         return render(
             request,
             "studio/conflict.html",
@@ -121,6 +122,11 @@ def style_delete(request, rr, key):
     style = _style(rr, key)
     if key in ENGINES or not key.startswith("s_"):
         raise PermissionDenied
+    if isinstance(rr, DesignWorkspace) and (
+        StyleEdition.objects.filter(key=key, state="approved").exists()
+        or DesignSubmission.objects.filter(edition__key=key, edition__state="draft").exists()
+    ):
+        raise PermissionDenied
     if style["enabled"] and sum(s["enabled"] for s in rr.catalog["styles"].values()) == 1:
         from django.contrib import messages
         from django.shortcuts import redirect
@@ -153,7 +159,7 @@ def style_delete(request, rr, key):
                 extra.pop("byStyle", None)
     if rr.pk == "work":
         # A confirmed removal discards only that style's unpublished draft.
-        StyleEdition.objects.filter(key=key).exclude(state="published").delete()
+        StyleEdition.objects.filter(key=key, state="draft").delete()
     del rr.catalog["styles"][key]
     return _finish(
         request,
@@ -292,6 +298,9 @@ def icon_delete(request, rr, key, aid, token):
     last = len(row) == 3
     extra = app["extras"][token]
     version = extra.get("byStyle", {}).get(key, extra)
+    if any(entry["anchor"] == token for items in app.get("approvedArt", {}).values()
+           for entry in items.values()):
+        raise PermissionDenied
     affected = [k for k, ref in app["native"].items() if ref[:2] == [idx, pos]]
     resp = _confirm(
         request,

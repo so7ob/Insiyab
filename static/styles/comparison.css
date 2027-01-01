@@ -65,3 +65,40 @@
  .topNote:has(.orderButton) .launchActions{grid-column:1/-1;grid-row:auto}
  .orderButton{height:34px;flex-basis:34px}
 }
+
+/* Keep controls independent from the application grid. */
+.iconComparison:is([data-size="32"],[data-size="72"]){max-width:368px;margin:12px auto;gap:10px}
+.iconComparison:is([data-size="32"],[data-size="72"]) .cmpStage{height:112px}
+.launch>.topNote{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.launch>.topNote .searchBar{flex:1 1 160px;min-width:0;max-width:480px}
+.launch>.topNote .launchActions{margin-inline-start:auto;flex-wrap:wrap;max-width:100%}
+.launchActions .switch{flex-wrap:wrap}
+.launchActions .switch button{white-space:normal;min-height:32px;flex:1 1 auto}
+.previewHint{max-width:var(--usable);margin:0 auto 12px;font-size:.85rem;text-align:center}
+.launcher-page .roundbar>.wrap{flex-wrap:wrap;gap:4px 12px}
+.launcher-page #roundSelect{max-width:100%;flex:1 1 140px;min-width:0}
+#roundProgress{margin-inline-start:auto;min-width:0}
+#roundProgress div{white-space:normal}
+#roundProgress progress{width:100%;display:block;margin-top:3px}
+@media(min-width:1000px){
+ .launcher-page .page-toolbar .roundbar{flex:1;min-width:0;background:transparent;border:0}
+ .launcher-page .roundbar>.wrap{width:100%}
+ .launcher-page #roundSelect{max-width:340px}
+}
+@media(max-width:999px){
+ .launcher-page .page-toolbar{flex-wrap:wrap;gap:4px 8px}
+ .page-toolbar .roundbar{order:3;flex-basis:100%;border:0;background:transparent}
+ .page-toolbar .roundbar>.wrap{width:100%;padding:0}
+ .page-toolbar #roundProgress{flex:1 1 auto}
+ .launcher-page #resume{display:block;max-width:46%}
+}
+@media(max-width:640px){
+ .launch>.topNote .searchBar{flex-basis:120px}
+ .launch>.topNote .launchActions{justify-content:center;flex:1 1 auto}
+ .launch>.topNote #status{max-width:100%}
+ .familyTools .personalTab span{white-space:normal;max-width:5em}
+}
+.launcher-page .page-toolbar .roundbar{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.launcher-page #roundSelect,.launch>.topNote :is(#search,#status){min-height:1.9em}
+.launch>.topNote .searchBar{height:auto;min-height:34px}
+.familyTools .familyList .familyBtn span{white-space:normal;overflow-wrap:anywhere}

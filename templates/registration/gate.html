@@ -9,6 +9,7 @@
   <link rel="preload" as="font" href="{% static 'app/Regular.woff' %}" type="font/woff" crossorigin>
   <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">
   <script src="{% static 'accounts/theme.js' %}"></script>
+  <script defer src="/static/app/validation.js"></script>
   <script defer src="{% static 'accounts/accounts.js' %}"></script>
   {% if user.is_authenticated %}{% include 'navigation_assets.html' %}{% endif %}
 </head>
