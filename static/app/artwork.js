@@ -101,7 +101,7 @@ function openScene(c,frozen,apply,start){
  const origin=edited?edited.view:c.artworkId?(frozen?.record||a.sheets.naht[slot]).view:a.view;
  return Naht.open({source:sceneSource(c,frozen),url:edited?edited.model:c.artworkId?packURL(c,'model',frozen):a.orbit,
    compressed:!edited&&!c.artworkId,origin,start:start||frozen?.view,dark:prefs.dark,save:boot.savedViews,apply,
-   current:boot.group?72:sz,label:boot.group?'تطبيق على العنصر':'تطبيق على البطاقة'})
+   current:boot.group?72:sz,label:boot.group?'تطبيق على العنصر':'استخدام هذه الزاوية'})
 }
 // Share in-flight requests in this account's page. Never cache a rejected render.
 const sceneJobs=new Map(),sceneQueue=[];

@@ -24,15 +24,26 @@ function votePage(){
  </section>
  <div id="side"><aside class="box" id="panel" aria-label="بطاقة التصويت">
  <div class="panelHead row between"><h2>بطاقة التصويت</h2><button data-do="zoom" class="iconBtn" aria-label="تكبير الرمز" title="تكبير الرمز">${ui('expand')}</button></div>
- <div id="preview"></div><div id="stars"></div>
+ <div class="ballotBody"><div id="preview" aria-live="polite"></div><div id="stars"></div>
  <details id="extra" ${draft.note?'open':''}><summary>حسابي وملاحظاتي <span class="muted">اختياري</span>${ui('down')}</summary>
  <label>اسم المصوّت<input id="name" readonly autocomplete="off" maxlength="60" placeholder="الاسم" value="${E(draft.voter)}"></label>
  <label>ملاحظاتك<textarea rows="2" id="note" ${locked?"readonly":""} maxlength="1000" placeholder="ما الذي تقترح تغييره؟">${E(draft.note)}</textarea></label></details>
- <p class="draftNote" id="draftState" role="status">${locked?"قراءة فقط":!isOpen?"معاينة":unfinished(activeId)?"تتابع مسوّدة خاصة لم تدخل في النتائج":"تُحفظ المسودة تلقائيًا"}</p><button ${!isOpen?"hidden":""} class="primary wide save" data-do="save">${ui('save')}حفظ والعودة للتطبيقات</button>
- <button class="text wide cancel" data-do="home">${isOpen?"العودة وتركها مسودة":"العودة للتطبيقات"}</button>${isOpen?`<button class="text wide dangerText" data-do="discard">تجاهل المسودة</button>`:""}</aside></div></div>
+ <button class="text wide cancel" data-do="home">${isOpen?"العودة وتركها مسودة":"العودة للتطبيقات"}</button>${isOpen?`<button class="text wide dangerText" data-do="discard">تجاهل المسودة</button>`:""}</div>
+ <footer class="ballotFooter"><p class="draftNote" id="draftState" role="status">${locked?"قراءة فقط":!isOpen?"معاينة":unfinished(activeId)?"تتابع مسوّدة خاصة لم تدخل في النتائج":saved(activeId)?"تصويت محفوظ · التعديلات مسودة خاصة":"تُحفظ التعديلات كمسودة خاصة"}</p><button ${!isOpen?"hidden":""} class="primary wide save" data-do="save">${ui('save')}حفظ التصويت والعودة</button></footer></aside></div></div>
  <div class="mobileBar" id="mobile"></div></div>`;
- paintVote(true)
+ paintVote(true);fitBallot()
 }
+function fitBallot(){
+ const side=$('side');
+ if(!side)return;
+ const viewport=window.visualViewport;
+ const height=viewport?.height||innerHeight;
+ document.documentElement.style.setProperty('--ballot-height',height+'px');
+ side.style.setProperty('--panel-top',Math.max(14,side.getBoundingClientRect().top-(viewport?.offsetTop||0))+'px')
+}
+window.addEventListener('scroll',fitBallot,{passive:true});
+window.addEventListener('resize',fitBallot);
+window.visualViewport?.addEventListener('resize',fitBallot);
 function styleChoice(k){return withStyle(look(),k,autoPalette)}
 function strips(){
  const c=look();
@@ -62,13 +73,13 @@ function voteCards(){
  main.querySelector('.sectionTitle').hidden=!!native;
  if(native){
   const base=c.kind==='native'?c:original(activeId,c.style);
-  $('cards').innerHTML=`<article class="box concept"><button class="graphic originalMark" data-do="ref" data-val="${c.style}" aria-pressed="${c.kind==='native'}">${check()}${mark(base)}<span class="graphicLabel">${designName(base)}</span><span class="scoreHint" data-score="${base.artworkId}">${smallScore('icon',base.artworkId)}</span></button></article>`;
+  $('cards').innerHTML=`<article class="box concept nativeChoice"><button class="graphic originalMark" aria-label="اختيار الأصل · ${designName(base)}" data-do="ref" data-val="${c.style}" aria-pressed="${c.kind==='native'}">${check()}${mark(base)}<span class="graphicLabel">${designName(base)}</span><span class="scoreHint" data-score="${base.artworkId}">${smallScore('icon',base.artworkId)}</span></button><div><b>أصل النمط · ${styleNames[c.style]}</b><p>${styles[c.style][1]}</p><small>${c.kind==='native'?'محدّد الآن':'اختر الرسم لتقييم الأصل'}</small></div></article>`;
   return
  }
  $('cards').innerHTML=currentApp().ideas.map(([title,desc],j)=>{
   const i=j+1;
   return `<article class="box concept ${i===c.idea?'current':''}" data-idea="${i}">
-  <button data-do="idea" data-val="${i}" class="ideaHead" aria-pressed="${i===c.idea}"><span class="code">${num(String(i).padStart(2,'0'))}</span><strong>${title}</strong><span class="scoreHint" data-score="idea-${i}">${smallScore('idea','idea-'+i)}</span></button>
+  <button data-do="idea" data-val="${i}" class="ideaHead" aria-label="تصفّح رسوم ${title}"><span class="code">${num(String(i).padStart(2,'0'))}</span><strong>${title}</strong><span class="scoreHint" data-score="idea-${i}">${smallScore('idea','idea-'+i)}</span></button>
   <p>${desc}</p><div class="pair">${currentApp().ideas[j].slice(2).map((_,v)=>{
    if(!styleAllows(currentApp(),c.style,i,v))return '';
    if(i===1&&v===0&&hideOfficial(currentApp()))return '';
@@ -91,7 +102,12 @@ function preview(){
  <div class="sizes">${[24,32,48,70,120].map(n=>`<button data-do="size" data-val="${n}" aria-pressed="${n===sz}">${n===120?'كبير':n}</button>`).join('')}</div>
  ${boot.editor?'<button class="text" data-do="editIcon">تحرير نسخة</button>':''}
  ${(boot.savedViews||boot.angleVoting)&&hasScene(c)?'<button class="text" data-do="view">ضبط الزاوية</button>':''}
- <div class="sourceNote">${note} <button class="text" data-do="locate">موضعه ${ui('down')}</button></div>`;
+ <div class="candidate">
+ <strong>تقيّم الآن · ${designName(c)}</strong>
+ <span>${c.ref?'أصل النمط':ideaName(c)} · ${styleNames[c.style]} · ${palName(c)}</span>
+ <small>${note}${draft.viewVote?' · '+directionLabel(draft.viewVote.view):''}</small>
+ ${!runoff&&c.kind&&artTab!==c.kind?`<p>${c.kind==='native'?'تتصفّح البدائل. ما يزال أصل النمط محددًا':'تتصفّح الأصل. ما يزال البديل محددًا'}</p>`:''}
+ <button class="text" data-do="locate">انتقل إلى اختياري ${ui('down')}</button></div>`;
  paint($('preview'))
 }
 function ratePanel(){
@@ -106,7 +122,7 @@ function ratePanel(){
   return `<div class="rate"><div class="rateLabel" title="${labels[k]}"><b>${names[k]}</b><span>${d[k]}</span></div><div class="stars" role="group" aria-label="${labels[k]}">${[1,2,3,4,5].map(n=>`<button class="star ${n<=d.scores[k]?'on':''}" data-do="star" data-key="${k}" data-val="${n}" aria-pressed="${d.scores[k]===n}" aria-label="${names[k]}، ${num(n)} من ٥" title="${num(n)} من ٥">${star}</button>`).join('')}</div></div>`
  }).join('');
  if(draft.viewVote&&angleEligible(selection)&&isOpen)$('stars').insertAdjacentHTML('beforeend','<button class="text" data-do="clearAngle">إزالة اختيار الاتجاه</button>');
- $('mobile').innerHTML=`<button class="mobileSelect" data-do="sheet">${mark(selection,'',null,draft.viewVote?.view)}<span>${d.icon}<small>تقييم ${num(active.filter(k=>d.scores[k]).length)} من ${num(active.length)}</small></span></button><button class="primary" data-do="sheet">${ui('vote')}التقييم والحفظ</button>`;
+ $('mobile').innerHTML=`<button class="mobileSelect" data-do="sheet">${mark(selection,'',null,draft.viewVote?.view)}<span>تقيّم الآن · ${d.icon}<small>تقييم ${num(active.filter(k=>d.scores[k]).length)} من ${num(active.length)}</small></span></button><button class="primary" data-do="sheet">${ui('vote')}التقييم والحفظ</button>`;
  paint($('mobile'))
 }
 function rate(k,n,el){
@@ -211,7 +227,7 @@ function pick(i,v,explicit=false){
  changed();
  for(const card of query('.concept')){
   const current=+card.dataset.idea===i;
-  card.classList.toggle('current',current);card.querySelector('.ideaHead').setAttribute('aria-pressed',current);
+  card.classList.toggle('current',current);
   for(const opt of query('.graphic',card))opt.setAttribute('aria-pressed',current&&+opt.dataset.v===v)
  }
  strips();preview();ratePanel();paint(main)

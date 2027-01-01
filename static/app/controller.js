@@ -3,7 +3,7 @@ document.addEventListener('click',e=>{
  const v=b.dataset.val,task=b.dataset.do;
  if(runoff&&['style','palette','ref','idea','icon','defaults','swap','references'].includes(task))return;
  if(locked&&route==='vote'&&['star','save','discard'].includes(task)){notify('أُغلقت الجولة. التقييم للقراءة فقط.');return}
- if(locked&&['style','palette','ref','idea','icon','defaults','swap','finalist'].includes(task))statusNote('معاينة فقط · لن تتغيّر النتيجة')
+ if(locked&&['style','palette','ref','icon','defaults','swap','finalist'].includes(task))statusNote('معاينة فقط · لن تتغيّر النتيجة')
  switch(task){
   case 'artTab':if(!runoff){artTab=v;paintVote()}break;
   case 'editIcon':canLeave(()=>openEditor(true));break;
@@ -55,7 +55,12 @@ document.addEventListener('click',e=>{
    prefs.original=task==='original';persist();home(false,true);break;
   case 'icon':
    pick(+v,+b.dataset.v,true);break;
-  case 'idea':pick(+v,selection.idea===+v?selection.variant:firstVariant(currentApp(),selection.style,+v));break;
+  case 'idea':{
+   const first=b.closest('article').querySelector('[data-do=icon]');
+   if(first){first.focus({preventScroll:true});first.scrollIntoView({block:'nearest'})}
+   else notify('لا تتوفر رسوم لهذه الفكرة في النمط الحالي.');
+   break
+  }
   case 'analysis':reading=!reading;$('analysis').hidden=!reading;b.setAttribute('aria-expanded',reading);break;
   case 'star':rate(b.dataset.key,+v,b);break;
   case 'size':sz=+v;preview();break;
