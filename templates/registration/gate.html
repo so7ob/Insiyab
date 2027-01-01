@@ -7,9 +7,9 @@
   <meta name="referrer" content="same-origin">
   <title>{% block title %}حسابي{% endblock %} · انسياب</title>
   <link rel="preload" as="font" href="{% static 'app/Regular.woff' %}" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">
+  <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}?v=46">
   {% include 'identity.html' %}
-  <script defer src="/static/app/validation.js"></script>
+  <script defer src="/static/app/validation.js?v=46"></script>
   <script defer src="{% static 'accounts/accounts.js' %}"></script>
   {% if user.is_authenticated %}{% include 'navigation_assets.html' %}{% endif %}
 </head>
