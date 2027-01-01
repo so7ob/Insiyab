@@ -20,6 +20,8 @@ def section(request):
         return "users"
     if route == "invitations":
         return "invitations"
+    if route in ("editor", "editor_review"):
+        return route
     if route == "home":
         return "home"
     return "profile"
@@ -34,7 +36,8 @@ def navigation(context, launcher=False):
     else:
         # Recheck access on every page. A previously selected round may now be hidden.
         visible = rounds(user).only("visibility", "status")
-        selected = request.session.get("sidebar_round")
+        editor_round = context.get("editor", {}).get("scope", {}).get("round")
+        selected = editor_round or request.session.get("sidebar_round")
         current = (visible.filter(pk=selected).first() if selected else None) or default_round(visible)
 
     home = reverse("home")
@@ -56,7 +59,7 @@ def navigation(context, launcher=False):
                   ("invitations", "الدعوات", reverse("invitations"))]
     active = section(request)
     title = next((label for key, label, url in links if key == active), "حسابي")
-    return {"user": user, "links": links, "active": active, "title": title,
+    return {"user": user, "home": home, "links": links, "active": active, "title": title,
             "launcher": launcher, "csrf_token": context["csrf_token"]}
 
 

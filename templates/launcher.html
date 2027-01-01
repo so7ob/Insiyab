@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light">
-<title>انسياب · {{ rr.title }}</title><link rel="icon" href="data:,">
+<title>انسياب · {{ rr.title }}</title>{% include 'identity.html' %}
 <link rel="stylesheet" href="/static/styles/base.css">
 <link rel="stylesheet" href="/static/styles/style.css">
 <link rel="stylesheet" href="/static/styles/final.css">
@@ -11,7 +11,7 @@
 <noscript>فعّل JavaScript لعرض الرموز والتصويت.</noscript>
 {% load navigation %}{% navigation launcher=True %}
 <section class="roundbar"><div class="wrap"><select id="roundSelect" title="اختيار الجولة" aria-label="اختيار الجولة">{% for r in rounds %}<option value="{{r.pk}}" {% if rr.pk == r.pk %}selected{% endif %}>{{r.title}} · {{r.get_status_display}}</option>{% endfor %}</select>
-{% if rr.shortlist %}<b>تصفية</b>{% endif %}<span id="resume"></span>
+{% if rr.shortlist %}<b>تصفية</b>{% endif %}<span id="resume"></span><div id="roundProgress" class="progressBox" role="status"></div>
 </div></section>
 <div id="storageMsg" class="info" hidden>تعذّر تذكّر إعدادات العرض في هذا المتصفح.</div>
 {% if rr.status == 'draft' %}<div class="info">معاينة خاصة بالمدير. يفتح الحفظ عند بدء التصويت.</div>{% elif rr.status == 'closed' %}<div class="info">أُغلقت هذه الجولة. اختياراتك للقراءة فقط.</div>{% endif %}
@@ -21,10 +21,10 @@
 {% include 'artwork_scripts.html' %}
 <script src="/static/app/collections.js?v=45"></script>
 <script src="/static/app/personal.js?v=45"></script>
-<script src="/static/app/shell.js?v=45"></script>
+<script src="/static/app/shell.js?v=ux2"></script>
 <script src="/static/app/directions.js"></script>
-<script src="/static/app/ballot.js?v=45"></script>
+<script src="/static/app/ballot.js?v=ux2"></script>
 <script src="/static/app/results.js?v=45"></script>
 <script src="/static/app/comparison.js?v=45"></script>
-<script src="/static/app/controller.js?v=45"></script>
+<script src="/static/app/controller.js?v=ux2"></script>
 </body></html>

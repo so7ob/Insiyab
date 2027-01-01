@@ -399,3 +399,14 @@ document.querySelector('[data-art-tabs]')?.addEventListener('click', event => {
   }
   document.documentElement.dispatchEvent(new Event('art-tab'));
 });
+
+const invalidFields=document.querySelectorAll('.st [aria-invalid=true]');
+for(const field of invalidFields){
+ const error=field.closest('.st-field')?.querySelector('.errorlist');
+ if(error){
+  error.id ||= field.id+'_error';
+  field.setAttribute('aria-describedby',error.id);
+  error.setAttribute('role','alert')
+ }
+}
+invalidFields[0]?.focus();

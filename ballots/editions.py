@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import Resolver404, resolve, reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
@@ -221,4 +222,13 @@ def history(request, key):
     text = f"{action} · {style['name']} · {head.number}"
     DesignEvent.objects.create(actor=request.user, action=text)
     messages.success(request, text)
+    target = request.POST.get("return_to")
+    if target and op == "start":
+        try:
+            route = resolve(target)
+        except Resolver404:
+            route = None
+        if (route and route.url_name in {"studio_app", "studio_icon_version"}
+                and route.kwargs.get("key") == key and route.kwargs.get("rid") == "work"):
+            return redirect(reverse(route.url_name, kwargs=route.captured_kwargs))
     return redirect("edition_history", key)

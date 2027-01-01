@@ -18,7 +18,7 @@
       {% if edition.state == 'draft' %}<a class="btn" href="{% url 'studio_style_edit' rr.pk k %}">تحرير</a>
       {% elif edition.state == 'approved' %}<a class="btn primary" href="{% url 'edition_history' k %}">مراجعة ونشر</a>
       {% else %}<form method="post" action="{% url 'edition_history' k %}">{% include 'studio/hidden.html' %}<button class="btn primary" name="operation" value="start">إنشاء إصدار</button></form>{% endif %}
-      <a class="btn" href="{% url 'studio_style' rr.pk k %}">الأيقونات</a>
+      <a class="btn" href="{% url 'studio_style' rr.pk k %}" aria-label="الأيقونات · {{ s.name }}">الأيقونات</a>
       {% if not s.colors %}<a class="btn" href="{% url 'studio_style_new' rr.pk %}?source={{ s.engine }}">اشتقاق نمط</a>{% endif %}
     </div>
     {% if s.colors %}

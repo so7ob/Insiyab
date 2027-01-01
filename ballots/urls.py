@@ -8,6 +8,7 @@ urlpatterns = [
     path("editor/review/", editor.review.review, name="editor_review"),
     path("editor/review/<int:rid>/<str:role>/", editor.review_media, name="review_media"),
     path("editor/api/", editor.api, name="editor_api"),
+    path("editor/draft/<int:pk>/", editor.draft_preview, name="draft_preview"),
     path("editor/media/<int:rid>/<str:role>/", editor.media, name="editor_media"),
     path("views/", views_api, name="saved_views"),
     path("collections/", collections.listing, name="collections"),
