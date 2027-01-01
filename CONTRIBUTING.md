@@ -19,6 +19,8 @@ git switch --no-track -c feature/example origin/develop
 
 ## بناء الإصدار
 
+افحص حزم Git المستقلة عبر `python3 artwork/verify.py` ثم `python manage.py import_artwork_packs artwork/packs --verify-only`. يغطي `artwork/SHA256SUMS` المكتبة وفهرسها، ويستبعدهما أرشيف Debian.
+
 بعد مراجعة الملفات وإضافتها بالاسم إلى فهرس Git شغّل `python3 scripts/release.py --refresh` ثم راجع `git diff -- SHA256SUMS` وأضف الملف إلى التزام الإصدار. يعتمد البناء على الملفات المتتبعة في مسارات الحزمة المحددة، ويستبعد إعدادات Git وCI. تحقق من أن فحص البصمات ينجح على الفرع قبل دمجه.
 
 من جذر المستودع النظيف بعد التحقق من main نفّذ `python3 scripts/release.py --output ../Insiyab-V4.5.0-Debian12.zip`. يرفض البرنامج الكتابة فوق حزمة موجودة أو البناء ببصمات قديمة. فكّ النسخة في مختبر منفصل وافحص `sha256sum --check --strict --quiet SHA256SUMS` وصلاحيات التشغيل. كرر اختبارات المصدر واختبر الترقية من الحزمة المنشورة السابقة. سجّل بصمة الأرشيف النهائية خارج الحزمة.
