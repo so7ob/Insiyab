@@ -1,0 +1,3854 @@
+{
+  "schema": "insiyab.artwork-library/1",
+  "manifestSetSha256": "71fd5e9a9671f699db1dfc23f92e1c06221df918498ce2ca8808131d7df05304",
+  "packs": [
+    {
+      "key": "accounting",
+      "revision": "R01",
+      "path": "packs/accounting-R01.zip",
+      "bytes": 5063310,
+      "sha256": "bc72f2168c08799c2a7a0585ed6f29272d7f853f618feea596aa051168859877",
+      "manifestSha256": "2bb6b34a3e956fadddd7580b319e7a6fe1caf79f61372a457f8d5dcb12a673a0",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "ai",
+      "revision": "R01",
+      "path": "packs/ai-R01.zip",
+      "bytes": 6640410,
+      "sha256": "6f3a2aaff0e41af2abb1afc8a7afcd8448528c1776b879ce590c3f0702359087",
+      "manifestSha256": "dd6dcbeb8a6a18d199ceba88b8b8f2503b48b6922775a7c3dd8cd08088bb06cf",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "appointments",
+      "revision": "R01",
+      "path": "packs/appointments-R01.zip",
+      "bytes": 8694722,
+      "sha256": "b38ca5c9821c7f8724b376788f180bf852b0f58a37bddc48a32dfc2e50eb202c",
+      "manifestSha256": "f745e586e785f6d3b0633077953c7219c63575504ab4dd3723ca00e9266eede0",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "appraisals",
+      "revision": "R01",
+      "path": "packs/appraisals-R01.zip",
+      "bytes": 4808380,
+      "sha256": "0ce15bdf7992524db5c4937bd66e6285c8d26b72e29fbcfc31c64a06c43005d7",
+      "manifestSha256": "6cb259b2bdc4b0d994f3419ff5070f2dd9e052eac1bdbfa30bc75e6e951bcb68",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "approvals",
+      "revision": "R01",
+      "path": "packs/approvals-R01.zip",
+      "bytes": 5437295,
+      "sha256": "209730ae0a2263d54ace6984db750dc2bdd8f20bc8cf5938f9b390e9943df9fe",
+      "manifestSha256": "b67df9984121ff6ad067961599d1baa72a9199e5e070ab42926713e58a8c38e8",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "apps",
+      "revision": "R01",
+      "path": "packs/apps-R01.zip",
+      "bytes": 4698787,
+      "sha256": "799f8f167256d0ce3aa91182dafbe4b6fefe2c348e757c9d1fe722e7b78c59d3",
+      "manifestSha256": "83418d5bcdfa8fea4391d53861a367c6c5a3b334b30f10dbe86bf350354f535a",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "attendance",
+      "revision": "R01",
+      "path": "packs/attendance-R01.zip",
+      "bytes": 5490670,
+      "sha256": "5a508936d81a18805f20ca6d1ac5d923aba84e022525eac8daef6cd5dfd4785e",
+      "manifestSha256": "f45fc3c4c6241d27919d59b778915d7a2a02818827e3c81a727ed2f350c4eab7",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "barcode",
+      "revision": "R01",
+      "path": "packs/barcode-R01.zip",
+      "bytes": 4935934,
+      "sha256": "1f174b4de6b4d64c4d84bb6ce817c8137225da8ba9da78ab2e46f4c9b4707608",
+      "manifestSha256": "103caff52bf6cd38d64405b99ad5325edfebc452d38c6024dce63449390892db",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "blog",
+      "revision": "R01",
+      "path": "packs/blog-R01.zip",
+      "bytes": 5025321,
+      "sha256": "30f59d0d262e854715ee436d4774f1a57f76f52dc07c91774c4cb33b8775f5e8",
+      "manifestSha256": "bc12202da86319e5f6d2eb24fa41fe4e9365ed852916060f0e460459f4503bf7",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "calendar",
+      "revision": "R01",
+      "path": "packs/calendar-R01.zip",
+      "bytes": 7403712,
+      "sha256": "f213b627077cb1758d64f29803ebeb93db59d3ea167edb0581a418115240c0ee",
+      "manifestSha256": "4a5975ae18e5b7b7329e3fc87dc6e9bed969dc5270d240c77d7e14dd1bab4a34",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "consolidation",
+      "revision": "R01",
+      "path": "packs/consolidation-R01.zip",
+      "bytes": 5603357,
+      "sha256": "78bc3290887b484f32ef760e3388a3f65f0a1bc054e3169d7245eeb570ed1416",
+      "manifestSha256": "c40fcb9f4b3fe299ed4307894318f5d2b2f24c29dfc0fe4f8454fe95f573df21",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "contacts",
+      "revision": "R01",
+      "path": "packs/contacts-R01.zip",
+      "bytes": 6018736,
+      "sha256": "41308509f7cf2ea5bd2897a72a5ed5fafa51bf7c6532763a7cadba1e718f4994",
+      "manifestSha256": "4b6b4716a7e7ab88d765d0cf98e090f973b32e0a3b2b9d68c499f22930d7c0eb",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "crm",
+      "revision": "R01",
+      "path": "packs/crm-R01.zip",
+      "bytes": 5782481,
+      "sha256": "25b14d5f89a4547d3342435018d3525c736fe7634a9caa74237f16a2931ab2f2",
+      "manifestSha256": "25b142ac90d38a56305a8cc27529f5817a8f7d4a2a2c24bd571c17b5999703ee",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "dashboards",
+      "revision": "R01",
+      "path": "packs/dashboards-R01.zip",
+      "bytes": 5822987,
+      "sha256": "be68af420f394b521450cc5188790cba9e2347d6895df07d57c0ce1b70816445",
+      "manifestSha256": "cd82193779549e740936658355e5bec32cb253b50446fcfe4f83bfabc35cb10e",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "data-cleaning",
+      "revision": "R01",
+      "path": "packs/data-cleaning-R01.zip",
+      "bytes": 4666455,
+      "sha256": "f88b8abad5b968cd08897f4c6b53eadee303959231fb6bc656ca0606ce2efe2c",
+      "manifestSha256": "e6dde5ad89398072dfaca3133eff48b36ed028c43436609ab0ec10347e9f893e",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "database",
+      "revision": "R01",
+      "path": "packs/database-R01.zip",
+      "bytes": 5520754,
+      "sha256": "0ba405d1e79bd5621f1e57f6d8879d315b9e2dc40063f3ae665b53d3bce10a0b",
+      "manifestSha256": "5d94526e4f5ba7915bcfac0554464bdaa3766d525ae11ad021e437d7db1ebd0b",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "discuss",
+      "revision": "R01",
+      "path": "packs/discuss-R01.zip",
+      "bytes": 4934438,
+      "sha256": "0f5f42ecbeb5dd70f1381ef3e869d2eb580987fe6ce73e61726b87bee47cc362",
+      "manifestSha256": "0464b02221a1ceb6b0a339c55376195b79092dd82587d4c81926cf34602e3e9f",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "documents",
+      "revision": "R01",
+      "path": "packs/documents-R01.zip",
+      "bytes": 4391694,
+      "sha256": "d35f31ebdc21ab0b85b257a5e2a60fa0daa09495624ff573b120c69a8fdf9e62",
+      "manifestSha256": "6dc27489d67de78a841a1eec929f9a298927bee6ef19c2ca98d34c7a0ff6ec0a",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "ecommerce",
+      "revision": "R01",
+      "path": "packs/ecommerce-R01.zip",
+      "bytes": 6146853,
+      "sha256": "0949b972d8c2c4377cb1bb233bd0911a1669dd9b43a585576d8e1b603fdb2832",
+      "manifestSha256": "ac7c393fef21b0f4461ab432b9564f1162587b7af187a8b7c9f6d178bfbb9967",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "elearning",
+      "revision": "R01",
+      "path": "packs/elearning-R01.zip",
+      "bytes": 5366567,
+      "sha256": "48543e2e3b9764615b9c6ad871b2fcf8b671e0bc9f91661a97ba5f332140e3c5",
+      "manifestSha256": "5eddc25bd2f2faa4f0a91e23865fd773258307e5fa7d0e209272abae791f3f49",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "email-marketing",
+      "revision": "R01",
+      "path": "packs/email-marketing-R01.zip",
+      "bytes": 4450119,
+      "sha256": "9e7f25b77ac121c5da1b045ead53d264e891bf1634cd0fde878c9cb759ee2d4f",
+      "manifestSha256": "ab31a2839fd768e98c052f5fdb42a5ff2ba583fd167f8888d97d0b959d253daf",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "employees",
+      "revision": "R01",
+      "path": "packs/employees-R01.zip",
+      "bytes": 5297805,
+      "sha256": "5ff046a8b75c4ca7af6cd2db9a6032b6d555c60aa54a20aa9659e9df3e61f9e6",
+      "manifestSha256": "577a5965b3c819a3797af4ac6d0f31a59e1c64834f9ecc4784ef5315862e52ae",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "equity",
+      "revision": "R01",
+      "path": "packs/equity-R01.zip",
+      "bytes": 5633271,
+      "sha256": "554506b6b6560d7d21e52e9d2db9b4ee661f2b75cabbc4df4407f99c6e45ed02",
+      "manifestSha256": "80da893ff9a168078afe6459ac87044c35045425a475b0eb7f5fd609fe16ef13",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "esg",
+      "revision": "R01",
+      "path": "packs/esg-R01.zip",
+      "bytes": 4945464,
+      "sha256": "4846afa761f1b25a10a0024fae10362ee786679bacda407935353b39c0179990",
+      "manifestSha256": "53db97e6f7145c9558496a730583d36c87fa647914166386f2fb989f302c1405",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "events",
+      "revision": "R01",
+      "path": "packs/events-R01.zip",
+      "bytes": 4664527,
+      "sha256": "dcef364ad2a76e8bd223babbfb87975c4222f444b8f26c93417835e5176e1908",
+      "manifestSha256": "f0006706d4d5fa92440e11482e509b85db499579e42949482f391f08908ec461",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "expenses",
+      "revision": "R01",
+      "path": "packs/expenses-R01.zip",
+      "bytes": 5147743,
+      "sha256": "e5ade489c57d4b916b93119b144499397c7e84dcaf7edfacf084fbeddfadd2c7",
+      "manifestSha256": "054b273ab9a54bc83973c6b23cd4863cafa7dfe158768c7c67509e392656ff40",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "field-service",
+      "revision": "R01",
+      "path": "packs/field-service-R01.zip",
+      "bytes": 6104967,
+      "sha256": "dc296b560a6ade6cfc1f4e070de0245107dc68661e640c20110c28b4e547d761",
+      "manifestSha256": "8ee3bf04b7c27b32d54e679d8925fba4f150bc4e961c3a27219d39fe5168a5e1",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "fleet",
+      "revision": "R01",
+      "path": "packs/fleet-R01.zip",
+      "bytes": 6195555,
+      "sha256": "9dee0c918d32414a5ca4e17b77da1de66cad39116c0104d60f606ed03633d59b",
+      "manifestSha256": "3216607a1884bcafad7ec43be704b8663d6758141164e6f169e40fbcd191d8d6",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "forum",
+      "revision": "R01",
+      "path": "packs/forum-R01.zip",
+      "bytes": 5367032,
+      "sha256": "0ae22643813b28de9ed78e4ee7926e5fbbe8c1e9331b15079c66b66320432391",
+      "manifestSha256": "20b8ae587254a28e97d66fcc702fe2220dc1b24a50aeb72b8fac257b819ea204",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "frontdesk",
+      "revision": "R01",
+      "path": "packs/frontdesk-R01.zip",
+      "bytes": 5216606,
+      "sha256": "2d876ce64c7a51e07810f20c7cfa7507adf768bb38bc77d1df946ce001744b7a",
+      "manifestSha256": "159b27bc0cad346ca6388212b51ec770f8b14ff98654d4336572e18b9ef3e942",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "helpdesk",
+      "revision": "R01",
+      "path": "packs/helpdesk-R01.zip",
+      "bytes": 5190860,
+      "sha256": "83158f10dbf2fd2134893095b96f499a7ef468c7578d550f51392e3546ca69bc",
+      "manifestSha256": "79cb4d868e452c5a1dd287139186d5f127c708e44689eb646b59151baa7e4c50",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "inventory",
+      "revision": "R01",
+      "path": "packs/inventory-R01.zip",
+      "bytes": 4519640,
+      "sha256": "4cc2d1b1e26c8768ec55bc7fd232f800c4f0776b6fac6a3cebaa1676ba79ee40",
+      "manifestSha256": "83ae0b12b0f40bc923607dc348f32f0cc3345b6be41cae21503fe6b4ced21756",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "invoicing",
+      "revision": "R01",
+      "path": "packs/invoicing-R01.zip",
+      "bytes": 5206290,
+      "sha256": "f596b99509b4fde97fab61c58f114581e58305886a3ee2446ad67587ace3cadf",
+      "manifestSha256": "d2be762ebe9eae755ed325b3adabad4b2c44b2607a855a5a19424d5d5250a496",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "iot",
+      "revision": "R01",
+      "path": "packs/iot-R01.zip",
+      "bytes": 5819207,
+      "sha256": "a574945964f2ac7318ccdcf5701695731222ccc1a3fb27c5d6bae403d3cbed17",
+      "manifestSha256": "5f21e9a4964c7703aa6e8ff4a7218993d6882de72047344509b5c8beeabe406f",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "kitchen-display",
+      "revision": "R01",
+      "path": "packs/kitchen-display-R01.zip",
+      "bytes": 6936445,
+      "sha256": "203bf147b0d235ebcc582dcea90ebb30608c1f9f1bca9890d5b452b6f55d8578",
+      "manifestSha256": "20ea4c34d10f7101be1cafd66b17debb7cfa44283e27e0d6567ba6756b3ff6de",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "knowledge",
+      "revision": "R01",
+      "path": "packs/knowledge-R01.zip",
+      "bytes": 6314703,
+      "sha256": "d2cfa5748650a793ba99c02f8027bce5c2245682197fdca23ccbc22076cad7ca",
+      "manifestSha256": "60b0235eadfa45d53a8755a75a540debdd70a7594f4c17a13a0b5d9a249f3b3c",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "live-chat",
+      "revision": "R01",
+      "path": "packs/live-chat-R01.zip",
+      "bytes": 4712429,
+      "sha256": "d64fb078565bf70ca53947add8b402f0f3715125a76307b284e54c582b32f563",
+      "manifestSha256": "67e36d265f0e8fb6567681ca9d5b4c53e441530a8796389d7f0a6c122050e389",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "lunch",
+      "revision": "R01",
+      "path": "packs/lunch-R01.zip",
+      "bytes": 6272830,
+      "sha256": "d9bf22ea204ff94c07aeb251dbeacb6b63fbeece1799d28eda20d54ed1ff6843",
+      "manifestSha256": "e88ecac3773bc544464e7190f6da35235fd664d2d17b0f32658ea42304c180b8",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "maintenance",
+      "revision": "R01",
+      "path": "packs/maintenance-R01.zip",
+      "bytes": 5729075,
+      "sha256": "1a51265e3ca7b35fdd6ad7513f690855fa891c1c732c54a690f865a40de3fb7c",
+      "manifestSha256": "85f1076bac4b8c02c2908bfdad8dc925ab2afdd3ce4f5a1f863a7f234435a737",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "manufacturing",
+      "revision": "R01",
+      "path": "packs/manufacturing-R01.zip",
+      "bytes": 5297239,
+      "sha256": "651414091f41d85154055d5a6a0dd5a32c680faab291f08093e0e1d50dc3f8e7",
+      "manifestSha256": "f8004c5e5b032cdf4f565606bbbb11ac17bd0cce53f510c10ba833fe55b77f88",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "marketing-automation",
+      "revision": "R01",
+      "path": "packs/marketing-automation-R01.zip",
+      "bytes": 5138672,
+      "sha256": "1a16e3c19786f87dd39a7126d4ceb7ab5ab20ff113cd23c7e59125c3d416176d",
+      "manifestSha256": "7000701a78b7cc5303b90e01da51a6ca6050ef2914f05c1cf99f200d64f25f49",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "marketing-card",
+      "revision": "R01",
+      "path": "packs/marketing-card-R01.zip",
+      "bytes": 4921840,
+      "sha256": "e4595b2bdd7c7af43636bf1f8d1058b53857e225a617069ed06d1bb630c8d004",
+      "manifestSha256": "0c56c99756ebaba796739d60b94832851a3c02fedc7983bd3041f3a58c803808",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "meeting-rooms",
+      "revision": "R03",
+      "path": "packs/meeting-rooms-R03.zip",
+      "bytes": 6916314,
+      "sha256": "b1b747a1b4f9b975890aa9d9c7bff523cf114ae1c84747675e6543877505df42",
+      "manifestSha256": "928dc41380907ff2d795ef4b5abff393bddd460928699ec88b17caa09d0de3ae",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R03": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "members",
+      "revision": "R01",
+      "path": "packs/members-R01.zip",
+      "bytes": 5861307,
+      "sha256": "42ef996ee1c59f9625f324d12997008b2aa4b5324f0ed867429a3945dcd9a72b",
+      "manifestSha256": "52f4b76a9f0e97052567fe040ed5e6821ece17454c8d76d434f4e07ecab7ed50",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "notes",
+      "revision": "R01",
+      "path": "packs/notes-R01.zip",
+      "bytes": 4647294,
+      "sha256": "d6a74c927ea0fcde55ff5dc3f89f78452d378bfcad0082eb5b67bb687a54e255",
+      "manifestSha256": "547dbd29e6cfb16afc78c03e9219aa901ad277c9b8b6ec23148e81bef300d408",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "obox",
+      "revision": "R01",
+      "path": "packs/obox-R01.zip",
+      "bytes": 4488869,
+      "sha256": "ff07428520e764a2ff48d0d8f521d7cd1c2771e17bb33ec456a4669bfd4839c1",
+      "manifestSha256": "16adf2925a42a4c14cb6d1086c0497f6eb1f876f76292f3645162951aa7bf86f",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "payroll",
+      "revision": "R01",
+      "path": "packs/payroll-R01.zip",
+      "bytes": 5059824,
+      "sha256": "96b381ceb61707d773b5b0a672a5f0acaa6ff3e61ebd7f09ce83f073b28b95a0",
+      "manifestSha256": "6379575156e75204f791398d2b2adfe6979906c55c575ae87118a0c924437d01",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "phone",
+      "revision": "R01",
+      "path": "packs/phone-R01.zip",
+      "bytes": 5073062,
+      "sha256": "037119be97aeacda3d28a36bbd5e3c7acdc18c1f418fbe1284b99dc648aa0ecb",
+      "manifestSha256": "d904c1e9ac51b847914e50558c41bf1d8caf758429c5ced22b1b82ca90d5e20e",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "planning",
+      "revision": "R01",
+      "path": "packs/planning-R01.zip",
+      "bytes": 5017997,
+      "sha256": "5b936804cf13866048da85dcd87fab82fb65fc2f24fc3657c86b5ca0793a857f",
+      "manifestSha256": "6317c2b8e942dc086c1c06c59a4b63dd3ace4022f4dfc57305f875d7803e8830",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "plm",
+      "revision": "R01",
+      "path": "packs/plm-R01.zip",
+      "bytes": 4531050,
+      "sha256": "62f390c95c230752a6262ccf95d08257e4c7d5dd206aee7799cd494deda0783f",
+      "manifestSha256": "2d008a85919bcbc34be382a35394624c9d9de3497ad93020bdb8881accc86536",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "pos",
+      "revision": "R01",
+      "path": "packs/pos-R01.zip",
+      "bytes": 6855426,
+      "sha256": "8ef6ad0fda2c62b70ae38b1406daabb8cd4f7ddd29e29f3e969738e3f33f41c4",
+      "manifestSha256": "fc9bd4f1b568f9936e0c1159e07da2b85375f9a629650c2eef9b54ceed5c1953",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "project",
+      "revision": "R01",
+      "path": "packs/project-R01.zip",
+      "bytes": 4435100,
+      "sha256": "0d19db5771c7110e24e780445a16cf1a95781712984168501d27a970d6d73239",
+      "manifestSha256": "8e74f3d923fb36163ad0c78b7f6b7667fb98af62d231381e49bd847c1a8734d9",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "purchase",
+      "revision": "R01",
+      "path": "packs/purchase-R01.zip",
+      "bytes": 5118013,
+      "sha256": "831831af050f397806db1ee0ed666e25590943c51b02e06106c7e26eeb7aef05",
+      "manifestSha256": "10f6c14c1a2fc9301294ac32b41b4c7d4cfb37b6885c3c0d0d9ef1614835e303",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "quality",
+      "revision": "R01",
+      "path": "packs/quality-R01.zip",
+      "bytes": 4647454,
+      "sha256": "28cee5ef64e16da21068b46bb29eda4fac8b84b570c0a0175acc6e034f3a9e6c",
+      "manifestSha256": "bd33dab9f9791280f3fb03db4bc942982db337aefbabef3df41a73e799e5aa08",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "recruitment",
+      "revision": "R01",
+      "path": "packs/recruitment-R01.zip",
+      "bytes": 5472607,
+      "sha256": "b3da18e523a61b6f3a00e7cd9fbf8c6b9213e749c3787af1f63009f0314ee7f1",
+      "manifestSha256": "5ffc177a3cdf642948b9991b9c01b548fbcb5cacffebf554f586c6fe556b855a",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "referrals",
+      "revision": "R01",
+      "path": "packs/referrals-R01.zip",
+      "bytes": 5474416,
+      "sha256": "3a6dc015373b83507b60c3896098c96ea820207c1da640a943ee6b7707d742d3",
+      "manifestSha256": "83da51b65a222a43d5d11efe769512026197b48c9b2b9f48576cc3fe6b559037",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "rental",
+      "revision": "R01",
+      "path": "packs/rental-R01.zip",
+      "bytes": 6397808,
+      "sha256": "236bde6d36296b8515e92b2cf0c83e0d731e8a0587302e938d4d3c3b6117a378",
+      "manifestSha256": "679381ae70b942396d0984dd7f6c4463284ef05f66e726104200a9b7df2c3d7a",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "repairs",
+      "revision": "R01",
+      "path": "packs/repairs-R01.zip",
+      "bytes": 5105506,
+      "sha256": "316b67c033ceb492130d8b2f99f46a2e62578f3e4e8d3ed9ad3d6090afcc1c1c",
+      "manifestSha256": "87b1b9b2a0e31b013c303a8f2bc376f5e1e5ddb26c4cc9e8c16c19a925a8575b",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "restaurant",
+      "revision": "R01",
+      "path": "packs/restaurant-R01.zip",
+      "bytes": 5854365,
+      "sha256": "e974f2dea6c3fc1d042322dd333584c2913bc556229d41b20118bd242523cc41",
+      "manifestSha256": "8957d7f61a646d597de14ddc22f99c5eb1581fddac532c10892bbcfba4f7bbea",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "sales",
+      "revision": "R01",
+      "path": "packs/sales-R01.zip",
+      "bytes": 5751860,
+      "sha256": "ab3eed5cf195a94619f15deb60288641c67a1113cf235ddd680a48df683adde6",
+      "manifestSha256": "b094203e06130551323ccc1c13192c810ac98267b14faa2594d1015ee5e59866",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "settings",
+      "revision": "R01",
+      "path": "packs/settings-R01.zip",
+      "bytes": 5648907,
+      "sha256": "7fb37d27070b3ceeaa76deba88c75adfc2d96df2eeb27f6add9c78c767b01eaf",
+      "manifestSha256": "6509e910d1c307fcaf97c51fd2e6da528f1accb798c4fc8bd67b0e887bf79844",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "shop-floor",
+      "revision": "R01",
+      "path": "packs/shop-floor-R01.zip",
+      "bytes": 5404084,
+      "sha256": "c81589e74f9db6e093667723dd129291cf3182d106e5d820eb8a62bb467e7c12",
+      "manifestSha256": "9084a47ec73641f12b3f32fdbd72f632d5511ae979dc06e88c472dae8c32d46b",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "sign",
+      "revision": "R01",
+      "path": "packs/sign-R01.zip",
+      "bytes": 5099441,
+      "sha256": "ca3a54af7630b77d95fac8e37a8a42427492817ae9c1f12843f5db7b342be937",
+      "manifestSha256": "19f47fb4fdca33449b88f48e073667046cdb563459a7f191d0e111a06389c9b6",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "sms-marketing",
+      "revision": "R01",
+      "path": "packs/sms-marketing-R01.zip",
+      "bytes": 4641287,
+      "sha256": "772ebebe51f8eaa0f71e8731c44aca81453ba726a79c6a84fc08e65a17253bbb",
+      "manifestSha256": "cfd560653fe88a5ea5e6b0bc83f6408093f8b96911bd9e83714c0987eda7ab0d",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "social",
+      "revision": "R01",
+      "path": "packs/social-R01.zip",
+      "bytes": 4792300,
+      "sha256": "b0ba7d5ea89a8248e0e38d1f9ff049741c5196c8e6f1e73b6ae16805af0bbd64",
+      "manifestSha256": "9ec7e619d65dd48de2d1710a4aa8ea4679f3eedc42d79ee0687ba7405c929116",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "spreadsheets",
+      "revision": "R01",
+      "path": "packs/spreadsheets-R01.zip",
+      "bytes": 5018054,
+      "sha256": "2665ba27a90404d67e9ec34ba5903e64b2c653094983c547395e7308bc0ad55c",
+      "manifestSha256": "fae1800fe2760acc044bc683b17bc17c6982e17fc2516ab9ae1d078dadaee34d",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "studio",
+      "revision": "R01",
+      "path": "packs/studio-R01.zip",
+      "bytes": 5041547,
+      "sha256": "aba9bd0b4faa0d979e5fc1eb518a0464964a76ed0a8439b5fa0dda7c7a79ed39",
+      "manifestSha256": "e59cb1dcbb2c5b7f9e6bedd97bc9b6f0d75d0982db9fa813b85c0aac2eae761e",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "subscriptions",
+      "revision": "R01",
+      "path": "packs/subscriptions-R01.zip",
+      "bytes": 6021529,
+      "sha256": "6bada5c98c7129545b7fd26f75f076956b893a90123d990570906db04d2ba98d",
+      "manifestSha256": "a455409471c6faa77ad601f71ce070d7514ff360c79802c893631ce8ff4a4906",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "survey",
+      "revision": "R01",
+      "path": "packs/survey-R01.zip",
+      "bytes": 4439931,
+      "sha256": "98305ed520b6273ddf2a46b5d8d9d0ed385eafb2a7ecd28614ef58ef02f2fb1b",
+      "manifestSha256": "ccce6cd4bd34275302399b4f1b9a639e89b5a2efb482aac59c10b359e828b4ce",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "time-off",
+      "revision": "R01",
+      "path": "packs/time-off-R01.zip",
+      "bytes": 5426333,
+      "sha256": "0a5b4fdf248d7e79f8101715efa40066445b8a27463dcc47d2ef011b8aa739d8",
+      "manifestSha256": "4c2e3d936090d4fdbbb3c49e7f8ec45004322dd6e6360577c7f8b2d27afa2cd5",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "timesheets",
+      "revision": "R01",
+      "path": "packs/timesheets-R01.zip",
+      "bytes": 5867344,
+      "sha256": "d5ea486f56f8c89029744775e010244a01bc1544912b58cf4dbc838f1a052562",
+      "manifestSha256": "8cc6fecf470460f5d791b2edecba1697b99cfaa5515080e7dc7f2357d4eb7498",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "to-do",
+      "revision": "R01",
+      "path": "packs/to-do-R01.zip",
+      "bytes": 6297299,
+      "sha256": "eee7f7f79244afb518ac63f301d7e85a5c632e6a5ed4ff5f04f9a4f56bdab2a9",
+      "manifestSha256": "a7fa15724a96f723cdc6018e2667b5b8bf6b804aee5f7b4651b896c6ec55926b",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "website",
+      "revision": "R01",
+      "path": "packs/website-R01.zip",
+      "bytes": 5174250,
+      "sha256": "a364427dd7eaf9e97ad59e0510f30a11fd9378049ef88f16a01ee21422022937",
+      "manifestSha256": "27e985e24b8e01fd8bd0f241e56595afdbe1a026ac363300a0a4e2c0cdb040ad",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    },
+    {
+      "key": "whatsapp",
+      "revision": "R01",
+      "path": "packs/whatsapp-R01.zip",
+      "bytes": 4986371,
+      "sha256": "277541b605f9d0d7835a7105b5507036d2a22624f50c33abebd6df1b6db8832b",
+      "manifestSha256": "d979ff650e5bba0fbd10a24e907b07d4c057f4703faa7f2eb39a0e6148235888",
+      "styles": {
+        "odoo": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "classic": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "nuqta": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "tadakhul": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v1": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "v3": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        },
+        "naht": {
+          "native": "V4.1",
+          "designs": {
+            "R01": 20
+          }
+        }
+      }
+    }
+  ]
+}

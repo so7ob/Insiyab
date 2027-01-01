@@ -4,18 +4,17 @@
 
 ## إعداد المصدر
 
-- احتفظ بملفات ZIP الأصلية العادية أو Compact، مع التراخيص وبصمات الأرشيفات، في مخزن خاص خارج Git وخارج المسار العام للخادم. تحقّق من جهة التوريد وبصماتها قبل الاستيراد. ضع الأرشيفات وحدها في مجلد الإدخال، دون فكّها أو تشغيل ملفات المصادر داخلها.
-- يحتاج حساب تشغيل الأمر إلى قراءة المجلد والحزم. على التثبيت المُدار انقل نسخة إلى مسار خاص قابل للقراءة من حساب النظام `insiyab`، مثل `/srv/insiyab-packs`. لا توسّع صلاحيات مجلد المنزل. احتفظ بالتقارير خارج مجلد الإدخال.
-- بلغ حجم الأرشيفات المختبرة نحو ٧٢٤ ميبيبايت والوسائط المستوردة نحو ٦٨٩ ميبيبايت على القرص. احجز مساحة إضافية للقاعدة والإصدارات اللاحقة والنسخ الاحتياطية. احتفظ بنسخة منفصلة من الأرشيفات لتوزيعها أو إعادة التحقق منها.
+- يجلب `git clone --branch main https://github.com/so7ob/Insiyab.git` ملفات ZIP المستقلة في `artwork/packs/`. من جذر النسخة شغّل `python3 artwork/verify.py`. يستبعد أرشيف Debian المبني بسكربت الإصدار هذا المجلد. تبقى أرشيفات التوريد الأصلية الكاملة والعادية وCompact خاصة خارج Git.
+- لا تفكّ الحزم أو تشغّل محتوياتها. ضع التقارير خارج مجلد الإدخال. احجز نحو ٣٨٤ ميبيبايت للحزم إضافة إلى مخزن Git والوسائط المستوردة (نحو ٦٨٩ ميبيبايت على القرص) وقاعدة البيانات والنسخ الاحتياطية.
 
 ## من سطر الأوامر
 
 شغّل الأوامر في بيئة المشروع بعد الترحيلات. تُفحص كل الحزم حتى عند استخدام مرشّح، ويتوقف التطبيق عند وجود أخطاء. يتيح تمرير مسار ملف ZIP واحد حصر الفحص فيه.
 
 ```bash
-python manage.py import_artwork_packs ~/So7ob/Insiyab-Assets --verify-only
-python manage.py import_artwork_packs ~/So7ob/Insiyab-Assets --dry-run --report /tmp/insiyab-plan.json
-python manage.py import_artwork_packs ~/So7ob/Insiyab-Assets --apply
+python manage.py import_artwork_packs artwork/packs --verify-only
+python manage.py import_artwork_packs artwork/packs --dry-run --report /tmp/insiyab-plan.json
+python manage.py import_artwork_packs artwork/packs --apply
 ```
 
 يعرض `--verify-only` جرد الأرشيفات والبصمات. يراجع `--dry-run` أيضًا تعارضات نسخة العمل دون كتابة قاعدة البيانات أو الوسائط. عند تحديد `--report` اختر ملفًا جديدًا لأن الأمر يكتب تقرير JSON إلى المسار المحدد. راجع `errors` و`missing` و`changes` و`editions`. في الاستيراد الشامل انتظر ظهور ٧٤ تطبيقًا مختلفًا دون نقص أو أخطاء. يعرض الاستيراد الجزئي التطبيقات غير المختارة في `missing`.
@@ -23,19 +22,29 @@ python manage.py import_artwork_packs ~/So7ob/Insiyab-Assets --apply
 لتحديث أودو الجديد في غرف الاجتماعات وحده ضمن المسودة المفتوحة رقم ٢، عدّل الرقم ليتطابق مع المسودة التي راجعتها. عند غياب مسودة احذف `--draft` لبدء إصدار جديد. بعد مراجعة الخطة استبدل `--dry-run` بـ`--apply`.
 
 ```bash
-python manage.py import_artwork_packs ~/So7ob/Insiyab-Assets \
+python manage.py import_artwork_packs artwork/packs \
   --app meeting-rooms --style odoo --revision R03 --draft 2 --dry-run
 ```
 
-على الخادم المُدار استخدم الصيغة التالية بعد التحديث وأخذ نسخة احتياطية. راجع التقرير قبل تشغيل أمر التطبيق المنفصل.
+## الاستيراد من نسخة Git على خادم Debian 12 مُدار
+
+بعد التثبيت أو التحديث، نفّذ الأوامر من جذر النسخة المتحقّق منها. أنشئ مسارًا مؤقتًا خاصًا يقرأه حساب `insiyab` دون توسيع صلاحيات مجلد المنزل. يبقى المجلد مملوكًا للجذر، ويستخدم أمر الإدارة مساره المطلق.
 
 ```bash
-sudo bash /opt/insiyab/current/ops.sh backup
-sudo bash /opt/insiyab/current/ops.sh manage import_artwork_packs /srv/insiyab-packs --dry-run
+python3 artwork/verify.py
+packs=$(sudo mktemp -d /var/tmp/insiyab-packs.XXXXXXXX)
+sudo install -m 0640 -o root -g insiyab -t "$packs" artwork/packs/*.zip
+sudo chown root:insiyab "$packs"
+sudo chmod 0750 "$packs"
+sudo bash /opt/insiyab/current/ops.sh manage import_artwork_packs "$packs" --verify-only
+sudo bash /opt/insiyab/current/ops.sh manage import_artwork_packs "$packs" --dry-run
 ```
 
+بعد مراجعة الخطة، استخدم الجلسة نفسها وخذ نسخة احتياطية قبل التطبيق. احذف المجلد المؤقت وحده بعد التحقق من نجاح الاستيراد.
+
 ```bash
-sudo bash /opt/insiyab/current/ops.sh manage import_artwork_packs /srv/insiyab-packs --apply
+sudo bash /opt/insiyab/current/ops.sh backup &&
+sudo bash /opt/insiyab/current/ops.sh manage import_artwork_packs "$packs" --apply
 ```
 
 ## المعاينة والاعتماد
